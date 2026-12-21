@@ -307,6 +307,57 @@ class HealthModulesConfig {
       };
 }
 
+/// User body measurements and preferences shared between Home and Calculator.
+class CalculatorProfile {
+  CalculatorProfile({
+    this.sex = 'male',
+    this.age = 35,
+    this.heightCm = 175,
+    this.waistCm = 93,
+    this.neckCm = 40,
+    this.hipCm = 100,
+    this.goal = 'lose',
+    this.dailyStepsGoal = 8000,
+  });
+
+  /// 'male' | 'female'
+  String sex;
+  int age;
+  double heightCm;
+  double waistCm;
+  double neckCm;
+  double hipCm;
+
+  /// 'loseFast' | 'lose' | 'maintain' | 'gain'
+  String goal;
+  int dailyStepsGoal;
+
+  factory CalculatorProfile.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return CalculatorProfile();
+    return CalculatorProfile(
+      sex: json['sex'] as String? ?? 'male',
+      age: (json['age'] as num?)?.toInt() ?? 35,
+      heightCm: (json['heightCm'] as num?)?.toDouble() ?? 175,
+      waistCm: (json['waistCm'] as num?)?.toDouble() ?? 93,
+      neckCm: (json['neckCm'] as num?)?.toDouble() ?? 40,
+      hipCm: (json['hipCm'] as num?)?.toDouble() ?? 100,
+      goal: json['goal'] as String? ?? 'lose',
+      dailyStepsGoal: (json['dailyStepsGoal'] as num?)?.toInt() ?? 8000,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'sex': sex,
+        'age': age,
+        'heightCm': heightCm,
+        'waistCm': waistCm,
+        'neckCm': neckCm,
+        'hipCm': hipCm,
+        'goal': goal,
+        'dailyStepsGoal': dailyStepsGoal,
+      };
+}
+
 /// One person's weight-loss journey. Journeys are fully independent:
 /// each has its own weight history and daily logs, and starting a new
 /// journey never deletes or touches any other journey.

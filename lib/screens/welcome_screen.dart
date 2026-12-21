@@ -1,69 +1,19 @@
-// DALIN-V12: calm first-launch onboarding screen (without bottom nav bar) with reconciled optional-account privacy copy.
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../main.dart';
 import '../state/app_state.dart';
+import '../widgets/dalin_ui.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.onFinished});
 
-  /// Optional callback when opened as a preview/replay; defaults to completing onboarding.
   final VoidCallback? onFinished;
 
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
-
-    Widget featureRow({
-      required IconData icon,
-      required String title,
-      required String subtitle,
-    }) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: DalinColors.limeSoft,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              alignment: Alignment.center,
-              child: Icon(icon, color: DalinColors.lime, size: 22),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: DalinColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: DalinColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
 
     return Scaffold(
       backgroundColor: DalinColors.bg,
@@ -73,7 +23,6 @@ class WelcomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top bar: brand tag + quick language switch
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -133,7 +82,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      featureRow(
+                      DalinListRow(
                         icon: Icons.verified_user_outlined,
                         title: ar ? 'خصوصية كاملة' : 'Complete privacy',
                         subtitle: ar
@@ -141,7 +90,7 @@ class WelcomeScreen extends StatelessWidget {
                             : 'Your data stays on your device — start without an account',
                       ),
                       const Divider(color: DalinColors.border, height: 1),
-                      featureRow(
+                      DalinListRow(
                         icon: Icons.translate,
                         title: ar ? 'عربي وإنجليزي' : 'Arabic & English',
                         subtitle: ar
@@ -149,7 +98,7 @@ class WelcomeScreen extends StatelessWidget {
                             : 'Instant interface switching with full RTL support',
                       ),
                       const Divider(color: DalinColors.border, height: 1),
-                      featureRow(
+                      DalinListRow(
                         icon: LucideIcons.trendingDown,
                         title: ar ? 'رحلة واضحة' : 'Clear journey',
                         subtitle: ar
@@ -162,7 +111,11 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton(
+              DalinPrimaryAction(
+                label: ar ? 'ابدأ رحلتك النهارده' : 'Start your journey today',
+                caption: ar
+                    ? 'من غير حساب إجباري، في أقل من دقيقة'
+                    : 'No account required — ready in under a minute',
                 onPressed: () async {
                   if (onFinished != null) {
                     onFinished!();
@@ -170,32 +123,6 @@ class WelcomeScreen extends StatelessWidget {
                     await state.completeOnboarding();
                   }
                 },
-                style: FilledButton.styleFrom(
-                  backgroundColor: DalinColors.lime,
-                  foregroundColor: DalinColors.onLime,
-                  minimumSize: const Size.fromHeight(56),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                child: Text(
-                  ar ? 'ابدأ رحلتك النهارده' : 'Start your journey today',
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                ar
-                    ? 'من غير حساب إجباري، في أقل من دقيقة'
-                    : 'No account required — ready in under a minute',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: DalinColors.textMuted,
-                ),
               ),
             ],
           ),

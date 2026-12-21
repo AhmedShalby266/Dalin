@@ -40,6 +40,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
     final state = AppStateScope.of(context);
     final journey = state.currentJourney;
+    final profile = state.calculatorProfile;
+    _sex = profile.sex == 'female' ? Sex.female : Sex.male;
+    _goal = switch (profile.goal) {
+      'loseFast' => Goal.loseFast,
+      'maintain' => Goal.maintain,
+      'gain' => Goal.gain,
+      _ => Goal.lose,
+    };
+    _activity = switch (journey.activity) {
+      'light' => Activity.light,
+      'high' => Activity.active,
+      _ => Activity.moderate,
+    };
+    _ageCtrl.text = '${profile.age}';
+    _heightCtrl.text = _formatInput(profile.heightCm);
+    _neckCtrl.text = _formatInput(profile.neckCm);
+    _hipCtrl.text = _formatInput(profile.hipCm);
     _weightCtrl.text = _formatInput(journey.currentWeight);
     _targetWeightCtrl.text = _formatInput(journey.targetWeight);
 
@@ -58,7 +75,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         break;
       }
     }
-    _waistCtrl.text = _formatInput(latestWaist ?? 95.0);
+    _waistCtrl.text = _formatInput(latestWaist ?? profile.waistCm);
   }
 
   @override
@@ -1612,6 +1629,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             onPressed: () async {
               final state = AppStateScope.of(context);
               final todayKey = dateKey(DateTime.now());
+              await state.updateCalculatorProfile(
+                sex: _sex == Sex.female ? 'female' : 'male',
+                age: _parsePositiveInt(_ageCtrl.text),
+                heightCm: _parsePositiveDouble(_heightCtrl.text),
+                waistCm: _parsePositiveDouble(_waistCtrl.text),
+                neckCm: _parsePositiveDouble(_neckCtrl.text),
+                hipCm: _parsePositiveDouble(_hipCtrl.text),
+                goal: _goal.name,
+              );
               await state.updateDailyLog(
                 state.currentJourney.id,
                 todayKey,
@@ -1622,8 +1648,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   SnackBar(
                     content: Text(
                       ar
-                          ? 'تم حفظ $steps خطوة لسجل النهارده'
-                          : 'Saved $steps steps for today',
+                          ? 'تم حفظ بيانات الحاسبة و$steps خطوة'
+                          : 'Saved calculator profile and $steps steps',
                     ),
                   ),
                 );
@@ -1631,7 +1657,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             },
             icon: const Icon(LucideIcons.check, size: 18),
             label: Text(
-              ar ? 'احفظ الخطوات لسجل النهارده' : 'Save steps to today’s log',
+              ar ? 'احفظ بيانات الحاسبة والخطوات' : 'Save profile & steps',
             ),
           ),
         ],

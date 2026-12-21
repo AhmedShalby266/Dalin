@@ -795,24 +795,30 @@ class _DailyScreenState extends State<DailyScreen> {
         ),
         const SizedBox(height: 12),
 
-        // ---- 4b. Unified Calculator & Steps Card (Calories, Body Fat, Duration, Steps) ----
         Builder(
           builder: (context) {
+            final profile = state.calculatorProfile;
+            final sex = profile.sex == 'female' ? Sex.female : Sex.male;
             final calcActivity = switch (journey.activity) {
               'light' => Activity.light,
               'high' => Activity.active,
               _ => Activity.moderate,
             };
-            final calcGoal = journey.currentWeight > journey.targetWeight
-                ? Goal.lose
-                : (journey.currentWeight < journey.targetWeight
-                    ? Goal.gain
-                    : Goal.maintain);
+            final calcGoal = switch (profile.goal) {
+              'loseFast' => Goal.loseFast,
+              'maintain' => Goal.maintain,
+              'gain' => Goal.gain,
+              _ => journey.currentWeight > journey.targetWeight
+                  ? Goal.lose
+                  : (journey.currentWeight < journey.targetWeight
+                      ? Goal.gain
+                      : Goal.maintain),
+            };
             final targetKcal = dailyCalories(
-              sex: Sex.male,
+              sex: sex,
               weightKg: journey.currentWeight,
-              heightCm: 175,
-              age: 35,
+              heightCm: profile.heightCm,
+              age: profile.age,
               activity: calcActivity,
               goal: calcGoal,
             );
@@ -824,24 +830,24 @@ class _DailyScreenState extends State<DailyScreen> {
                 break;
               }
             }
+            final waistCm = latestWaist ?? profile.waistCm;
             double? estBodyFat;
-            if (latestWaist != null && latestWaist > 42) {
-              try {
-                estBodyFat = bodyFatPercent(
-                  sex: Sex.male,
-                  heightCm: 175,
-                  waistCm: latestWaist,
-                  neckCm: 40,
-                );
-              } catch (_) {}
-            }
+            try {
+              estBodyFat = bodyFatPercent(
+                sex: sex,
+                heightCm: profile.heightCm,
+                waistCm: waistCm,
+                neckCm: profile.neckCm,
+                hipCm: sex == Sex.female ? profile.hipCm : null,
+              );
+            } catch (_) {}
 
             final durationRes = journeyDuration(
-              sex: Sex.male,
+              sex: sex,
               currentWeightKg: journey.currentWeight,
               targetWeightKg: journey.targetWeight,
-              heightCm: 175,
-              age: 35,
+              heightCm: profile.heightCm,
+              age: profile.age,
               activity: calcActivity,
               goal: calcGoal,
             );
@@ -857,23 +863,23 @@ class _DailyScreenState extends State<DailyScreen> {
             final stepsMetrics = calculateStepsMetrics(
               steps: log.steps,
               weightKg: journey.currentWeight,
-              heightCm: 175,
-              sex: Sex.male,
+              heightCm: profile.heightCm,
+              sex: sex,
+              dailyGoal: profile.dailyStepsGoal,
             );
 
-            Widget miniMetric({
+            Widget metricCell({
               required IconData icon,
               required String label,
               required String value,
               required String sub,
+              bool highlight = false,
             }) {
               return Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: DalinColors.surfaceElevated,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: DalinColors.border),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 12,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -900,10 +906,12 @@ class _DailyScreenState extends State<DailyScreen> {
                         value,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
+                        style: TextStyle(
+                          fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: DalinColors.textPrimary,
+                          color: highlight
+                              ? DalinColors.lime
+                              : DalinColors.textPrimary,
                           fontFeatures: _tabular,
                         ),
                       ),
@@ -939,7 +947,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       const Icon(
                         LucideIcons.calculator,
                         color: DalinColors.lime,
-                        size: 19,
+                        size: 18,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -960,57 +968,66 @@ class _DailyScreenState extends State<DailyScreen> {
                             builder: (_) => const CalculatorScreen(),
                           ),
                         ),
-                        child: Text(ar ? 'التفاصيل' : 'Open'),
+                        child: Text(ar ? 'تعديل' : 'Edit'),
                       ),
                     ],
+                  ),
+                  const Divider(height: 1, color: DalinColors.border),
+                  IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        metricCell(
+                          icon: LucideIcons.flame,
+                          label: ar ? 'السعرات اليومية' : 'Daily calories',
+                          value: '$targetKcal ${ar ? 'سعرة' : 'kcal'}',
+                          sub: ar ? 'حسب بياناتك' : 'Your target',
+                        ),
+                        const VerticalDivider(
+                          width: 1,
+                          color: DalinColors.border,
+                        ),
+                        metricCell(
+                          icon: LucideIcons.target,
+                          label: ar ? 'نسبة الدهون' : 'Body fat',
+                          value: estBodyFat != null
+                              ? '${estBodyFat.toStringAsFixed(1)}%'
+                              : '—',
+                          sub: ar
+                              ? 'الخصر ${formatWeight(waistCm)} سم'
+                              : 'Waist ${formatWeight(waistCm)} cm',
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1, color: DalinColors.border),
+                  IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        metricCell(
+                          icon: LucideIcons.calendarCheck,
+                          label: ar ? 'مدة النزول' : 'Time to goal',
+                          value: durationLabel,
+                          sub: ar
+                              ? 'للهدف ${formatWeight(journey.targetWeight)} كجم'
+                              : 'Goal ${formatWeight(journey.targetWeight)} kg',
+                        ),
+                        const VerticalDivider(
+                          width: 1,
+                          color: DalinColors.border,
+                        ),
+                        metricCell(
+                          icon: LucideIcons.footprints,
+                          label: ar ? 'الخطوات' : 'Steps',
+                          value: '${log.steps}',
+                          sub: ar
+                              ? '${stepsMetrics.caloriesBurned} سعرة · ${stepsMetrics.distanceKm.toStringAsFixed(1)} كم'
+                              : '${stepsMetrics.caloriesBurned} kcal · ${stepsMetrics.distanceKm.toStringAsFixed(1)} km',
+                          highlight: true,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      miniMetric(
-                        icon: LucideIcons.flame,
-                        label: ar ? 'السعرات اليومية' : 'Daily calories',
-                        value: '$targetKcal ${ar ? 'سعرة' : 'kcal'}',
-                        sub: ar ? 'حسب وزنك ونشاطك' : 'For your goal',
-                      ),
-                      const SizedBox(width: 10),
-                      miniMetric(
-                        icon: LucideIcons.target,
-                        label: ar ? 'نسبة الدهون' : 'Body fat',
-                        value: estBodyFat != null
-                            ? '${estBodyFat.toStringAsFixed(1)}%'
-                            : (ar ? 'احسبها' : 'Calculate'),
-                        sub: latestWaist != null
-                            ? (ar
-                                ? 'الخصر ${formatWeight(latestWaist)} سم'
-                                : 'Waist ${formatWeight(latestWaist)} cm')
-                            : (ar ? 'أضف مقاس الخصر' : 'Add waist'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      miniMetric(
-                        icon: LucideIcons.calendarCheck,
-                        label: ar ? 'مدة النزول للهدف' : 'Time to goal',
-                        value: durationLabel,
-                        sub: ar
-                            ? 'للوصول إلى ${formatWeight(journey.targetWeight)} كجم'
-                            : 'To reach ${formatWeight(journey.targetWeight)} kg',
-                      ),
-                      const SizedBox(width: 10),
-                      miniMetric(
-                        icon: LucideIcons.footprints,
-                        label: ar ? 'خطوات النهارده' : 'Today’s steps',
-                        value: '${log.steps}',
-                        sub: ar
-                            ? '${stepsMetrics.caloriesBurned} سعرة · ${stepsMetrics.distanceKm.toStringAsFixed(1)} كم'
-                            : '${stepsMetrics.caloriesBurned} kcal · ${stepsMetrics.distanceKm.toStringAsFixed(1)} km',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(

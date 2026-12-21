@@ -35,8 +35,8 @@ const List<MealTemplate> mealTemplates = [
   MealTemplate(
     id: 'preworkout',
     title: {
-      'ar': '1️⃣ بداية اليوم / قبل التمرين',
-      'en': '1️⃣ Start of the day / pre-workout',
+      'ar': 'بداية اليوم / قبل التمرين',
+      'en': 'Start of the day / pre-workout',
     },
     time: {
       'ar': 'صباحاً أو قبل النشاط بـ 45 دقيقة',
@@ -78,8 +78,8 @@ const List<MealTemplate> mealTemplates = [
   MealTemplate(
     id: 'breakfast',
     title: {
-      'ar': '2️⃣ وجبة الفطور (مشبعة واقتصادية)',
-      'en': '2️⃣ Breakfast (filling and budget-friendly)',
+      'ar': 'وجبة الفطور (مشبعة واقتصادية)',
+      'en': 'Breakfast (filling and budget-friendly)',
     },
     time: {
       'ar': 'بعد التمرين أو صباحاً',
@@ -127,8 +127,8 @@ const List<MealTemplate> mealTemplates = [
   MealTemplate(
     id: 'lunch',
     title: {
-      'ar': '3️⃣ وجبة الغداء (الوجبة الرئيسية)',
-      'en': '3️⃣ Lunch (the main meal)',
+      'ar': 'وجبة الغداء (الوجبة الرئيسية)',
+      'en': 'Lunch (the main meal)',
     },
     time: {
       'ar': 'منتصف اليوم',
@@ -187,8 +187,8 @@ const List<MealTemplate> mealTemplates = [
   MealTemplate(
     id: 'dinner',
     title: {
-      'ar': '4️⃣ وجبة العشاء (خفيفة ومغذية)',
-      'en': '4️⃣ Dinner (light and nutritious)',
+      'ar': 'وجبة العشاء (خفيفة ومغذية)',
+      'en': 'Dinner (light and nutritious)',
     },
     time: {
       'ar': 'مساءً قبل النوم بـ 2-3 ساعات',

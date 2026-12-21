@@ -23,6 +23,7 @@ class AppState extends ChangeNotifier {
     this.onboardingCompleted = false,
     this.lastBackupIso,
     HealthModulesConfig? healthModules,
+    CalculatorProfile? calculatorProfile,
     List<ShoppingItem>? shoppingList,
     this.sleepGoalMinutes = 480,
     this.bedtimeHour = 22,
@@ -32,8 +33,9 @@ class AppState extends ChangeNotifier {
     this.bpReminderMinute = 0,
   })  : _journeys = journeys,
         healthModules = healthModules ?? HealthModulesConfig(),
-        _shoppingList = shoppingList ??
-            defaultShoppingItems(ar: language == 'ar');
+        calculatorProfile = calculatorProfile ?? CalculatorProfile(),
+        _shoppingList =
+            shoppingList ?? defaultShoppingItems(ar: language == 'ar');
 
   static const String storageKey = 'dalin_state_v1';
 
@@ -43,6 +45,7 @@ class AppState extends ChangeNotifier {
   bool onboardingCompleted;
   String? lastBackupIso;
   final HealthModulesConfig healthModules;
+  final CalculatorProfile calculatorProfile;
   final List<ShoppingItem> _shoppingList;
 
   // Sleep & BP tracker preferences.
@@ -96,6 +99,14 @@ class AppState extends ChangeNotifier {
                     ? Map<String, dynamic>.from(rawModules)
                     : null),
           );
+          final rawProfile = data['calculatorProfile'];
+          final profile = CalculatorProfile.fromJson(
+            rawProfile is Map<String, dynamic>
+                ? rawProfile
+                : (rawProfile is Map
+                    ? Map<String, dynamic>.from(rawProfile)
+                    : null),
+          );
           return AppState(
             journeys: journeys,
             selectedJourneyId:
@@ -104,6 +115,7 @@ class AppState extends ChangeNotifier {
             onboardingCompleted: data['onboardingCompleted'] as bool? ?? false,
             lastBackupIso: data['lastBackupIso'] as String?,
             healthModules: modules,
+            calculatorProfile: profile,
             shoppingList: shopping,
             sleepGoalMinutes:
                 (data['sleepGoalMinutes'] as num?)?.toInt() ?? 480,
@@ -136,6 +148,7 @@ class AppState extends ChangeNotifier {
       'onboardingCompleted': onboardingCompleted,
       'lastBackupIso': lastBackupIso,
       'healthModules': healthModules.toJson(),
+      'calculatorProfile': calculatorProfile.toJson(),
       'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
       'sleepGoalMinutes': sleepGoalMinutes,
       'bedtimeHour': bedtimeHour,
@@ -151,6 +164,29 @@ class AppState extends ChangeNotifier {
   Future<void> _saveAndNotify() async {
     await _persist();
     notifyListeners();
+  }
+
+  Future<void> updateCalculatorProfile({
+    String? sex,
+    int? age,
+    double? heightCm,
+    double? waistCm,
+    double? neckCm,
+    double? hipCm,
+    String? goal,
+    int? dailyStepsGoal,
+  }) async {
+    if (sex != null) calculatorProfile.sex = sex;
+    if (age != null) calculatorProfile.age = age.clamp(12, 100);
+    if (heightCm != null) calculatorProfile.heightCm = heightCm.clamp(100, 240);
+    if (waistCm != null) calculatorProfile.waistCm = waistCm.clamp(40, 220);
+    if (neckCm != null) calculatorProfile.neckCm = neckCm.clamp(20, 80);
+    if (hipCm != null) calculatorProfile.hipCm = hipCm.clamp(50, 220);
+    if (goal != null) calculatorProfile.goal = goal;
+    if (dailyStepsGoal != null) {
+      calculatorProfile.dailyStepsGoal = dailyStepsGoal.clamp(1000, 50000);
+    }
+    await _saveAndNotify();
   }
 
   // ---------- onboarding & preferences ----------

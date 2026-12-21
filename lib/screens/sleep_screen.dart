@@ -544,7 +544,7 @@ class _SleepScreenState extends State<SleepScreen> {
                 ),
                 child: Text(
                   _reminderOn
-                      ? (ar ? 'تذكير النوم مفعّل ✓' : 'Bedtime reminder active ✓')
+                      ? (ar ? 'تذكير النوم مفعّل' : 'Bedtime reminder active')
                       : (ar ? 'فعّل تذكير النوم' : 'Enable bedtime reminder'),
                   style: const TextStyle(
                     fontSize: 16,

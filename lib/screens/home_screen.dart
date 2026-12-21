@@ -1,11 +1,8 @@
-// DALIN-V12: clean 4-tab bottom navigation matching all 10 mockups (الرئيسية / التقدم / الوجبات / الإعدادات).
-// DALIN-HOME-V7: ergonomic bottom bar with interior SafeArea & clean body bounds (2026-12-19).
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../main.dart';
 import '../state/app_state.dart';
-import '../streak/streak_core.dart';
 import 'daily_screen.dart';
 import 'meals_screen.dart';
 import 'progress_screen.dart';
@@ -20,8 +17,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
-  // ignore: unused_field
-  final _phase1Badge = const StreakFlameBadge(days: 0);
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
                             label: Text(
-                              '${j.name}${j.isCompleted ? ' ✓' : ''}',
+                              j.name,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: selected

@@ -118,7 +118,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             hour: waterHours[i],
             minute: 0,
             title: 'Dalin',
-            body: ar ? 'وقت كوب ماء جديد 💧' : 'Time for a cup of water',
+            body: ar ? 'وقت كوب ماء جديد' : 'Time for a cup of water',
           );
         }
       } else {
