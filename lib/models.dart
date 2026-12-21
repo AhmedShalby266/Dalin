@@ -1,3 +1,4 @@
+// DALIN-V12: extended models with shopping list, sleep, blood pressure, blood sugar, and optional health module flags.
 /// Data models for the Dalin nutrition tracker.
 /// All models serialize to/from JSON so a whole journey (or the whole app
 /// state) can be exported, imported and stored in SharedPreferences.
@@ -25,7 +26,8 @@ class WeightEntry {
   factory WeightEntry.fromJson(Map<String, dynamic> json) => WeightEntry(
         date: json['date'] as String,
         weight: (json['weight'] as num).toDouble(),
-        waist: json['waist'] == null ? null : (json['waist'] as num).toDouble(),
+        waist:
+            json['waist'] == null ? null : (json['waist'] as num).toDouble(),
         energy: json['energy'] as String? ?? 'excellent',
         note: json['note'] as String? ?? '',
       );
@@ -125,6 +127,180 @@ class DailyLog {
       };
 }
 
+/// One shopping list item (weekly groceries).
+class ShoppingItem {
+  ShoppingItem({
+    required this.id,
+    required this.name,
+    this.quantity = '',
+    this.checked = false,
+  });
+
+  final String id;
+  String name;
+  String quantity;
+  bool checked;
+
+  factory ShoppingItem.fromJson(Map<String, dynamic> json) => ShoppingItem(
+        id: json['id'] as String? ??
+            'shop-${DateTime.now().microsecondsSinceEpoch}',
+        name: json['name'] as String? ?? '',
+        quantity: json['quantity'] as String? ?? '',
+        checked: json['checked'] as bool? ?? false,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'quantity': quantity,
+        'checked': checked,
+      };
+}
+
+/// One night's sleep record.
+class SleepEntry {
+  SleepEntry({
+    required this.date,
+    required this.durationMinutes,
+    this.bedtimeHour = 22,
+    this.bedtimeMinute = 30,
+    this.quality = 'good',
+  });
+
+  /// ISO date ('yyyy-MM-dd').
+  final String date;
+  final int durationMinutes;
+  final int bedtimeHour;
+  final int bedtimeMinute;
+
+  /// 'good' | 'fair' | 'poor'
+  final String quality;
+
+  factory SleepEntry.fromJson(Map<String, dynamic> json) => SleepEntry(
+        date: json['date'] as String,
+        durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 420,
+        bedtimeHour: (json['bedtimeHour'] as num?)?.toInt() ?? 22,
+        bedtimeMinute: (json['bedtimeMinute'] as num?)?.toInt() ?? 30,
+        quality: json['quality'] as String? ?? 'good',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'date': date,
+        'durationMinutes': durationMinutes,
+        'bedtimeHour': bedtimeHour,
+        'bedtimeMinute': bedtimeMinute,
+        'quality': quality,
+      };
+}
+
+/// One blood pressure reading (tracking only, not diagnosis).
+class BloodPressureEntry {
+  BloodPressureEntry({
+    required this.id,
+    required this.dateTimeIso,
+    required this.systolic,
+    required this.diastolic,
+    this.context = 'before_breakfast',
+    this.note = '',
+  });
+
+  final String id;
+  final String dateTimeIso;
+  final int systolic;
+  final int diastolic;
+
+  /// 'before_breakfast' | 'after_meal' | 'evening' | 'rest'
+  final String context;
+  final String note;
+
+  factory BloodPressureEntry.fromJson(Map<String, dynamic> json) =>
+      BloodPressureEntry(
+        id: json['id'] as String? ??
+            'bp-${DateTime.now().microsecondsSinceEpoch}',
+        dateTimeIso: json['dateTimeIso'] as String? ??
+            DateTime.now().toIso8601String(),
+        systolic: (json['systolic'] as num?)?.toInt() ?? 120,
+        diastolic: (json['diastolic'] as num?)?.toInt() ?? 80,
+        context: json['context'] as String? ?? 'before_breakfast',
+        note: json['note'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'dateTimeIso': dateTimeIso,
+        'systolic': systolic,
+        'diastolic': diastolic,
+        'context': context,
+        'note': note,
+      };
+}
+
+/// One blood sugar reading in mg/dL (tracking only, not diagnosis).
+class BloodSugarEntry {
+  BloodSugarEntry({
+    required this.id,
+    required this.dateTimeIso,
+    required this.valueMgDl,
+    this.timing = 'fasting',
+    this.note = '',
+  });
+
+  final String id;
+  final String dateTimeIso;
+  final int valueMgDl;
+
+  /// 'fasting' | 'post_meal' | 'random'
+  final String timing;
+  final String note;
+
+  factory BloodSugarEntry.fromJson(Map<String, dynamic> json) =>
+      BloodSugarEntry(
+        id: json['id'] as String? ??
+            'bs-${DateTime.now().microsecondsSinceEpoch}',
+        dateTimeIso: json['dateTimeIso'] as String? ??
+            DateTime.now().toIso8601String(),
+        valueMgDl: (json['valueMgDl'] as num?)?.toInt() ?? 100,
+        timing: json['timing'] as String? ?? 'fasting',
+        note: json['note'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'dateTimeIso': dateTimeIso,
+        'valueMgDl': valueMgDl,
+        'timing': timing,
+        'note': note,
+      };
+}
+
+/// Visibility toggles for optional extra health modules.
+class HealthModulesConfig {
+  HealthModulesConfig({
+    this.sleepEnabled = true,
+    this.bloodPressureEnabled = true,
+    this.bloodSugarEnabled = true,
+  });
+
+  bool sleepEnabled;
+  bool bloodPressureEnabled;
+  bool bloodSugarEnabled;
+
+  factory HealthModulesConfig.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return HealthModulesConfig();
+    return HealthModulesConfig(
+      sleepEnabled: json['sleepEnabled'] as bool? ?? true,
+      bloodPressureEnabled: json['bloodPressureEnabled'] as bool? ?? true,
+      bloodSugarEnabled: json['bloodSugarEnabled'] as bool? ?? true,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'sleepEnabled': sleepEnabled,
+        'bloodPressureEnabled': bloodPressureEnabled,
+        'bloodSugarEnabled': bloodSugarEnabled,
+      };
+}
+
 /// One person's weight-loss journey. Journeys are fully independent:
 /// each has its own weight history and daily logs, and starting a new
 /// journey never deletes or touches any other journey.
@@ -139,8 +315,14 @@ class Journey {
     this.status = 'active',
     List<WeightEntry>? weightEntries,
     Map<String, DailyLog>? dailyLogs,
+    List<SleepEntry>? sleepEntries,
+    List<BloodPressureEntry>? bloodPressureEntries,
+    List<BloodSugarEntry>? bloodSugarEntries,
   })  : weightEntries = weightEntries ?? [],
-        dailyLogs = dailyLogs ?? {};
+        dailyLogs = dailyLogs ?? {},
+        sleepEntries = sleepEntries ?? [],
+        bloodPressureEntries = bloodPressureEntries ?? [],
+        bloodSugarEntries = bloodSugarEntries ?? [];
 
   final String id;
   String name;
@@ -160,6 +342,15 @@ class Journey {
 
   /// Keyed by ISO date ('yyyy-MM-dd').
   final Map<String, DailyLog> dailyLogs;
+
+  /// Optional sleep logs keyed by date (newest or sorted by date).
+  final List<SleepEntry> sleepEntries;
+
+  /// Optional blood pressure readings.
+  final List<BloodPressureEntry> bloodPressureEntries;
+
+  /// Optional blood sugar readings.
+  final List<BloodSugarEntry> bloodSugarEntries;
 
   bool get isCompleted => status == 'completed';
 
@@ -194,9 +385,29 @@ class Journey {
       status: json['status'] as String? ?? 'active',
       weightEntries: (json['weightEntries'] as List? ?? [])
           .map((e) => WeightEntry.fromJson(
-              e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map)))
+              e is Map<String, dynamic>
+                  ? e
+                  : Map<String, dynamic>.from(e as Map)))
           .toList(),
       dailyLogs: logs,
+      sleepEntries: (json['sleepEntries'] as List? ?? [])
+          .map((e) => SleepEntry.fromJson(
+              e is Map<String, dynamic>
+                  ? e
+                  : Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      bloodPressureEntries: (json['bloodPressureEntries'] as List? ?? [])
+          .map((e) => BloodPressureEntry.fromJson(
+              e is Map<String, dynamic>
+                  ? e
+                  : Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      bloodSugarEntries: (json['bloodSugarEntries'] as List? ?? [])
+          .map((e) => BloodSugarEntry.fromJson(
+              e is Map<String, dynamic>
+                  ? e
+                  : Map<String, dynamic>.from(e as Map)))
+          .toList(),
     );
   }
 
@@ -210,5 +421,10 @@ class Journey {
         'status': status,
         'weightEntries': weightEntries.map((e) => e.toJson()).toList(),
         'dailyLogs': dailyLogs.map((k, v) => MapEntry(k, v.toJson())),
+        'sleepEntries': sleepEntries.map((e) => e.toJson()).toList(),
+        'bloodPressureEntries':
+            bloodPressureEntries.map((e) => e.toJson()).toList(),
+        'bloodSugarEntries':
+            bloodSugarEntries.map((e) => e.toJson()).toList(),
       };
 }

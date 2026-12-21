@@ -1,16 +1,14 @@
-// DALIN-HOME-V7: ergonomic bottom bar with interior SafeArea, centered 52dp CTA & clean body bounds (2026-12-19).
-// DALIN-HOME-V6: calm bottom bar, single lime + (2026-12-19).
+// DALIN-V12: clean 4-tab bottom navigation matching all 10 mockups (الرئيسية / التقدم / الوجبات / الإعدادات).
+// DALIN-HOME-V7: ergonomic bottom bar with interior SafeArea & clean body bounds (2026-12-19).
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../data/seed_data.dart';
-import '../logic.dart';
 import '../main.dart';
 import '../state/app_state.dart';
 import '../streak/streak_core.dart';
 import 'daily_screen.dart';
+import 'meals_screen.dart';
 import 'progress_screen.dart';
-import 'reminders_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -25,57 +23,6 @@ class _HomeScreenState extends State<HomeScreen> {
   // ignore: unused_field
   final _phase1Badge = const StreakFlameBadge(days: 0);
 
-  Future<void> _logNextMeal(BuildContext context) async {
-    final state = AppStateScope.of(context);
-    final journey = state.currentJourney;
-    final today = dateKey(DateTime.now());
-    final log = state.dailyLog(journey.id, today);
-    MealTemplate? next;
-    for (final m in mealTemplates) {
-      if (!(log.completedMeals[m.id] ?? false)) {
-        next = m;
-        break;
-      }
-    }
-    final ar = state.language == 'ar';
-    if (next == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ar ? 'كل وجبات اليوم مكتملة' : 'All meals done today',
-          ),
-        ),
-      );
-      return;
-    }
-    final meal = next;
-    await state.updateDailyLog(
-      journey.id,
-      today,
-      (l) => l.completedMeals[meal.id] = true,
-    );
-    if (context.mounted) {
-      setState(() => _tab = 0);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ar
-                ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
-                : 'Logged ${meal.titleText('en')} as done',
-          ),
-          action: SnackBarAction(
-            label: ar ? 'تراجع' : 'Undo',
-            onPressed: () => state.updateDailyLog(
-              journey.id,
-              today,
-              (l) => l.completedMeals[meal.id] = false,
-            ),
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -87,10 +34,10 @@ class _HomeScreenState extends State<HomeScreen> {
       DailyScreen(
         onOpenSettings: () => setState(() => _tab = 3),
         onOpenProgress: () => setState(() => _tab = 1),
-        onOpenReminders: () => setState(() => _tab = 2),
+        onOpenMeals: () => setState(() => _tab = 2),
       ),
       const ProgressScreen(),
-      RemindersScreen(onOpenSettings: () => setState(() => _tab = 3)),
+      const MealsScreen(),
       const SettingsScreen(),
     ];
 
@@ -166,37 +113,27 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: _CalmBottomNav(
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),
-        onCenterTap: () => _logNextMeal(context),
-        centerTooltip: ar
-            ? 'تسجيل الوجبة التالية كمكتملة'
-            : 'Log next meal as done',
         items: [
           (LucideIcons.home, ar ? 'الرئيسية' : 'Home'),
-          (LucideIcons.barChart3, s.t('progress')),
-          (LucideIcons.bell, ar ? 'التذكيرات' : 'Reminders'),
-          (LucideIcons.user, ar ? 'حسابي' : 'Account'),
+          (LucideIcons.barChart3, ar ? 'التقدم' : 'Progress'),
+          (LucideIcons.utensils, ar ? 'الوجبات' : 'Meals'),
+          (LucideIcons.settings, ar ? 'الإعدادات' : 'Settings'),
         ],
       ),
     );
   }
 }
 
-/// Calm flat bottom navigation bar: SafeArea sits INSIDE the surface so the
-/// gesture area never shows a floating gap, and the 52dp lime CTA stays
-/// comfortably inside the thumb zone without clipped transforms.
+/// Calm flat 4-tab bottom navigation bar with interior SafeArea.
 class _CalmBottomNav extends StatelessWidget {
   const _CalmBottomNav({
     required this.currentIndex,
     required this.onTap,
-    required this.onCenterTap,
-    required this.centerTooltip,
     required this.items,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final VoidCallback onCenterTap;
-  final String centerTooltip;
   final List<(IconData, String)> items;
 
   Widget _item(int i) {
@@ -225,8 +162,7 @@ class _CalmBottomNav extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: color,
                     ),
                   ),
@@ -252,37 +188,7 @@ class _CalmBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
             children: [
-              _item(0),
-              _item(1),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Semantics(
-                  button: true,
-                  label: centerTooltip,
-                  child: Tooltip(
-                    message: centerTooltip,
-                    child: Material(
-                      color: DalinColors.lime,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        onTap: onCenterTap,
-                        customBorder: const CircleBorder(),
-                        child: const SizedBox(
-                          width: 52,
-                          height: 52,
-                          child: Icon(
-                            LucideIcons.plus,
-                            color: DalinColors.onLime,
-                            size: 26,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _item(2),
-              _item(3),
+              for (var i = 0; i < items.length; i++) _item(i),
             ],
           ),
         ),

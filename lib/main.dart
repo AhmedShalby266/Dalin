@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/home_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/auth_service.dart';
 import 'state/app_state.dart';
 import 'streak/hive_mirror.dart';
@@ -319,7 +320,9 @@ class DalinApp extends StatelessWidget {
       theme: dalinTheme,
       themeMode: ThemeMode.dark,
       darkTheme: dalinTheme,
-      home: const HomeScreen(),
+      home: state.onboardingCompleted
+          ? const HomeScreen()
+          : const WelcomeScreen(),
     );
   }
 }

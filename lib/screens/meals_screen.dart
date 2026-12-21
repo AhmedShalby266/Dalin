@@ -1,0 +1,479 @@
+// DALIN-V12: dedicated Meals tab hosting Quick Recipes, Shopping List, Budget Swap Guide, Today's Meals, Portion Counters, and Macro Targets.
+import 'dart:ui' show FontFeature;
+
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../data/seed_data.dart';
+import '../logic.dart';
+import '../main.dart';
+import '../models.dart';
+import '../state/app_state.dart';
+import '../widgets/widgets.dart';
+import 'guide_screen.dart';
+import 'quick_recipes_screen.dart';
+import 'shopping_list_screen.dart';
+
+class MealsScreen extends StatelessWidget {
+  const MealsScreen({super.key});
+
+  static const _tabular = [FontFeature.tabularFigures()];
+
+  Future<bool?> _confirmResetPortions(BuildContext context, bool ar) {
+    return showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: DalinColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: DalinColors.border,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                ar ? 'تصفير حصص النهارده؟' : 'Reset today portions?',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: DalinColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                ar
+                    ? 'كل الحصص اللي سجّلتها النهارده هترجع لصفر.'
+                    : 'All portions logged for today will return to zero.',
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                  color: DalinColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.pop(sheetContext, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: DalinColors.danger,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: Text(ar ? 'تصفير الحصص' : 'Reset portions'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(sheetContext, false),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: Text(ar ? 'إلغاء' : 'Cancel'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final ar = state.language == 'ar';
+    final journey = state.currentJourney;
+    final todayKey = dateKey(DateTime.now());
+    final log = state.dailyLog(journey.id, todayKey);
+    final macros = calculateMacros(journey.currentWeight, journey.activity);
+    final shopItems = state.shoppingList;
+    final shopChecked = shopItems.where((e) => e.checked).length;
+
+    Future<void> updateLog(void Function(DailyLog log) fn) async {
+      await state.updateDailyLog(journey.id, todayKey, fn);
+    }
+
+    MealTemplate? nextMeal;
+    for (final m in mealTemplates) {
+      if (!(log.completedMeals[m.id] ?? false)) {
+        nextMeal = m;
+        break;
+      }
+    }
+
+    Widget toolCard({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: DalinColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: DalinColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: DalinColors.limeSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, color: DalinColors.lime, size: 20),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: DalinColors.textSecondary,
+                    fontFeatures: _tabular,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget macroRow({
+      required IconData icon,
+      required String label,
+      required String hint,
+      required String value,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: DalinColors.lime),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: DalinColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hint,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: DalinColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: DalinColors.textPrimary,
+                fontFeatures: _tabular,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ar ? 'الوجبات' : 'Meals',
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  ar
+                      ? 'خلّصت ${log.mealsDone} من ${mealTemplates.length} وجبات النهارده'
+                      : '${log.mealsDone} of ${mealTemplates.length} meals done today',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: DalinColors.textSecondary,
+                    fontFeatures: _tabular,
+                  ),
+                ),
+              ],
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GuideScreen()),
+              ),
+              child: Text(
+                ar ? 'دليل البدائل' : 'Swaps guide',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+
+        // ---- Quick Recipes & Shopping List Hub ----
+        Row(
+          children: [
+            toolCard(
+              icon: Icons.restaurant_menu_outlined,
+              title: ar ? 'وصفات سريعة' : 'Quick recipes',
+              subtitle: ar
+                  ? '${quickRecipes.length} وصفات عالية البروتين'
+                  : '${quickRecipes.length} high-protein',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const QuickRecipesScreen()),
+              ),
+            ),
+            const SizedBox(width: 12),
+            toolCard(
+              icon: Icons.shopping_cart_outlined,
+              title: ar ? 'قائمة التسوق' : 'Shopping list',
+              subtitle: ar
+                  ? '$shopChecked من ${shopItems.length} اتجابوا'
+                  : '$shopChecked of ${shopItems.length} bought',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ShoppingListScreen()),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+
+        // ---- Today's Meals ----
+        Text(
+          ar ? 'وجبات النهارده' : 'Today’s meals',
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: DalinColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ...mealTemplates.map((template) {
+          final index = log.selectedOptions[template.id] ?? 0;
+          return MealCard(
+            template: template,
+            selectedIndex: index,
+            isDone: log.completedMeals[template.id] ?? false,
+            strings: s,
+            onCycle: () => updateLog((l) {
+              l.selectedOptions[template.id] =
+                  (index + 1) % template.options.length;
+            }),
+            onSelectOption: (i) => updateLog((l) {
+              l.selectedOptions[template.id] = i;
+            }),
+            onToggleDone: () => updateLog((l) {
+              l.completedMeals[template.id] =
+                  !(l.completedMeals[template.id] ?? false);
+            }),
+          );
+        }),
+        if (nextMeal != null) ...[
+          const SizedBox(height: 4),
+          FilledButton.icon(
+            onPressed: () async {
+              final meal = nextMeal!;
+              await updateLog((l) => l.completedMeals[meal.id] = true);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      ar
+                          ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
+                          : 'Logged ${meal.titleText('en')} as done',
+                    ),
+                    action: SnackBarAction(
+                      label: ar ? 'تراجع' : 'Undo',
+                      onPressed: () =>
+                          updateLog((l) => l.completedMeals[meal.id] = false),
+                    ),
+                  ),
+                );
+              }
+            },
+            icon: const Icon(LucideIcons.check, size: 18),
+            label: Text(
+              ar
+                  ? 'سجّل ${nextMeal.titleText('ar')}'
+                  : 'Log ${nextMeal.titleText('en')}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+
+        // ---- Portion Counters ----
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              ar ? 'عدّاد الحصص النهارده' : s.t('portionsToday'),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: DalinColors.textPrimary,
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                final ok = await _confirmResetPortions(context, ar);
+                if (ok == true) {
+                  await updateLog((l) => l.portions.updateAll((k, v) => 0));
+                }
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: DalinColors.textSecondary,
+                minimumSize: const Size(48, 44),
+              ),
+              child: Text(
+                s.t('reset'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        PortionCounter(
+          label: s.t('proteinPortions'),
+          icon: LucideIcons.egg,
+          iconColor: DalinColors.lime,
+          hint: s.t('proteinPortionsHint'),
+          value: log.portions['protein'] ?? 0,
+          onChanged: (v) => updateLog((l) => l.portions['protein'] = v),
+        ),
+        PortionCounter(
+          label: s.t('carbPortions'),
+          icon: LucideIcons.wheat,
+          iconColor: DalinColors.textSecondary,
+          hint: s.t('carbPortionsHint'),
+          value: log.portions['carb'] ?? 0,
+          onChanged: (v) => updateLog((l) => l.portions['carb'] = v),
+        ),
+        PortionCounter(
+          label: s.t('fatPortions'),
+          icon: LucideIcons.droplets,
+          iconColor: DalinColors.lime,
+          hint: s.t('fatPortionsHint'),
+          value: log.portions['fat'] ?? 0,
+          onChanged: (v) => updateLog((l) => l.portions['fat'] = v),
+        ),
+        const SizedBox(height: 16),
+
+        // ---- Daily Macro Targets ----
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.t('dailyNeeds'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: DalinColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                s.t('noCalorieObsession'),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: DalinColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              macroRow(
+                icon: LucideIcons.egg,
+                label: s.t('protein'),
+                hint: s.t('proteinHint'),
+                value: macros.proteinLabel,
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              macroRow(
+                icon: LucideIcons.droplets,
+                label: s.t('naturalFat'),
+                hint: s.t('fatHint'),
+                value: macros.fatLabel,
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              macroRow(
+                icon: LucideIcons.wheat,
+                label: s.t('naturalCarb'),
+                hint: s.t('carbHint'),
+                value: macros.carbLabel,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

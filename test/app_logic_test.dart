@@ -79,4 +79,55 @@ void main() {
       expect(formatWeight(94.5), '94.5');
     });
   });
+
+  group('formatWeightDeltaSinceStart', () {
+    test('handles weight loss cleanly', () {
+      expect(
+        formatWeightDeltaSinceStart(
+          startWeight: 104,
+          currentWeight: 83,
+          ar: true,
+        ),
+        '−21 كجم من البداية',
+      );
+    });
+
+    test('handles weight gain without double minus', () {
+      expect(
+        formatWeightDeltaSinceStart(
+          startWeight: 80,
+          currentWeight: 81.5,
+          ar: true,
+        ),
+        '+1.5 كجم من البداية',
+      );
+      expect(
+        formatWeightDeltaSinceStart(
+          startWeight: 80,
+          currentWeight: 81.5,
+          ar: false,
+        ),
+        '+1.5 kg since start',
+      );
+    });
+
+    test('handles unchanged weight', () {
+      expect(
+        formatWeightDeltaSinceStart(
+          startWeight: 80,
+          currentWeight: 80,
+          ar: false,
+        ),
+        'Same as start',
+      );
+    });
+  });
+
+  group('formatDurationHm', () {
+    test('formats minutes as H:MM', () {
+      expect(formatDurationHm(400), '6:40');
+      expect(formatDurationHm(480), '8:00');
+      expect(formatDurationHm(0), '0:00');
+    });
+  });
 }

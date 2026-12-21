@@ -11,6 +11,9 @@ import '../logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../state/app_state.dart';
+import 'achievements_screen.dart';
+import 'blood_pressure_screen.dart';
+import 'blood_sugar_screen.dart';
 
 const _energyCodes = [
   'start',
@@ -130,20 +133,154 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final entries = List<WeightEntry>.from(journey.weightEntries)
       ..sort((a, b) => a.date.compareTo(b.date));
 
+    final achievements = computeAchievements(journey, ar: ar);
+    final unlockedCount = achievements.where((e) => e.unlocked).length;
+    final bpList = journey.bloodPressureEntries;
+    final latestBp = bpList.isNotEmpty ? bpList.last : null;
+    final bsList = journey.bloodSugarEntries;
+    final latestBs = bsList.isNotEmpty ? bsList.last : null;
+    final modules = state.healthModules;
+    final chevron = ar ? LucideIcons.chevronLeft : LucideIcons.chevronRight;
+
+    Widget hubRow({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required String value,
+      required VoidCallback onTap,
+    }) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: DalinColors.limeSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: DalinColors.lime, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: DalinColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: DalinColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: DalinColors.lime,
+                  fontFeatures: _tabular,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(chevron, size: 18, color: DalinColors.textMuted),
+            ],
+          ),
+        ),
+      );
+    }
+
     return ListView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
       children: [
         // ---- Screen Title ----
         Text(
-          s.t('progress'),
+          ar ? 'التقدم' : s.t('progress'),
           style: const TextStyle(
-            fontSize: 22,
+            fontSize: 26,
             fontWeight: FontWeight.w800,
             color: DalinColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+
+        // ---- 0. Achievements + Optional Health Trackers Hub ----
+        Container(
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            children: [
+              hubRow(
+                icon: Icons.emoji_events_outlined,
+                title: ar ? 'إنجازاتك' : 'Achievements',
+                subtitle: ar
+                    ? 'السلاسل ونزول الوزن والالتزام'
+                    : 'Streaks, milestones & adherence',
+                value: ar
+                    ? '$unlockedCount / ${achievements.length}'
+                    : '$unlockedCount/${achievements.length}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AchievementsScreen()),
+                ),
+              ),
+              if (modules.bloodPressureEnabled) ...[
+                const Divider(height: 1, color: DalinColors.border),
+                hubRow(
+                  icon: LucideIcons.heartPulse,
+                  title: ar ? 'ضغط الدم' : 'Blood pressure',
+                  subtitle: ar ? 'متابعة بس، مش تشخيص' : 'Tracking only',
+                  value: latestBp == null
+                      ? (ar ? 'سجّل' : 'Log')
+                      : '${latestBp.systolic}/${latestBp.diastolic}',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const BloodPressureScreen(),
+                    ),
+                  ),
+                ),
+              ],
+              if (modules.bloodSugarEnabled) ...[
+                const Divider(height: 1, color: DalinColors.border),
+                hubRow(
+                  icon: LucideIcons.droplet,
+                  title: ar ? 'سكر الدم' : 'Blood sugar',
+                  subtitle: ar ? 'متابعة بس، مش تشخيص' : 'Tracking only',
+                  value: latestBs == null
+                      ? (ar ? 'سجّل' : 'Log')
+                      : '${latestBs.valueMgDl}',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BloodSugarScreen()),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
 
         // ---- 1. Add a weigh-in ----
         Container(

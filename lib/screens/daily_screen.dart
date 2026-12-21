@@ -1,6 +1,5 @@
-// DALIN-HOME-V11: shows signed-in Google avatar in header and links tap to Account tab (2026-12-19).
-// DALIN-HOME-V7: impeccable mobile home — deduped sections, LTR chart timeline, thumb-zone sheet & 48dp targets (2026-12-19).
-// DALIN-HOME-V6: calm neutral home design, real data (2026-12-19).
+// DALIN-V12: calmer, less crowded DailyScreen — full Meals/Portions moved to Meals tab, added Sleep quick card, fixed weight delta badge, unified Egyptian Arabic tone.
+// DALIN-HOME-V11: shows signed-in Google avatar in header and links tap to Account/Settings tab (2026-12-19).
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
@@ -10,23 +9,26 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../data/seed_data.dart';
 import '../logic.dart';
 import '../main.dart';
+import '../models.dart';
 import '../services/auth_service.dart';
 import '../state/app_state.dart';
 import '../widgets/glass_painters.dart';
 import '../widgets/widgets.dart';
 import 'calculator_screen.dart';
-import 'guide_screen.dart';
+import 'sleep_screen.dart';
 
 class DailyScreen extends StatefulWidget {
   const DailyScreen({
     super.key,
     this.onOpenSettings,
     this.onOpenProgress,
+    this.onOpenMeals,
     this.onOpenReminders,
   });
 
   final VoidCallback? onOpenSettings;
   final VoidCallback? onOpenProgress;
+  final VoidCallback? onOpenMeals;
   final VoidCallback? onOpenReminders;
 
   @override
@@ -57,96 +59,6 @@ class _DailyScreenState extends State<DailyScreen> {
     }
   }
 
-  Future<bool?> _confirmResetPortions(BuildContext context, bool ar) {
-    return showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: DalinColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: DalinColors.border,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                ar ? 'تصفير حصص اليوم؟' : 'Reset today portions?',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: DalinColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                ar
-                    ? 'ستعود كل الحصص المسجلة لهذا اليوم إلى صفر. لا يمكن التراجع عن هذا الإجراء.'
-                    : 'All portions logged for this day will return to zero. This cannot be undone.',
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.55,
-                  color: DalinColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () => Navigator.pop(sheetContext, true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: DalinColors.danger,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text(
-                  ar ? 'تصفير الحصص' : 'Reset portions',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => Navigator.pop(sheetContext, false),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: DalinColors.textPrimary,
-                  minimumSize: const Size.fromHeight(48),
-                  side: const BorderSide(color: DalinColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text(
-                  ar ? 'إلغاء' : 'Cancel',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -168,26 +80,13 @@ class _DailyScreenState extends State<DailyScreen> {
     int? scoreFor(DateTime d) {
       final l = journey.dailyLogs[dateKey(d)];
       if (l == null) return null;
-      return compliancePercent(
-        mealsDone: l.mealsDone,
-        habitsDone: l.habitsDone,
-        waterCups: l.water,
-      );
+      return logScore(l);
     }
 
     final today = DateTime.now();
     final todayKey = dateKey(today);
     final isToday = _selectedDate == todayKey;
-
-    var streakDays = 0;
-    var cursor = DateTime(today.year, today.month, today.day);
-    if ((scoreFor(cursor) ?? 0) < 50) {
-      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
-    }
-    while ((scoreFor(cursor) ?? 0) >= 50) {
-      streakDays++;
-      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
-    }
+    final streakDays = currentStreakDays(journey, now: today);
 
     final gridScores = <int?>[
       for (var i = 83; i >= 0; i--)
@@ -199,23 +98,23 @@ class _DailyScreenState extends State<DailyScreen> {
     final mealProgress =
         mealTemplates.isEmpty ? 0.0 : log.mealsDone / mealTemplates.length;
 
-    Future<void> updateLog(void Function(dynamic log) fn) async {
-      await state.updateDailyLog(journey.id, _selectedDate, (l) => fn(l));
+    Future<void> updateLog(void Function(DailyLog log) fn) async {
+      await state.updateDailyLog(journey.id, _selectedDate, fn);
     }
 
     final selectedDay = DateTime.tryParse(_selectedDate) ?? today;
     const arWeekdays = [
-      'الإثنين',
-      'الثلاثاء',
-      'الأربعاء',
+      'الاتنين',
+      'التلات',
+      'الأربع',
       'الخميس',
       'الجمعة',
       'السبت',
       'الأحد',
     ];
     const arShortDays = [
-      'إثن',
-      'ثلا',
+      'اتن',
+      'تلا',
       'أرب',
       'خمي',
       'جمع',
@@ -270,7 +169,7 @@ class _DailyScreenState extends State<DailyScreen> {
     final greetingLine =
         ar ? '$greeting، ${journey.name}' : '$greeting, ${journey.name}';
 
-    // Real weigh-ins for the chart, oldest first.
+    // Weight entries for chart
     final entries = List.of(journey.weightEntries)
       ..sort((a, b) => a.date.compareTo(b.date));
     final weights = entries.map((e) => e.weight).toList();
@@ -288,6 +187,19 @@ class _DailyScreenState extends State<DailyScreen> {
             entries[(entries.length * 2) ~/ 3],
             entries.last,
           ];
+
+    final weightDeltaLabel = formatWeightDeltaSinceStart(
+      startWeight: journey.startWeight,
+      currentWeight: journey.currentWeight,
+      ar: ar,
+    );
+    final lostOrSame = journey.currentWeight <= journey.startWeight;
+
+    // Latest sleep entry for optional Sleep quick card
+    final sortedSleep = List<SleepEntry>.from(journey.sleepEntries)
+      ..sort((a, b) => a.date.compareTo(b.date));
+    final latestSleep = sortedSleep.isNotEmpty ? sortedSleep.last : null;
+    final chevron = ar ? LucideIcons.chevronLeft : LucideIcons.chevronRight;
 
     Widget kpiCard({
       required IconData icon,
@@ -363,61 +275,11 @@ class _DailyScreenState extends State<DailyScreen> {
       );
     }
 
-    Widget macroRow({
-      required IconData icon,
-      required String label,
-      required String hint,
-      required String value,
-    }) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: DalinColors.lime),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: DalinColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    hint,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: DalinColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: DalinColors.textPrimary,
-                fontFeatures: _tabular,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return ListView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
       children: [
-        // ---- 1. Header: avatar + greeting/tappable date | lang + calculator ----
+        // ---- 1. Header: avatar + greeting/date | lang + calculator ----
         Row(
           children: [
             ListenableBuilder(
@@ -561,7 +423,7 @@ class _DailyScreenState extends State<DailyScreen> {
         ),
         const SizedBox(height: 14),
 
-        // ---- 2. Week Strip (controls active day for everything below) ----
+        // ---- 2. Week Strip ----
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
@@ -644,7 +506,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 8),
                       child: Text(
-                        ar ? 'تعرض سجل $dateLabel' : 'Viewing $dateLabel',
+                        ar ? 'سجل $dateLabel' : 'Viewing $dateLabel',
                         style: const TextStyle(
                           fontSize: 12,
                           color: DalinColors.textSecondary,
@@ -660,7 +522,7 @@ class _DailyScreenState extends State<DailyScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
                       child: Text(
-                        ar ? 'العودة لليوم' : 'Back to today',
+                        ar ? 'ارجع للنهارده' : 'Back to today',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -675,7 +537,7 @@ class _DailyScreenState extends State<DailyScreen> {
         ),
         const SizedBox(height: 16),
 
-        // ---- 3. Weight Hero: one focal number, clean progress bar ----
+        // ---- 3. Weight Hero ----
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -690,7 +552,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    ar ? 'وزني الحالي' : 'My current weight',
+                    ar ? 'وزنك الحالي' : 'Current weight',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -703,17 +565,19 @@ class _DailyScreenState extends State<DailyScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: DalinColors.limeSoft,
+                      color: lostOrSame
+                          ? DalinColors.limeSoft
+                          : DalinColors.surfaceElevated,
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: Text(
-                      ar
-                          ? '−${formatWeight(progress.lost)} كجم منذ البداية'
-                          : '−${formatWeight(progress.lost)} kg since start',
-                      style: const TextStyle(
+                      weightDeltaLabel,
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: DalinColors.lime,
+                        color: lostOrSame
+                            ? DalinColors.lime
+                            : DalinColors.textSecondary,
                         fontFeatures: _tabular,
                       ),
                     ),
@@ -779,7 +643,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     ),
                     child: Text(
                       ar
-                          ? 'متبقي ${formatWeight(progress.remaining)} كجم'
+                          ? 'باقي ${formatWeight(progress.remaining)} كجم'
                           : '${formatWeight(progress.remaining)} kg to go',
                       style: const TextStyle(
                         fontSize: 13,
@@ -795,7 +659,7 @@ class _DailyScreenState extends State<DailyScreen> {
         ),
         const SizedBox(height: 12),
 
-        // ---- 4. Two KPI cards + unified Water Strip (− and + 48dp targets) ----
+        // ---- 4. KPI Cards + Water Strip ----
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -804,7 +668,7 @@ class _DailyScreenState extends State<DailyScreen> {
               label: ar ? 'الالتزام اليومي' : 'Daily adherence',
               value: '$score%',
               sub: ar
-                  ? 'أنجزت $doneToday من 7 مهام'
+                  ? 'خلّصت $doneToday من 7 مهام'
                   : '$doneToday of 7 tasks done',
               fraction: score / 100,
             ),
@@ -813,7 +677,7 @@ class _DailyScreenState extends State<DailyScreen> {
               icon: LucideIcons.dumbbell,
               label: s.t('protein'),
               value: '${macros.proteinLabel} ${ar ? 'جم' : 'g'}',
-              sub: ar ? 'النطاق اليومي' : 'Daily range',
+              sub: ar ? 'احتياجك اليومي' : 'Daily target',
               fraction: mealProgress,
             ),
           ],
@@ -835,7 +699,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     Row(
                       children: [
                         Text(
-                          s.t('water'),
+                          ar ? 'الماء' : s.t('water'),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -880,67 +744,255 @@ class _DailyScreenState extends State<DailyScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Semantics(
-                button: true,
-                label: ar ? 'إنقاص كوب ماء' : 'Remove a cup of water',
-                child: IconButton(
-                  onPressed: log.water <= 0
-                      ? null
-                      : () =>
-                          updateLog((l) => l.water = (l.water - 1).clamp(0, 8)),
-                  tooltip: ar ? 'إنقاص كوب ماء' : 'Remove a cup',
-                  style: IconButton.styleFrom(
-                    backgroundColor: DalinColors.surfaceElevated,
-                    minimumSize: const Size(44, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: DalinColors.border),
-                    ),
+              IconButton(
+                onPressed: log.water <= 0
+                    ? null
+                    : () =>
+                        updateLog((l) => l.water = (l.water - 1).clamp(0, 8)),
+                tooltip: ar ? 'إنقاص كوب ماء' : 'Remove a cup',
+                style: IconButton.styleFrom(
+                  backgroundColor: DalinColors.surfaceElevated,
+                  minimumSize: const Size(44, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: DalinColors.border),
                   ),
-                  icon: Icon(
-                    LucideIcons.minus,
-                    color: log.water <= 0
-                        ? DalinColors.textMuted
-                        : DalinColors.textSecondary,
-                    size: 18,
-                  ),
+                ),
+                icon: Icon(
+                  LucideIcons.minus,
+                  color: log.water <= 0
+                      ? DalinColors.textMuted
+                      : DalinColors.textSecondary,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 6),
-              Semantics(
-                button: true,
-                label: ar
-                    ? 'الماء ${log.water} من 8 أكواب. إضافة كوب ماء'
-                    : 'Water ${log.water} of 8 cups. Add a cup',
-                child: IconButton(
-                  onPressed: log.water >= 8
-                      ? null
-                      : () =>
-                          updateLog((l) => l.water = (l.water + 1).clamp(0, 8)),
-                  tooltip: ar ? 'إضافة كوب ماء' : 'Add a cup of water',
-                  style: IconButton.styleFrom(
-                    backgroundColor: DalinColors.surfaceElevated,
-                    minimumSize: const Size(48, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: DalinColors.border),
-                    ),
+              IconButton(
+                onPressed: log.water >= 8
+                    ? null
+                    : () =>
+                        updateLog((l) => l.water = (l.water + 1).clamp(0, 8)),
+                tooltip: ar ? 'إضافة كوب ماء' : 'Add a cup of water',
+                style: IconButton.styleFrom(
+                  backgroundColor: DalinColors.surfaceElevated,
+                  minimumSize: const Size(48, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: DalinColors.border),
                   ),
-                  icon: Icon(
-                    LucideIcons.plus,
-                    color: log.water >= 8
-                        ? DalinColors.textMuted
-                        : DalinColors.lime,
-                    size: 20,
-                  ),
+                ),
+                icon: Icon(
+                  LucideIcons.plus,
+                  color: log.water >= 8
+                      ? DalinColors.textMuted
+                      : DalinColors.lime,
+                  size: 20,
                 ),
               ),
             ],
           ),
         ),
+        const SizedBox(height: 12),
+
+        // ---- 5. Compact Meals Card (full meals + recipes + shopping in Meals tab) ----
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    LucideIcons.utensils,
+                    color: DalinColors.lime,
+                    size: 19,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ar ? 'وجبات النهارده' : 'Today’s meals',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: DalinColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          ar
+                              ? '${log.mealsDone} من ${mealTemplates.length} وجبات مكتملة'
+                              : '${log.mealsDone} of ${mealTemplates.length} meals completed',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: DalinColors.textSecondary,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: widget.onOpenMeals,
+                    child: Text(ar ? 'افتح الوجبات' : 'Open meals'),
+                  ),
+                ],
+              ),
+              if (nextMeal != null) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final meal = nextMeal!;
+                    await updateLog((l) => l.completedMeals[meal.id] = true);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ar
+                                ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
+                                : 'Logged ${meal.titleText('en')} as done',
+                          ),
+                          action: SnackBarAction(
+                            label: ar ? 'تراجع' : 'Undo',
+                            onPressed: () => updateLog(
+                              (l) => l.completedMeals[meal.id] = false,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(
+                    LucideIcons.check,
+                    color: DalinColors.lime,
+                    size: 18,
+                  ),
+                  label: Text(
+                    ar
+                        ? 'سجّل ${nextMeal.titleText('ar')}'
+                        : 'Log ${nextMeal.titleText('en')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        // ---- 6. Optional Sleep Card ----
+        if (state.healthModules.sleepEnabled) ...[
+          const SizedBox(height: 12),
+          InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SleepScreen()),
+            ),
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: DalinColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DalinColors.border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: DalinColors.limeSoft,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      LucideIcons.moon,
+                      color: DalinColors.lime,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ar ? 'النوم' : 'Sleep',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: DalinColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          latestSleep == null
+                              ? (ar
+                                  ? 'سجّل ساعات نوم امبارح وتابع آخر 7 ليالي'
+                                  : 'Log last night’s sleep & track 7-day trend')
+                              : (ar
+                                  ? 'آخر ليلة: ${formatDurationHm(latestSleep.durationMinutes)} ساعة'
+                                  : 'Last night: ${formatDurationHm(latestSleep.durationMinutes)} hrs'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: DalinColors.textSecondary,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(chevron, size: 18, color: DalinColors.textMuted),
+                ],
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+
+        // ---- 7. Daily Habits ----
+        Text(
+          ar ? 'عادات النهارده' : s.t('dailyHabits'),
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+            color: DalinColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        HabitTile(
+          title: s.t('noSeedOils'),
+          icon: LucideIcons.leaf,
+          subtitle: s.t('noSeedOilsHint'),
+          value: log.habits['noSeedOils'] ?? false,
+          onChanged: (v) =>
+              updateLog((l) => l.habits['noSeedOils'] = v ?? false),
+        ),
+        HabitTile(
+          title: s.t('noAddedSugar'),
+          icon: LucideIcons.ban,
+          subtitle: s.t('noAddedSugarHint'),
+          value: log.habits['noAddedSugar'] ?? false,
+          onChanged: (v) =>
+              updateLog((l) => l.habits['noAddedSugar'] = v ?? false),
+        ),
+        HabitTile(
+          title: s.t('workout'),
+          icon: LucideIcons.footprints,
+          subtitle: s.t('workoutHint'),
+          value: log.habits['workout'] ?? false,
+          onChanged: (v) => updateLog((l) => l.habits['workout'] = v ?? false),
+        ),
         const SizedBox(height: 16),
 
-        // ---- 5. Weight Progress Chart (LTR timeline fix + Y-range context) ----
+        // ---- 8. Weight Progress Chart ----
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -982,20 +1034,12 @@ class _DailyScreenState extends State<DailyScreen> {
                   OutlinedButton(
                     onPressed: widget.onOpenProgress,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: DalinColors.textPrimary,
-                      minimumSize: const Size(48, 44),
+                      minimumSize: const Size(48, 42),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      side: const BorderSide(color: DalinColors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                     ),
                     child: Text(
-                      ar ? 'تسجيل قياس' : 'Log weigh-in',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      ar ? 'سجّل وزنك' : 'Log weight',
+                      style: const TextStyle(fontSize: 13),
                     ),
                   ),
                 ],
@@ -1071,7 +1115,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     ar
-                        ? 'سيظهر منحنى وزنك هنا بعد تسجيل قياسين من تبويب المتابعة.'
+                        ? 'هيظهر منحنى وزنك هنا بعد ما تسجّل قياسين من تبويب التقدم.'
                         : 'Log at least two weigh-ins to see your weight trend.',
                     style: const TextStyle(
                       fontSize: 14,
@@ -1083,259 +1127,9 @@ class _DailyScreenState extends State<DailyScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
-
-        // ---- 6. Meals Section ----
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              ar ? 'وجبات اليوم' : 'Today meals',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: DalinColors.textPrimary,
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const GuideScreen()),
-              ),
-              style: TextButton.styleFrom(
-                foregroundColor: DalinColors.lime,
-                minimumSize: const Size(48, 44),
-              ),
-              child: Text(
-                ar ? 'دليل الوجبات' : 'Meal guide',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...mealTemplates.map((template) {
-          final index = log.selectedOptions[template.id] ?? 0;
-          return MealCard(
-            template: template,
-            selectedIndex: index,
-            isDone: log.completedMeals[template.id] ?? false,
-            strings: s,
-            onCycle: () => updateLog((l) {
-              l.selectedOptions[template.id] =
-                  (index + 1) % template.options.length;
-            }),
-            onSelectOption: (i) => updateLog((l) {
-              l.selectedOptions[template.id] = i;
-            }),
-            onToggleDone: () => updateLog((l) {
-              l.completedMeals[template.id] =
-                  !(l.completedMeals[template.id] ?? false);
-            }),
-          );
-        }),
-        if (nextMeal != null) ...[
-          const SizedBox(height: 4),
-          OutlinedButton.icon(
-            onPressed: () async {
-              final meal = nextMeal!;
-              await updateLog((l) => l.completedMeals[meal.id] = true);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      ar
-                          ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
-                          : 'Logged ${meal.titleText('en')} as done',
-                    ),
-                    action: SnackBarAction(
-                      label: ar ? 'تراجع' : 'Undo',
-                      onPressed: () =>
-                          updateLog((l) => l.completedMeals[meal.id] = false),
-                    ),
-                  ),
-                );
-              }
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: DalinColors.textPrimary,
-              minimumSize: const Size.fromHeight(48),
-              side: const BorderSide(color: DalinColors.border),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            icon: const Icon(
-              LucideIcons.plus,
-              color: DalinColors.lime,
-              size: 18,
-            ),
-            label: Text(
-              ar
-                  ? 'تسجيل ${nextMeal.titleText('ar')} كمكتملة'
-                  : 'Log ${nextMeal.titleText('en')} as done',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 24),
-
-        // ---- 7. Portion Counters ----
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              s.t('portionsToday'),
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-                color: DalinColors.textPrimary,
-              ),
-            ),
-            TextButton(
-              onPressed: () async {
-                final ok = await _confirmResetPortions(context, ar);
-                if (ok == true) {
-                  await updateLog((l) => l.portions.updateAll((k, v) => 0));
-                }
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: DalinColors.textSecondary,
-                minimumSize: const Size(48, 44),
-              ),
-              child: Text(
-                s.t('reset'),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        PortionCounter(
-          label: s.t('proteinPortions'),
-          icon: LucideIcons.egg,
-          iconColor: DalinColors.lime,
-          hint: s.t('proteinPortionsHint'),
-          value: log.portions['protein'] ?? 0,
-          onChanged: (v) => updateLog((l) => l.portions['protein'] = v),
-        ),
-        PortionCounter(
-          label: s.t('carbPortions'),
-          icon: LucideIcons.wheat,
-          iconColor: DalinColors.textSecondary,
-          hint: s.t('carbPortionsHint'),
-          value: log.portions['carb'] ?? 0,
-          onChanged: (v) => updateLog((l) => l.portions['carb'] = v),
-        ),
-        PortionCounter(
-          label: s.t('fatPortions'),
-          icon: LucideIcons.droplets,
-          iconColor: DalinColors.lime,
-          hint: s.t('fatPortionsHint'),
-          value: log.portions['fat'] ?? 0,
-          onChanged: (v) => updateLog((l) => l.portions['fat'] = v),
-        ),
-        const SizedBox(height: 24),
-
-        // ---- 8. Daily Habits ----
-        Text(
-          s.t('dailyHabits'),
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            color: DalinColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        HabitTile(
-          title: s.t('noSeedOils'),
-          icon: LucideIcons.leaf,
-          subtitle: s.t('noSeedOilsHint'),
-          value: log.habits['noSeedOils'] ?? false,
-          onChanged: (v) =>
-              updateLog((l) => l.habits['noSeedOils'] = v ?? false),
-        ),
-        HabitTile(
-          title: s.t('noAddedSugar'),
-          icon: LucideIcons.ban,
-          subtitle: s.t('noAddedSugarHint'),
-          value: log.habits['noAddedSugar'] ?? false,
-          onChanged: (v) =>
-              updateLog((l) => l.habits['noAddedSugar'] = v ?? false),
-        ),
-        HabitTile(
-          title: s.t('workout'),
-          icon: LucideIcons.footprints,
-          subtitle: s.t('workoutHint'),
-          value: log.habits['workout'] ?? false,
-          onChanged: (v) => updateLog((l) => l.habits['workout'] = v ?? false),
-        ),
         const SizedBox(height: 16),
 
-        // ---- 9. Daily Macro Targets (stacked rows instead of cramped 3-col grid) ----
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                s.t('dailyNeeds'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: DalinColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                s.t('noCalorieObsession'),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: DalinColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              macroRow(
-                icon: LucideIcons.egg,
-                label: s.t('protein'),
-                hint: s.t('proteinHint'),
-                value: macros.proteinLabel,
-              ),
-              const Divider(height: 1, color: DalinColors.border),
-              macroRow(
-                icon: LucideIcons.droplets,
-                label: s.t('naturalFat'),
-                hint: s.t('fatHint'),
-                value: macros.fatLabel,
-              ),
-              const Divider(height: 1, color: DalinColors.border),
-              macroRow(
-                icon: LucideIcons.wheat,
-                label: s.t('naturalCarb'),
-                hint: s.t('carbHint'),
-                value: macros.carbLabel,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // ---- 10. Activity Grid (Last 12 weeks) ----
+        // ---- 9. Activity Grid (12 weeks) ----
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -1369,7 +1163,7 @@ class _DailyScreenState extends State<DailyScreen> {
               const SizedBox(height: 10),
               Text(
                 ar
-                    ? 'كل مربع يمثل يوماً، وشدة اللون تعكس مستوى الالتزام.'
+                    ? 'كل مربع يوم، وكل ما اللون أفتح يعني التزام أعلى.'
                     : 'Each square is a day; brighter fill means higher adherence.',
                 style: const TextStyle(
                   fontSize: 12,
@@ -1381,7 +1175,7 @@ class _DailyScreenState extends State<DailyScreen> {
         ),
         const SizedBox(height: 16),
 
-        // ---- 11. Shareable Progress Card (calm neutral surface) ----
+        // ---- 10. Shareable Progress Card ----
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -1402,7 +1196,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      ar ? 'ملخص تقدمي للمشاركة' : 'Shareable progress summary',
+                      ar ? 'ملخص تقدمك للمشاركة' : 'Shareable progress summary',
                       style: const TextStyle(
                         color: DalinColors.textPrimary,
                         fontSize: 16,
@@ -1424,7 +1218,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       await Clipboard.setData(
                         ClipboardData(
                           text: ar
-                              ? 'رحلتي مع Dalin: من ${formatWeight(journey.startWeight)} إلى ${formatWeight(journey.currentWeight)} كجم، فقدت ${formatWeight(progress.lost)} كجم، والمتبقي للهدف ${formatWeight(progress.remaining)} كجم، وسلسلة التزامي $streakDays يوم.'
+                              ? 'رحلتي مع Dalin: من ${formatWeight(journey.startWeight)} إلى ${formatWeight(journey.currentWeight)} كجم، نزلت ${formatWeight(progress.lost)} كجم، وباقي للهدف ${formatWeight(progress.remaining)} كجم، وسلسلة التزامي $streakDays يوم.'
                               : 'My Dalin journey: ${formatWeight(journey.startWeight)} to ${formatWeight(journey.currentWeight)} kg, lost ${formatWeight(progress.lost)} kg, ${formatWeight(progress.remaining)} kg to go, $streakDays-day streak.',
                         ),
                       );
@@ -1451,7 +1245,7 @@ class _DailyScreenState extends State<DailyScreen> {
               const SizedBox(height: 10),
               Text(
                 ar
-                    ? 'فقدت ${formatWeight(progress.lost)} كجم • المتبقي ${formatWeight(progress.remaining)} كجم • سلسلة $streakDays يوم'
+                    ? 'نزلت ${formatWeight(progress.lost)} كجم • باقي ${formatWeight(progress.remaining)} كجم • سلسلة $streakDays يوم'
                     : 'Lost ${formatWeight(progress.lost)} kg • ${formatWeight(progress.remaining)} kg to go • $streakDays-day streak',
                 style: const TextStyle(
                   color: DalinColors.textSecondary,

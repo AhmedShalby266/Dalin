@@ -1,3 +1,4 @@
+// DALIN-V12: persisted onboarding flag, last backup timestamp, shopping list, sleep/BP/sugar trackers, and optional health module toggles.
 // DALIN-CALC-V3: calculator + ported code fixes on Ahmed current lib (2026-12-18).
 // App state: journeys, selected journey, language, persistence.
 //
@@ -19,15 +20,43 @@ class AppState extends ChangeNotifier {
     required List<Journey> journeys,
     required this.selectedJourneyId,
     required this.language,
-  }) : _journeys = journeys;
+    this.onboardingCompleted = false,
+    this.lastBackupIso,
+    HealthModulesConfig? healthModules,
+    List<ShoppingItem>? shoppingList,
+    this.sleepGoalMinutes = 480,
+    this.bedtimeHour = 22,
+    this.bedtimeMinute = 30,
+    this.bpReminderEnabled = false,
+    this.bpReminderHour = 9,
+    this.bpReminderMinute = 0,
+  })  : _journeys = journeys,
+        healthModules = healthModules ?? HealthModulesConfig(),
+        _shoppingList = shoppingList ??
+            defaultShoppingItems(ar: language == 'ar');
 
   static const String storageKey = 'dalin_state_v1';
 
   final List<Journey> _journeys;
   String selectedJourneyId;
   String language; // 'ar' or 'en'
+  bool onboardingCompleted;
+  String? lastBackupIso;
+  final HealthModulesConfig healthModules;
+  final List<ShoppingItem> _shoppingList;
+
+  // Sleep & BP tracker preferences.
+  int sleepGoalMinutes;
+  int bedtimeHour;
+  int bedtimeMinute;
+  bool bpReminderEnabled;
+  int bpReminderHour;
+  int bpReminderMinute;
 
   List<Journey> get journeys => List<Journey>.unmodifiable(_journeys);
+
+  List<ShoppingItem> get shoppingList =>
+      List<ShoppingItem>.unmodifiable(_shoppingList);
 
   Strings get strings => Strings(language);
 
@@ -50,11 +79,39 @@ class AppState extends ChangeNotifier {
                 : Map<String, dynamic>.from(e as Map)))
             .toList();
         if (journeys.isNotEmpty) {
+          final lang = data['language'] as String? ?? 'ar';
+          final rawShopping = data['shoppingList'] as List?;
+          final shopping = rawShopping != null
+              ? rawShopping
+                  .map((e) => ShoppingItem.fromJson(e is Map<String, dynamic>
+                      ? e
+                      : Map<String, dynamic>.from(e as Map)))
+                  .toList()
+              : defaultShoppingItems(ar: lang == 'ar');
+          final rawModules = data['healthModules'];
+          final modules = HealthModulesConfig.fromJson(
+            rawModules is Map<String, dynamic>
+                ? rawModules
+                : (rawModules is Map
+                    ? Map<String, dynamic>.from(rawModules)
+                    : null),
+          );
           return AppState(
             journeys: journeys,
             selectedJourneyId:
                 data['selectedJourneyId'] as String? ?? journeys.first.id,
-            language: data['language'] as String? ?? 'ar',
+            language: lang,
+            onboardingCompleted: data['onboardingCompleted'] as bool? ?? false,
+            lastBackupIso: data['lastBackupIso'] as String?,
+            healthModules: modules,
+            shoppingList: shopping,
+            sleepGoalMinutes:
+                (data['sleepGoalMinutes'] as num?)?.toInt() ?? 480,
+            bedtimeHour: (data['bedtimeHour'] as num?)?.toInt() ?? 22,
+            bedtimeMinute: (data['bedtimeMinute'] as num?)?.toInt() ?? 30,
+            bpReminderEnabled: data['bpReminderEnabled'] as bool? ?? false,
+            bpReminderHour: (data['bpReminderHour'] as num?)?.toInt() ?? 9,
+            bpReminderMinute: (data['bpReminderMinute'] as num?)?.toInt() ?? 0,
           );
         }
       } catch (_) {
@@ -66,15 +123,26 @@ class AppState extends ChangeNotifier {
       journeys: [journey],
       selectedJourneyId: journey.id,
       language: 'ar',
+      onboardingCompleted: false,
     );
   }
 
   Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
     final data = {
-      'version': 1,
+      'version': 2,
       'language': language,
       'selectedJourneyId': selectedJourneyId,
+      'onboardingCompleted': onboardingCompleted,
+      'lastBackupIso': lastBackupIso,
+      'healthModules': healthModules.toJson(),
+      'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
+      'sleepGoalMinutes': sleepGoalMinutes,
+      'bedtimeHour': bedtimeHour,
+      'bedtimeMinute': bedtimeMinute,
+      'bpReminderEnabled': bpReminderEnabled,
+      'bpReminderHour': bpReminderHour,
+      'bpReminderMinute': bpReminderMinute,
       'journeys': _journeys.map((j) => j.toJson()).toList(),
     };
     await prefs.setString(storageKey, jsonEncode(data));
@@ -83,6 +151,60 @@ class AppState extends ChangeNotifier {
   Future<void> _saveAndNotify() async {
     await _persist();
     notifyListeners();
+  }
+
+  // ---------- onboarding & preferences ----------
+
+  Future<void> completeOnboarding() async {
+    onboardingCompleted = true;
+    await _saveAndNotify();
+  }
+
+  Future<void> reopenOnboarding() async {
+    onboardingCompleted = false;
+    await _saveAndNotify();
+  }
+
+  Future<void> markBackupNow() async {
+    lastBackupIso = DateTime.now().toIso8601String();
+    await _saveAndNotify();
+  }
+
+  Future<void> setHealthModule({
+    bool? sleepEnabled,
+    bool? bloodPressureEnabled,
+    bool? bloodSugarEnabled,
+  }) async {
+    if (sleepEnabled != null) healthModules.sleepEnabled = sleepEnabled;
+    if (bloodPressureEnabled != null) {
+      healthModules.bloodPressureEnabled = bloodPressureEnabled;
+    }
+    if (bloodSugarEnabled != null) {
+      healthModules.bloodSugarEnabled = bloodSugarEnabled;
+    }
+    await _saveAndNotify();
+  }
+
+  Future<void> setSleepPrefs({
+    int? goalMinutes,
+    int? bedtimeHour,
+    int? bedtimeMinute,
+  }) async {
+    if (goalMinutes != null) sleepGoalMinutes = goalMinutes.clamp(240, 720);
+    if (bedtimeHour != null) this.bedtimeHour = bedtimeHour.clamp(0, 23);
+    if (bedtimeMinute != null) this.bedtimeMinute = bedtimeMinute.clamp(0, 59);
+    await _saveAndNotify();
+  }
+
+  Future<void> setBpReminder({
+    required bool enabled,
+    int? hour,
+    int? minute,
+  }) async {
+    bpReminderEnabled = enabled;
+    if (hour != null) bpReminderHour = hour.clamp(0, 23);
+    if (minute != null) bpReminderMinute = minute.clamp(0, 59);
+    await _saveAndNotify();
   }
 
   // ---------- language ----------
@@ -94,6 +216,115 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> toggleLanguage() => setLanguage(language == 'ar' ? 'en' : 'ar');
+
+  // ---------- shopping list ----------
+
+  Future<void> toggleShoppingItem(String id) async {
+    final idx = _shoppingList.indexWhere((e) => e.id == id);
+    if (idx < 0) return;
+    _shoppingList[idx].checked = !_shoppingList[idx].checked;
+    await _saveAndNotify();
+  }
+
+  Future<void> addShoppingItem({
+    required String name,
+    String quantity = '',
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    _shoppingList.add(
+      ShoppingItem(
+        id: 'shop-${DateTime.now().microsecondsSinceEpoch}',
+        name: trimmed,
+        quantity: quantity.trim(),
+      ),
+    );
+    await _saveAndNotify();
+  }
+
+  Future<void> addShoppingItemsBatch(List<String> names) async {
+    final existing =
+        _shoppingList.map((e) => e.name.trim().toLowerCase()).toSet();
+    var added = false;
+    var counter = 0;
+    for (final raw in names) {
+      final cleaned = raw.trim();
+      if (cleaned.isEmpty) continue;
+      if (existing.contains(cleaned.toLowerCase())) continue;
+      _shoppingList.add(
+        ShoppingItem(
+          id: 'shop-${DateTime.now().microsecondsSinceEpoch}-${counter++}',
+          name: cleaned,
+          quantity: language == 'ar' ? 'من وصفة' : 'From recipe',
+        ),
+      );
+      existing.add(cleaned.toLowerCase());
+      added = true;
+    }
+    if (added) {
+      await _saveAndNotify();
+    }
+  }
+
+  Future<void> deleteShoppingItem(String id) async {
+    _shoppingList.removeWhere((e) => e.id == id);
+    await _saveAndNotify();
+  }
+
+  Future<void> clearCheckedShoppingItems() async {
+    _shoppingList.removeWhere((e) => e.checked);
+    await _saveAndNotify();
+  }
+
+  // ---------- sleep, blood pressure, blood sugar ----------
+
+  Future<void> upsertSleepEntry(String journeyId, SleepEntry entry) async {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return;
+    final list = _journeys[index].sleepEntries;
+    list.removeWhere((e) => e.date == entry.date);
+    list.add(entry);
+    list.sort((a, b) => a.date.compareTo(b.date));
+    await _saveAndNotify();
+  }
+
+  Future<void> addBloodPressureEntry(
+    String journeyId,
+    BloodPressureEntry entry,
+  ) async {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return;
+    final list = _journeys[index].bloodPressureEntries;
+    list.add(entry);
+    list.sort((a, b) => a.dateTimeIso.compareTo(b.dateTimeIso));
+    await _saveAndNotify();
+  }
+
+  Future<void> deleteBloodPressureEntry(String journeyId, String id) async {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return;
+    _journeys[index].bloodPressureEntries.removeWhere((e) => e.id == id);
+    await _saveAndNotify();
+  }
+
+  Future<void> addBloodSugarEntry(
+    String journeyId,
+    BloodSugarEntry entry,
+  ) async {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return;
+    final list = _journeys[index].bloodSugarEntries;
+    list.add(entry);
+    list.sort((a, b) => a.dateTimeIso.compareTo(b.dateTimeIso));
+    await _saveAndNotify();
+  }
+
+  Future<void> deleteBloodSugarEntry(String journeyId, String id) async {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return;
+    _journeys[index].bloodSugarEntries.removeWhere((e) => e.id == id);
+    await _saveAndNotify();
+  }
 
   // ---------- journeys ----------
 
@@ -195,6 +426,9 @@ class AppState extends ChangeNotifier {
       status: 'active',
       weightEntries: fresh.weightEntries,
       dailyLogs: {},
+      sleepEntries: [],
+      bloodPressureEntries: [],
+      bloodSugarEntries: [],
     );
     await _saveAndNotify();
   }
@@ -248,9 +482,10 @@ class AppState extends ChangeNotifier {
     final j = _journeys.firstWhere((e) => e.id == journeyId);
     return const JsonEncoder.withIndent('  ').convert({
       'app': 'dalin',
-      'version': 1,
+      'version': 2,
       'exportedAt': DateTime.now().toIso8601String(),
       'journey': j.toJson(),
+      'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
     });
   }
 
@@ -290,7 +525,20 @@ class AppState extends ChangeNotifier {
         status: imported.status,
         weightEntries: imported.weightEntries,
         dailyLogs: imported.dailyLogs,
+        sleepEntries: imported.sleepEntries,
+        bloodPressureEntries: imported.bloodPressureEntries,
+        bloodSugarEntries: imported.bloodSugarEntries,
       );
+      if (data['shoppingList'] is List) {
+        _shoppingList
+          ..clear()
+          ..addAll(
+            (data['shoppingList'] as List).map((e) => ShoppingItem.fromJson(
+                e is Map<String, dynamic>
+                    ? e
+                    : Map<String, dynamic>.from(e as Map))),
+          );
+      }
       await _saveAndNotify();
       return true;
     } catch (_) {

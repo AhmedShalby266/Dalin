@@ -1,20 +1,21 @@
+// DALIN-V12: calm hub SettingsScreen routing to focused Notifications, Language, DataBackup, and Journeys sub-screens + optional health module toggles.
 // DALIN-HOME-V11: added Google Sign-In account card with bottom-sheet sign-out confirmation (2026-12-19).
 // DALIN-HOME-V10: removed December 2026 plan from About card, fixed activity dropdown overlap & CSV button clipping (2026-12-19).
 // DALIN-HOME-V7: impeccable mobile settings — zero emojis, bottom-sheet confirmations, calm tokens & 48dp targets (2026-12-19).
-// DALIN-HOME-V6: shipped with calm home design pack (2026-12-19).
-import 'dart:io';
 import 'dart:ui' show FontFeature;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../services/auth_service.dart';
 import '../state/app_state.dart';
+import 'data_backup_screen.dart';
+import 'language_screen.dart';
+import 'notifications_screen.dart';
+import 'welcome_screen.dart';
 
 const _settingsTabular = [FontFeature.tabularFigures()];
 
@@ -101,424 +102,555 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final s = state.strings;
+    final ar = state.language == 'ar';
     final journey = state.currentJourney;
+    final modules = state.healthModules;
+    final chevron =
+        ar ? LucideIcons.chevronLeft : LucideIcons.chevronRight;
+
+    Widget menuRow({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      String? badge,
+      required VoidCallback onTap,
+    }) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: DalinColors.limeSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: DalinColors.lime, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: DalinColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: DalinColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (badge != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  badge,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: DalinColors.textSecondary,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 6),
+              Icon(chevron, size: 18, color: DalinColors.textMuted),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget moduleSwitch({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required bool value,
+      required ValueChanged<bool> onChanged,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+        child: Row(
+          children: [
+            Icon(icon, color: DalinColors.lime, size: 20),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: DalinColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: DalinColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Switch(value: value, onChanged: onChanged),
+          ],
+        ),
+      );
+    }
 
     return ListView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
       children: [
         Text(
-          s.t('settingsTitle'),
+          ar ? 'الإعدادات' : 'Settings',
           style: const TextStyle(
             fontWeight: FontWeight.w800,
-            fontSize: 22,
+            fontSize: 26,
             color: DalinColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 14),
-
-        // ---- 0. Google Account ----
-        const _GoogleAccountCard(),
-        const SizedBox(height: 14),
-
-        // ---- 1. Current journey settings ----
-        _JourneySettingsForm(
-          key: ValueKey('settings-${journey.id}'),
-          journey: journey,
-        ),
-        const SizedBox(height: 14),
-
-        // ---- 2. Language ----
-        Container(
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: ListTile(
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
-            leading: const Icon(
-              Icons.language,
-              color: DalinColors.textSecondary,
-            ),
-            title: Text(
-              s.t('language'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: DalinColors.textPrimary,
-              ),
-            ),
-            trailing: TextButton(
-              onPressed: () => state.toggleLanguage(),
-              child: Text(
-                state.language == 'ar' ? 'English' : 'العربية',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-
-        // ---- 3. All journeys ----
+        const SizedBox(height: 4),
         Text(
-          s.t('allJourneys'),
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            color: DalinColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          s.t('newJourneyHint'),
+          ar
+              ? 'خصص التطبيق والرحلة والنسخ الاحتياطي براحتك'
+              : 'Customize your app, journey, and local backups',
           style: const TextStyle(
             fontSize: 13,
             color: DalinColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 10),
-        ...state.journeys.map((j) {
-          final p = journeyProgress(
-            startWeight: j.startWeight,
-            currentWeight: j.currentWeight,
-            targetWeight: j.targetWeight,
-          );
-          final selected = j.id == journey.id;
-
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            decoration: BoxDecoration(
-              color: selected ? DalinColors.limeSoft : DalinColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: selected ? DalinColors.lime : DalinColors.border,
-              ),
-            ),
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
-              title: Text(
-                '${j.name} • ${formatWeight(j.currentWeight)} ${s.t('kg')}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: DalinColors.textPrimary,
-                  fontFeatures: _settingsTabular,
-                ),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${j.isCompleted ? s.t('completed') : s.t('active')} • '
-                  '${s.t('targetWeight')}: ${formatWeight(j.targetWeight)} ${s.t('kg')} • '
-                  '${p.percent.toStringAsFixed(0)}%',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: DalinColors.textSecondary,
-                    fontFeatures: _settingsTabular,
-                  ),
-                ),
-              ),
-              trailing: PopupMenuButton<String>(
-                iconColor: DalinColors.textSecondary,
-                onSelected: (value) async {
-                  if (value == 'open') {
-                    await state.selectJourney(j.id);
-                  } else if (value == 'complete') {
-                    await state.completeJourney(j.id);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(s.t('journeyCompleted'))),
-                      );
-                    }
-                  } else if (value == 'reopen') {
-                    await state.reopenJourney(j.id);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(s.t('journeyReopened'))),
-                      );
-                    }
-                  } else if (value == 'delete') {
-                    final confirmed = await _showConfirmBottomSheet(
-                      context,
-                      title: s.t('confirmDelete'),
-                      message: j.name,
-                      confirmLabel: s.t('delete'),
-                      cancelLabel: s.t('cancel'),
-                      destructive: true,
-                    );
-                    if (confirmed == true) {
-                      final ok = await state.deleteJourney(j.id);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              ok
-                                  ? s.t('journeyDeleted')
-                                  : s.t('cannotDeleteLast'),
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  }
-                },
-                itemBuilder: (ctx) => [
-                  PopupMenuItem(
-                    value: 'open',
-                    child: Text(s.t('selectJourney')),
-                  ),
-                  if (!j.isCompleted)
-                    PopupMenuItem(
-                      value: 'complete',
-                      child: Text(s.t('completeJourney')),
-                    ),
-                  if (j.isCompleted)
-                    PopupMenuItem(
-                      value: 'reopen',
-                      child: Text(s.t('reopenJourney')),
-                    ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(
-                      s.t('deleteJourney'),
-                      style: const TextStyle(color: DalinColors.danger),
-                    ),
-                  ),
-                ],
-              ),
-              onTap: () => state.selectJourney(j.id),
-            ),
-          );
-        }),
-
-        // ---- 4. Start new journey ----
-        const SizedBox(height: 10),
-        const _NewJourneyForm(),
         const SizedBox(height: 16),
 
-        // ---- 5. Backup: export / import ----
+        // ---- 1. Primary Sub-screens Hub ----
         Container(
-          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: DalinColors.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: DalinColors.border),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                s.t('backup'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                  color: DalinColors.textPrimary,
+              menuRow(
+                icon: LucideIcons.bell,
+                title: ar ? 'الإشعارات' : 'Notifications',
+                subtitle: ar
+                    ? 'تذكير الماء، الوجبات، وقت النوم والإنجازات'
+                    : 'Water, meals, bedtime & achievements',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const NotificationsScreen(),
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                s.t('backupHint'),
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: DalinColors.textSecondary,
+              const Divider(height: 1, color: DalinColors.border),
+              menuRow(
+                icon: Icons.translate,
+                title: 'اللغة · Language',
+                subtitle: ar ? 'العربية (RTL) / English' : 'Arabic (RTL) / English',
+                badge: ar ? 'العربية' : 'English',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LanguageScreen()),
                 ),
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final file = File(
-                          '${Directory.systemTemp.path}/dalin-${journey.id}.json',
-                        );
-                        await file.writeAsString(
-                          state.exportJourneyJson(journey.id),
-                        );
-                        await Share.shareXFiles(
-                          [XFile(file.path)],
-                          subject: 'Dalin backup',
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 12,
-                        ),
-                      ),
-                      icon: const Icon(Icons.download, size: 18),
-                      label: Text(
-                        state.language == 'ar' ? 'تصدير JSON' : 'Export JSON',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final file = File(
-                          '${Directory.systemTemp.path}/dalin-${journey.id}.csv',
-                        );
-                        await file.writeAsString(
-                          state.exportJourneyCsv(journey.id),
-                        );
-                        await Share.shareXFiles(
-                          [XFile(file.path)],
-                          subject: 'Dalin backup',
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 12,
-                        ),
-                      ),
-                      icon: const Icon(Icons.table_chart, size: 18),
-                      label: Text(
-                        state.language == 'ar' ? 'تصدير CSV' : 'Export CSV',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
+              const Divider(height: 1, color: DalinColors.border),
+              menuRow(
+                icon: Icons.storage_outlined,
+                title: ar ? 'بياناتك' : 'Your data',
+                subtitle: ar
+                    ? 'نسخ احتياطي محلي، تصدير JSON/CSV واستعادة'
+                    : 'Local backup, JSON/CSV export & restore',
+                badge: ar ? 'محلي' : 'Local',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const DataBackupScreen()),
+                ),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final result = await FilePicker.pickFiles(
-                      type: FileType.custom,
-                      allowedExtensions: ['json'],
-                    );
-                    if (result == null || result.isEmpty) return;
-                    String? text;
-                    try {
-                      final picked = result.first;
-                      if (picked.path != null) {
-                        text = await File(picked.path!).readAsString();
-                      }
-                    } catch (_) {
-                      text = null;
-                    }
-                    final ok = text != null &&
-                        await state.importJourneyJson(
-                          journey.id,
-                          text,
-                        );
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            ok ? s.t('importSuccess') : s.t('importFailed'),
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.upload, size: 18),
-                  label: Text(s.t('importJson')),
+              const Divider(height: 1, color: DalinColors.border),
+              menuRow(
+                icon: LucideIcons.target,
+                title: ar ? 'رحلتك والأهداف' : 'Journeys & goals',
+                subtitle: ar
+                    ? '${journey.name} · الهدف ${formatWeight(journey.targetWeight)} كجم (${state.journeys.length} رحلة)'
+                    : '${journey.name} · Goal ${formatWeight(journey.targetWeight)} kg (${state.journeys.length})',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const JourneysManagerScreen(),
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
-        // ---- 6. Reset journey ----
-        Container(
-          decoration: BoxDecoration(
-            color: DalinColors.dangerSoft,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: DalinColors.danger.withOpacity(0.35)),
-          ),
-          child: ListTile(
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
-            leading: const Icon(
-              Icons.restart_alt,
-              color: DalinColors.danger,
+        // ---- 2. Optional Health Tracking Modules ----
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+          child: Text(
+            ar ? 'المتابعة الصحية الإضافية (اختيارية)' : 'Optional health trackers',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: DalinColors.textPrimary,
             ),
-            title: Text(
-              s.t('resetJourney'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: DalinColors.danger,
-              ),
-            ),
-            onTap: () async {
-              final confirmed = await _showConfirmBottomSheet(
-                context,
-                title: s.t('resetJourney'),
-                message: s.t('resetConfirm'),
-                confirmLabel: s.t('confirm'),
-                cancelLabel: s.t('cancel'),
-                destructive: true,
-              );
-              if (confirmed == true) {
-                await state.resetJourney(journey.id);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(s.t('resetDone'))),
-                  );
-                }
-              }
-            },
           ),
         ),
-        const SizedBox(height: 14),
-
-        // ---- 7. About ----
         Container(
           decoration: BoxDecoration(
             color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: DalinColors.border),
           ),
-          child: ListTile(
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-            leading: ClipOval(
-              child: Image.asset(
-                'assets/images/dalin_logo.jpg',
-                width: 40,
-                height: 40,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => const Icon(
-                  LucideIcons.dumbbell,
+          child: Column(
+            children: [
+              moduleSwitch(
+                icon: LucideIcons.moon,
+                title: ar ? 'متابعة النوم' : 'Sleep tracking',
+                subtitle: ar
+                    ? 'تظهر في الرئيسية لمتابعة آخر 7 ليالي'
+                    : 'Shows on Home for last 7 nights',
+                value: modules.sleepEnabled,
+                onChanged: (v) => state.setHealthModule(sleepEnabled: v),
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              moduleSwitch(
+                icon: LucideIcons.heartPulse,
+                title: ar ? 'ضغط الدم' : 'Blood pressure',
+                subtitle: ar
+                    ? 'متابعة بس، مش تشخيص — تظهر في التقدم'
+                    : 'Tracking only, not diagnosis — in Progress',
+                value: modules.bloodPressureEnabled,
+                onChanged: (v) =>
+                    state.setHealthModule(bloodPressureEnabled: v),
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              moduleSwitch(
+                icon: LucideIcons.droplet,
+                title: ar ? 'سكر الدم' : 'Blood sugar',
+                subtitle: ar
+                    ? 'صايم وبعد الأكل — تظهر في التقدم'
+                    : 'Fasting & post-meal — in Progress',
+                value: modules.bloodSugarEnabled,
+                onChanged: (v) => state.setHealthModule(bloodSugarEnabled: v),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // ---- 3. Optional Google Account Card ----
+        const _GoogleAccountCard(),
+        const SizedBox(height: 16),
+
+        // ---- 4. About Dalin ----
+        Container(
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            children: [
+              ListTile(
+                contentPadding:
+                    const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 6),
+                leading: ClipOval(
+                  child: Image.asset(
+                    'assets/images/dalin_logo.jpg',
+                    width: 42,
+                    height: 42,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      LucideIcons.dumbbell,
+                      color: DalinColors.lime,
+                    ),
+                  ),
+                ),
+                title: Text(
+                  ar ? 'عن دالين' : 'About Dalin',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    ar
+                        ? 'دالين — رفيق رحلة الوزن والتغذية الاقتصادية. بياناتك كلها محفوظة على جهازك ببساطة وخصوصية.'
+                        : 'Dalin — your calm weight & budget nutrition companion. Your data stays private on your device.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: DalinColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              ListTile(
+                contentPadding:
+                    const EdgeInsetsDirectional.fromSTEB(16, 2, 16, 2),
+                leading: const Icon(
+                  LucideIcons.footprints,
                   color: DalinColors.lime,
+                  size: 18,
+                ),
+                title: Text(
+                  ar ? 'عرض شاشة البداية مرة تانية' : 'View welcome screen',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                trailing: Icon(chevron, size: 18, color: DalinColors.textMuted),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (ctx) => WelcomeScreen(
+                      onFinished: () => Navigator.of(ctx).pop(),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            title: Text(
-              s.t('aboutTitle'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: DalinColors.textPrimary,
-              ),
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                state.language == 'ar'
-                    ? 'دالين — متابع التغذية الاقتصادي. ببروتين كافٍ ودهون طبيعية وكارب طبيعي، بأرخص المصادر المتاحة.'
-                    : 'Dalin — budget-friendly nutrition tracker with enough protein, natural fats, and natural carbs from the most affordable sources.',
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: DalinColors.textSecondary,
-                ),
-              ),
-            ),
+            ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Dedicated sub-screen for editing the active journey, managing multiple journeys, and resetting data.
+class JourneysManagerScreen extends StatelessWidget {
+  const JourneysManagerScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final ar = state.language == 'ar';
+    final journey = state.currentJourney;
+
+    return Scaffold(
+      backgroundColor: DalinColors.bg,
+      appBar: AppBar(
+        title: Text(ar ? 'رحلتك والأهداف' : 'Journeys & goals'),
+      ),
+      body: ListView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+        children: [
+          _JourneySettingsForm(
+            key: ValueKey('settings-${journey.id}'),
+            journey: journey,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            ar ? 'كل رحلاتك' : 'All journeys',
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+              color: DalinColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            ar
+                ? 'كل رحلة منفصلة بقياساتها ويومياتها، وبدء رحلة جديدة مش بيمسح اللي فات.'
+                : s.t('newJourneyHint'),
+            style: const TextStyle(
+              fontSize: 13,
+              color: DalinColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...state.journeys.map((j) {
+            final p = journeyProgress(
+              startWeight: j.startWeight,
+              currentWeight: j.currentWeight,
+              targetWeight: j.targetWeight,
+            );
+            final selected = j.id == journey.id;
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: selected ? DalinColors.limeSoft : DalinColors.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: selected ? DalinColors.lime : DalinColors.border,
+                ),
+              ),
+              child: ListTile(
+                contentPadding:
+                    const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
+                title: Text(
+                  '${j.name} • ${formatWeight(j.currentWeight)} ${s.t('kg')}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: DalinColors.textPrimary,
+                    fontFeatures: _settingsTabular,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '${j.isCompleted ? s.t('completed') : s.t('active')} • '
+                    '${ar ? 'الهدف' : 'Goal'}: ${formatWeight(j.targetWeight)} ${s.t('kg')} • '
+                    '${p.percent.toStringAsFixed(0)}%',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: DalinColors.textSecondary,
+                      fontFeatures: _settingsTabular,
+                    ),
+                  ),
+                ),
+                trailing: PopupMenuButton<String>(
+                  iconColor: DalinColors.textSecondary,
+                  onSelected: (value) async {
+                    if (value == 'open') {
+                      await state.selectJourney(j.id);
+                    } else if (value == 'complete') {
+                      await state.completeJourney(j.id);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.t('journeyCompleted'))),
+                        );
+                      }
+                    } else if (value == 'reopen') {
+                      await state.reopenJourney(j.id);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.t('journeyReopened'))),
+                        );
+                      }
+                    } else if (value == 'delete') {
+                      final confirmed = await _showConfirmBottomSheet(
+                        context,
+                        title: s.t('confirmDelete'),
+                        message: j.name,
+                        confirmLabel: s.t('delete'),
+                        cancelLabel: s.t('cancel'),
+                        destructive: true,
+                      );
+                      if (confirmed == true) {
+                        final ok = await state.deleteJourney(j.id);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? s.t('journeyDeleted')
+                                    : s.t('cannotDeleteLast'),
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    }
+                  },
+                  itemBuilder: (ctx) => [
+                    PopupMenuItem(
+                      value: 'open',
+                      child: Text(s.t('selectJourney')),
+                    ),
+                    if (!j.isCompleted)
+                      PopupMenuItem(
+                        value: 'complete',
+                        child: Text(s.t('completeJourney')),
+                      ),
+                    if (j.isCompleted)
+                      PopupMenuItem(
+                        value: 'reopen',
+                        child: Text(s.t('reopenJourney')),
+                      ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(
+                        s.t('deleteJourney'),
+                        style: const TextStyle(color: DalinColors.danger),
+                      ),
+                    ),
+                  ],
+                ),
+                onTap: () => state.selectJourney(j.id),
+              ),
+            );
+          }),
+          const SizedBox(height: 10),
+          const _NewJourneyForm(),
+          const SizedBox(height: 16),
+          Container(
+            decoration: BoxDecoration(
+              color: DalinColors.dangerSoft,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: DalinColors.danger.withValues(alpha: 0.35),
+              ),
+            ),
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
+              leading: const Icon(
+                Icons.restart_alt,
+                color: DalinColors.danger,
+              ),
+              title: Text(
+                ar ? 'إعادة ضبط الرحلة الحالية' : s.t('resetJourney'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: DalinColors.danger,
+                ),
+              ),
+              onTap: () async {
+                final confirmed = await _showConfirmBottomSheet(
+                  context,
+                  title: ar ? 'إعادة ضبط الرحلة؟' : s.t('resetJourney'),
+                  message: ar
+                      ? 'كل السجلات الجديدة في الرحلة دي هتتمسح وترجع لنقطة البداية. متأكد؟'
+                      : s.t('resetConfirm'),
+                  confirmLabel: s.t('confirm'),
+                  cancelLabel: s.t('cancel'),
+                  destructive: true,
+                );
+                if (confirmed == true) {
+                  await state.resetJourney(journey.id);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(s.t('resetDone'))),
+                    );
+                  }
+                }
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -604,7 +736,7 @@ class _JourneySettingsFormState extends State<_JourneySettingsForm> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _activity,
+            initialValue: _activity,
             isExpanded: true,
             dropdownColor: DalinColors.surfaceElevated,
             decoration: InputDecoration(
@@ -793,7 +925,7 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _activity,
+            initialValue: _activity,
             isExpanded: true,
             dropdownColor: DalinColors.surfaceElevated,
             decoration: InputDecoration(
@@ -858,7 +990,8 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
                   );
                 }
               },
-              icon: const Icon(LucideIcons.plus, color: DalinColors.lime, size: 18),
+              icon: const Icon(LucideIcons.plus,
+                  color: DalinColors.lime, size: 18),
               label: Text(s.t('startNewJourney')),
             ),
           ),
@@ -867,7 +1000,8 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
     );
   }
 }
-/// Calm Google Sign-In account card at the top of the Account tab.
+
+/// Optional Google Sign-In account card in Settings.
 class _GoogleAccountCard extends StatelessWidget {
   const _GoogleAccountCard();
 
@@ -919,21 +1053,43 @@ class _GoogleAccountCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                ar ? 'حساب جوجل' : 'Google account',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: DalinColors.textPrimary,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    ar ? 'حساب جوجل' : 'Google account',
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: DalinColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: DalinColors.surfaceElevated,
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: Text(
+                                      ar ? 'اختياري' : 'Optional',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: DalinColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 ar
-                                    ? 'سجّل الدخول لربط اسمك وصورتك الشخصية في التطبيق'
-                                    : 'Sign in to link your name and profile photo',
+                                    ? 'بياناتك شغالة محلياً من غير حساب — وتقدر تربط جوجل لصورتك واسمك بس'
+                                    : 'Your data stays local — link Google only if you want your photo & name',
                                 style: const TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 12,
                                   height: 1.4,
                                   color: DalinColors.textSecondary,
                                 ),
@@ -943,8 +1099,8 @@ class _GoogleAccountCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    FilledButton(
+                    const SizedBox(height: 12),
+                    OutlinedButton(
                       onPressed: busy
                           ? null
                           : () async {
@@ -968,22 +1124,26 @@ class _GoogleAccountCard extends StatelessWidget {
                             },
                       child: busy
                           ? const SizedBox(
-                              width: 20,
-                              height: 20,
+                              width: 18,
+                              height: 18,
                               child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: DalinColors.onLime,
+                                strokeWidth: 2,
+                                color: DalinColors.lime,
                               ),
                             )
                           : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(LucideIcons.logIn, size: 18),
+                                const Icon(
+                                  LucideIcons.logIn,
+                                  size: 17,
+                                  color: DalinColors.lime,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   ar
-                                      ? 'تسجيل الدخول بحساب جوجل'
-                                      : 'Sign in with Google',
+                                      ? 'ربط حساب جوجل (اختياري)'
+                                      : 'Link Google account (optional)',
                                 ),
                               ],
                             ),
@@ -1111,7 +1271,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                 context,
                                 title: ar ? 'تسجيل الخروج؟' : 'Sign out?',
                                 message: ar
-                                    ? 'ستظل بيانات رحلتك محفوظة على جهازك ويمكنك تسجيل الدخول مرة أخرى في أي وقت.'
+                                    ? 'بيانات رحلتك هتفضل محفوظة على جهازك وتقدر ترجع تسجل تاني في أي وقت.'
                                     : 'Your local journey data stays on this device and you can sign back in anytime.',
                                 confirmLabel: ar ? 'تسجيل الخروج' : 'Sign out',
                                 cancelLabel: ar ? 'إلغاء' : 'Cancel',
