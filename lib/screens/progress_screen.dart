@@ -1,0 +1,699 @@
+// DALIN-HOME-V10: added isExpanded to energy dropdown to prevent overflow on narrow screens (2026-12-19).
+// DALIN-HOME-V7: impeccable mobile progress screen — zero emojis, LTR fl_chart, tabular history & delete confirmation sheet (2026-12-19).
+// DALIN-HOME-V6: shipped with calm home design pack (2026-12-19).
+import 'dart:ui' show FontFeature;
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../logic.dart';
+import '../main.dart';
+import '../models.dart';
+import '../state/app_state.dart';
+
+const _energyCodes = [
+  'start',
+  'excellent',
+  'very_good',
+  'average',
+  'tired',
+];
+
+class ProgressScreen extends StatefulWidget {
+  const ProgressScreen({super.key});
+
+  @override
+  State<ProgressScreen> createState() => _ProgressScreenState();
+}
+
+class _ProgressScreenState extends State<ProgressScreen> {
+  static const _tabular = [FontFeature.tabularFigures()];
+
+  final _weightController = TextEditingController();
+  final _waistController = TextEditingController();
+  final _noteController = TextEditingController();
+  String _date = dateKey(DateTime.now());
+  String _energy = 'excellent';
+
+  @override
+  void dispose() {
+    _weightController.dispose();
+    _waistController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<bool?> _confirmDeleteEntry(
+    BuildContext context,
+    String title,
+    String subtitle,
+    String cancelLabel,
+    String deleteLabel,
+  ) {
+    return showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: DalinColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: DalinColors.border,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: DalinColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: DalinColors.textSecondary,
+                  fontFeatures: _tabular,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.pop(sheetContext, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: DalinColors.danger,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(deleteLabel),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(sheetContext, false),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: Text(cancelLabel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final ar = state.language == 'ar';
+    final journey = state.currentJourney;
+    final entries = List<WeightEntry>.from(journey.weightEntries)
+      ..sort((a, b) => a.date.compareTo(b.date));
+
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+      children: [
+        // ---- Screen Title ----
+        Text(
+          s.t('progress'),
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: DalinColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // ---- 1. Add a weigh-in ----
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.t('addWeight'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: DalinColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () async {
+                        final firstDate = DateTime(2026, 1, 1);
+                        final lastDate = DateTime(2030, 12, 31);
+                        final rawDate =
+                            DateTime.tryParse(_date) ?? DateTime.now();
+                        final initialDate = rawDate.isBefore(firstDate)
+                            ? firstDate
+                            : (rawDate.isAfter(lastDate) ? lastDate : rawDate);
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: initialDate,
+                          firstDate: firstDate,
+                          lastDate: lastDate,
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => _date = dateKey(picked));
+                        }
+                      },
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: s.t('date'),
+                          suffixIcon: const Icon(
+                            LucideIcons.calendar,
+                            size: 18,
+                            color: DalinColors.textSecondary,
+                          ),
+                        ),
+                        child: Text(
+                          _date,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: DalinColors.textPrimary,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: _weightController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontFeatures: _tabular,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: s.t('weight'),
+                        hintText: '82.5',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _waistController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontFeatures: _tabular,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: s.t('waistOptional'),
+                        hintText: '92',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      value: _energy,
+                      isExpanded: true,
+                      dropdownColor: DalinColors.surfaceElevated,
+                      decoration: InputDecoration(
+                        labelText: s.t('energy'),
+                      ),
+                      items: _energyCodes
+                          .map(
+                            (code) => DropdownMenuItem(
+                              value: code,
+                              child: Text(
+                                s.energyLabel(code),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) =>
+                          setState(() => _energy = v ?? 'excellent'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _noteController,
+                decoration: InputDecoration(
+                  labelText: s.t('noteOptional'),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () async {
+                    final weight =
+                        double.tryParse(_weightController.text.trim());
+                    if (weight == null ||
+                        !weight.isFinite ||
+                        weight < 40 ||
+                        weight > 250) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.t('invalidNumber'))),
+                      );
+                      return;
+                    }
+                    final rawWaist =
+                        double.tryParse(_waistController.text.trim());
+                    final waist = (rawWaist != null && rawWaist.isFinite)
+                        ? rawWaist
+                        : null;
+                    await state.addWeightEntry(
+                      journey.id,
+                      WeightEntry(
+                        date: _date,
+                        weight: weight,
+                        waist: waist,
+                        energy: _energy,
+                        note: _noteController.text.trim(),
+                      ),
+                    );
+                    if (!mounted) return;
+                    _weightController.clear();
+                    _waistController.clear();
+                    _noteController.clear();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.t('saved'))),
+                      );
+                    }
+                  },
+                  child: Text(s.t('saveReading')),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // ---- 2. Weight chart ----
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    s.t('weightChart'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: DalinColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    '${s.t('targetWeight')}: ${formatWeight(journey.targetWeight)} ${s.t('kg')}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: DalinColors.textSecondary,
+                      fontFeatures: _tabular,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                s.t('chartHint'),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: DalinColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 210,
+                child: entries.isEmpty
+                    ? Center(
+                        child: Text(
+                          s.t('noEntriesYet'),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: DalinColors.textSecondary,
+                          ),
+                        ),
+                      )
+                    : Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: LineChart(_chartData(entries, journey)),
+                      ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+
+        // ---- 3. Weight History ----
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              s.t('weightHistory'),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: DalinColors.textPrimary,
+              ),
+            ),
+            if (entries.isNotEmpty)
+              Text(
+                ar ? '${entries.length} قياسات' : '${entries.length} entries',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: DalinColors.textSecondary,
+                  fontFeatures: _tabular,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (entries.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: DalinColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: DalinColors.border),
+            ),
+            child: Text(
+              s.t('noEntriesYet'),
+              style: const TextStyle(
+                fontSize: 14,
+                color: DalinColors.textSecondary,
+              ),
+            ),
+          ),
+        ...entries.reversed.map((entry) {
+          final index = entries.indexOf(entry);
+          final previous = index > 0 ? entries[index - 1] : null;
+          final diff = previous == null ? null : entry.weight - previous.weight;
+          final isLoss = diff != null && diff < 0;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 8, 14),
+            decoration: BoxDecoration(
+              color: DalinColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: DalinColors.border),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  constraints: const BoxConstraints(minWidth: 64),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: DalinColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: DalinColors.border),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        formatWeight(entry.weight),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: DalinColors.textPrimary,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                      Text(
+                        s.t('kg'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: DalinColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            entry.date,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: DalinColors.textPrimary,
+                              fontFeatures: _tabular,
+                            ),
+                          ),
+                          if (diff != null) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isLoss
+                                    ? DalinColors.limeSoft
+                                    : DalinColors.surfaceElevated,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Text(
+                                '${diff > 0 ? '+' : ''}${formatWeight(diff)} ${s.t('kg')}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: isLoss
+                                      ? DalinColors.lime
+                                      : DalinColors.textSecondary,
+                                  fontFeatures: _tabular,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${s.energyLabel(entry.energy)}'
+                        '${entry.waist != null ? ' • ${s.t('waist')}: ${formatWeight(entry.waist!)} ${s.t('cm')}' : ''}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: DalinColors.textSecondary,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                      if (entry.note.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          entry.note,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            height: 1.45,
+                            color: DalinColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: s.t('delete'),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                  ),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: DalinColors.textMuted,
+                    size: 20,
+                  ),
+                  onPressed: () async {
+                    final confirmed = await _confirmDeleteEntry(
+                      context,
+                      s.t('confirmDelete'),
+                      '${entry.date} • ${formatWeight(entry.weight)} ${s.t('kg')}',
+                      s.t('cancel'),
+                      s.t('delete'),
+                    );
+                    if (confirmed == true) {
+                      await state.deleteWeightEntry(journey.id, entry.date);
+                    }
+                  },
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  LineChartData _chartData(List<WeightEntry> entries, Journey journey) {
+    final spots = <FlSpot>[];
+    for (var i = 0; i < entries.length; i++) {
+      spots.add(FlSpot(i.toDouble(), entries[i].weight));
+    }
+    final weights = entries.map((e) => e.weight).toList()
+      ..add(journey.targetWeight)
+      ..add(journey.startWeight);
+    final minY = (weights.reduce((a, b) => a < b ? a : b) - 2).floorToDouble();
+    final maxY = (weights.reduce((a, b) => a > b ? a : b) + 2).ceilToDouble();
+    final xInterval =
+        entries.length <= 5 ? 1.0 : (entries.length / 4).ceilToDouble();
+
+    return LineChartData(
+      minY: minY,
+      maxY: maxY,
+      gridData: FlGridData(
+        show: true,
+        drawVerticalLine: false,
+        getDrawingHorizontalLine: (_) => const FlLine(
+          color: DalinColors.border,
+          strokeWidth: 1,
+        ),
+      ),
+      borderData: FlBorderData(show: false),
+      titlesData: FlTitlesData(
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 28,
+            interval: xInterval,
+            getTitlesWidget: (value, _) {
+              final i = value.toInt();
+              if (i < 0 || i >= entries.length || value != i.toDouble()) {
+                return const SizedBox.shrink();
+              }
+              final parts = entries[i].date.split('-');
+              final label = parts.length >= 3
+                  ? '${parts[1]}-${parts[2]}'
+                  : entries[i].date;
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: DalinColors.textMuted,
+                    fontFeatures: _tabular,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        leftTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 40,
+            getTitlesWidget: (value, _) => Text(
+              value.toStringAsFixed(0),
+              style: const TextStyle(
+                fontSize: 11,
+                color: DalinColors.textMuted,
+                fontFeatures: _tabular,
+              ),
+            ),
+          ),
+        ),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles:
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      ),
+      lineBarsData: [
+        LineChartBarData(
+          spots: spots,
+          isCurved: true,
+          color: DalinColors.lime,
+          barWidth: 2.5,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+              radius: 3.5,
+              color: DalinColors.lime,
+              strokeWidth: 2,
+              strokeColor: DalinColors.surface,
+            ),
+          ),
+          belowBarData: BarAreaData(
+            show: true,
+            color: DalinColors.limeSoft,
+          ),
+        ),
+      ],
+      extraLinesData: ExtraLinesData(
+        horizontalLines: [
+          HorizontalLine(
+            y: journey.targetWeight,
+            color: DalinColors.textSecondary,
+            strokeWidth: 1.2,
+            dashArray: [6, 4],
+            label: HorizontalLineLabel(
+              show: true,
+              alignment: Alignment.topRight,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: DalinColors.textSecondary,
+                fontFeatures: _tabular,
+              ),
+              labelResolver: (_) => journey.targetWeight.toStringAsFixed(0),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

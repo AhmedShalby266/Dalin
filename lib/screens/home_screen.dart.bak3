@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+
+import '../state/app_state.dart';
+import 'daily_screen.dart';
+import 'guide_screen.dart';
+import 'progress_screen.dart';
+import 'settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final journey = state.currentJourney;
+
+    final pages = <Widget>[
+      const DailyScreen(),
+      const ProgressScreen(),
+      const GuideScreen(),
+      const SettingsScreen(),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/dalin_logo.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.fitness_center, color: Colors.white),
+            ),
+          ),
+        ),
+        title: Column(
+          children: [
+            Text(s.t('appTitle'), style: const TextStyle(fontSize: 17)),
+            Text(
+              '${s.t('decemberPlan')} • ${s.t('launchPhase')}',
+              style: const TextStyle(fontSize: 11, color: Colors.white70),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => state.toggleLanguage(),
+            child: Text(
+              state.language == 'ar' ? 'EN' : 'عربي',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Journey switcher: one chip per person. Journeys are independent
+          // and starting a new one never deletes another.
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  Text(
+                    '${s.t('journey')}: ',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  ...state.journeys.map((j) {
+                    final selected = j.id == journey.id;
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: ChoiceChip(
+                        label: Text(
+                          '${j.name}${j.isCompleted ? ' ✓' : ''}',
+                        ),
+                        selected: selected,
+                        onSelected: (_) => state.selectJourney(j.id),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: IndexedStack(index: _tab, children: pages),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _tab,
+        onTap: (i) => setState(() => _tab = i),
+        type: BottomNavigationBarType.fixed,
+        items: [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.today),
+            label: s.t('today'),
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.show_chart),
+            label: s.t('progress'),
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.menu_book),
+            label: s.t('guide'),
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.settings),
+            label: s.t('settings'),
+          ),
+        ],
+      ),
+    );
+  }
+}

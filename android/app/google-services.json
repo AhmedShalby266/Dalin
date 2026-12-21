@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "940008024344",
+    "project_id": "dalin-17b1d",
+    "storage_bucket": "dalin-17b1d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:940008024344:android:10a28559cc7319675e566d",
+        "android_client_info": {
+          "package_name": "com.dalin.nutrition"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "940008024344-4qluh5bnmid9fv6dcg22tatfmapij274.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dalin.nutrition",
+            "certificate_hash": "15debac78b2806d822e91587b5bf922df39e60e7"
+          }
+        },
+        {
+          "client_id": "940008024344-vp5fs2p6uqrgcn2kd2pg963otol6dkbb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBATDMooY9jVJd1yZgoWaDL7_uQyZ1pq3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "940008024344-vp5fs2p6uqrgcn2kd2pg963otol6dkbb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

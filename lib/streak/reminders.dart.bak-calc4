@@ -1,0 +1,124 @@
+/// Phase 5: local reminders (meals/water/weight).
+/// Default scheduling is INEXACT (no exact-alarm permission needed).
+/// Exact alarms are a Play-restricted permission and are NOT requested.
+import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+class Reminders {
+  static final _plugin = FlutterLocalNotificationsPlugin();
+  static bool _ready = false;
+
+  static Future<void> init() async {
+    if (_ready) return;
+    tzdata.initializeTimeZones();
+    try {
+      final name = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(name.identifier));
+    } catch (_) {
+      // Fall back to UTC offsets from device time below.
+    }
+    await _plugin.initialize(const InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    ));
+    _ready = true;
+  }
+
+  static Future<bool> requestPermission() async {
+    final status = await Permission.notification.request();
+    return status.isGranted;
+  }
+
+  static Future<void> scheduleDaily({
+    required int id,
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {
+    await init();
+    final now = tz.TZDateTime.now(tz.local);
+    var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+    if (when.isBefore(now)) when = when.add(const Duration(days: 1));
+    await _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      when,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'dalin_reminders',
+          'Dalin reminders',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  static Future<void> cancelAll() => _plugin.cancelAll();
+}
+
+class RemindersSection extends StatefulWidget {
+  const RemindersSection({super.key});
+  @override
+  State<RemindersSection> createState() => _RemindersSectionState();
+}
+
+class _RemindersSectionState extends State<RemindersSection> {
+  bool _enabled = false;
+  String? _status;
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance()
+        .then((p) => setState(() => _enabled = p.getBool('streak_reminders') ?? false));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 24),
+      Text(ar ? 'التذكيرات' : 'Reminders',
+          style: Theme.of(context).textTheme.titleLarge),
+      SwitchListTile(
+        title: Text(ar
+            ? 'تذكير وجبات وماء ووزن (جدولة غير دقيقة، بلا إذن منبه دقيق)'
+            : 'Meal/water/weight reminders (inexact, no exact-alarm permission)'),
+        value: _enabled,
+        onChanged: (v) async {
+          final prefs = await SharedPreferences.getInstance();
+          if (v) {
+            final granted = await Reminders.requestPermission();
+            if (!granted) {
+              setState(() => _status =
+                  ar ? 'إذن الإشعارات مرفوض' : 'Notification permission denied');
+              return;
+            }
+            await Reminders.scheduleDaily(
+                id: 1, hour: 9, minute: 0,
+                title: 'Dalin', body: ar ? 'وقت الفطور' : 'Breakfast time');
+            await Reminders.scheduleDaily(
+                id: 2, hour: 14, minute: 0,
+                title: 'Dalin', body: ar ? 'وقت الغداء والماء' : 'Lunch and water');
+            await Reminders.scheduleDaily(
+                id: 3, hour: 20, minute: 0,
+                title: 'Dalin', body: ar ? 'وقت العشاء وتسجيل الوزن' : 'Dinner and weight log');
+          } else {
+            await Reminders.cancelAll();
+          }
+          await prefs.setBool('streak_reminders', v);
+          setState(() => _enabled = v);
+        },
+      ),
+      if (_status != null) Text(_status!),
+    ]);
+  }
+}

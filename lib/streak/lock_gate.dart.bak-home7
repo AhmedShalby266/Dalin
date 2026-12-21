@@ -1,0 +1,113 @@
+// DALIN-CALC-V4: Antigravity code-fix pass 2 (2026-12-18).
+/// Phase 8: optional biometric lock (local_auth).
+/// Off by default; never blocks access to data if biometrics fail
+/// (fallback button always available). No MANAGE_EXTERNAL_STORAGE and
+/// no READ_STEPS permission are declared — see PHASE8 docs.
+import 'package:flutter/material.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class LockGate extends StatefulWidget {
+  const LockGate({super.key, required this.child});
+  final Widget child;
+  @override
+  State<LockGate> createState() => _LockGateState();
+}
+
+class _LockGateState extends State<LockGate> {
+  bool _locked = false;
+  bool _checked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final enabled = prefs.getBool('streak_lock') ?? false;
+    if (!enabled) {
+      setState(() => _checked = true);
+      return;
+    }
+    setState(() {
+      _locked = true;
+      _checked = true;
+    });
+    await _unlock();
+  }
+
+  Future<void> _unlock() async {
+    try {
+      final auth = LocalAuthentication();
+      final ok = await auth.authenticate(
+        localizedReason: 'Unlock Dalin / افتح Dalin',
+        options: const AuthenticationOptions(biometricOnly: false),
+      );
+      if (ok && mounted) setState(() => _locked = false);
+    } catch (_) {
+      // Stay locked with fallback button visible.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_checked) return const SizedBox.shrink();
+    if (!_locked) return widget.child;
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.lock_outline, size: 64),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _unlock, child: const Text('Unlock / فتح')),
+            TextButton(
+              onPressed: () => setState(() => _locked = false),
+              child:
+                  const Text('Continue without biometric / متابعة بدون بصمة'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class LockSection extends StatefulWidget {
+  const LockSection({super.key});
+  @override
+  State<LockSection> createState() => _LockSectionState();
+}
+
+class _LockSectionState extends State<LockSection> {
+  bool _enabled = false;
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _enabled = p.getBool('streak_lock') ?? false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 24),
+      Text(ar ? 'قفل البصمة (اختياري)' : 'Biometric lock (optional)',
+          style: Theme.of(context).textTheme.titleLarge),
+      SwitchListTile(
+        title: Text(ar ? 'تفعيل القفل عند فتح التطبيق' : 'Lock on app open'),
+        value: _enabled,
+        onChanged: (v) async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('streak_lock', v);
+          if (mounted) setState(() => _enabled = v);
+        },
+      ),
+    ]);
+  }
+}

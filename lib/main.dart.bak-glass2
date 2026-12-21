@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'package:provider/provider.dart';
+
+import 'screens/home_screen.dart';
+import 'streak/hive_mirror.dart';
+import 'streak/lock_gate.dart';
+import 'streak/reminders.dart';
+import 'streak/theme_prefs.dart';
+import 'state/app_state.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = await AppState.load();
+  final themePrefs = await ThemePrefs.load();
+  await HiveMirror.initAndMirror();
+  await Reminders.init();
+  runApp(AppStateScope(
+    state: state,
+    child: ChangeNotifierProvider.value(
+        value: themePrefs, child: const LockGate(child: DalinApp())),
+  ));
+}
+
+// DALIN-GLASS-V1: night-blue glass UI matching Ahmed's chosen sample
+// (2026-12-17): deep navy, electric cyan, coral accent, glass cards.
+// Color names kept from previous palettes so untouched screens
+// (settings/progress/guide/streak) adopt the new look automatically.
+class DalinColors {
+  static const mint = Color(0xFF22D3EE); // electric cyan, primary accent
+  static const mintDark = Color(0xFF7DD3FC); // light cyan, headings/icons
+  static const mintSoft = Color(0xFF12325B); // tinted navy surfaces
+  static const blue = Color(0xFF38BDF8); // sky blue, secondary
+  static const ink = Color(0xFFF8FAFC); // white headings
+  static const body = Color(0xFFE2E8F0); // light body text
+  static const muted = Color(0xFF94A3B8); // slate muted text
+  static const border = Color(0xFF1E3A5F); // navy hairline border
+  static const scaffold = Color(0xFF020617); // night-blue background
+  static const sky = Color(0xFF0EA5E9); // water / gradient partner
+  static const glass = Color(0xCC0B1B33); // glass card fill
+  static const glassBorder = Color(0x4022D3EE);
+  static const card = Color(0xFF0B1B33); // navy card surface
+  static const onGold = Color(0xFF082F49); // text on cyan fills
+  static const coral = Color(0xFFFF7A59); // sample coral accent
+  static const coralDark = Color(0xFFF43F5E);
+  static const green = Color(0xFF22C55E);
+  static const gradient = LinearGradient(
+    colors: [Color(0xFF67E8F9), mint, blue],
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+  );
+  static const coralGradient = LinearGradient(
+    colors: [Color(0xFFFFB199), coral, coralDark],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+  static const backdrop = LinearGradient(
+    colors: [Color(0xFF071A33), Color(0xFF020617), Color(0xFF0A0F2E)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+}
+
+class DalinApp extends StatelessWidget {
+  const DalinApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final themePrefs = context.watch<ThemePrefs>();
+    final isArabic = state.language == 'ar';
+
+    final glassScheme = ColorScheme.fromSeed(
+      seedColor: DalinColors.mint,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: DalinColors.mint,
+      onPrimary: DalinColors.onGold,
+      secondary: DalinColors.blue,
+      surface: DalinColors.card,
+      onSurface: DalinColors.body,
+      onSurfaceVariant: DalinColors.muted,
+      primaryContainer: DalinColors.mintSoft,
+      onPrimaryContainer: DalinColors.ink,
+      outline: DalinColors.border,
+    );
+
+    return MaterialApp(
+      title: 'Dalin',
+      debugShowCheckedModeBanner: false,
+      locale: Locale(state.language),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: ThemeData(
+        colorScheme: glassScheme,
+        useMaterial3: true,
+        fontFamily: isArabic ? 'Cairo' : null,
+        scaffoldBackgroundColor: DalinColors.scaffold,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.transparent,
+          foregroundColor: DalinColors.ink,
+          surfaceTintColor: Colors.transparent,
+          centerTitle: true,
+          elevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          color: DalinColors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(themePrefs.cardRadius),
+            side: const BorderSide(color: DalinColors.border),
+          ),
+          margin: const EdgeInsets.only(bottom: 14),
+        ),
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          backgroundColor: Colors.transparent,
+          selectedItemColor: DalinColors.mint,
+          unselectedItemColor: DalinColors.muted,
+          selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold),
+          elevation: 0,
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: DalinColors.card,
+          selectedColor: DalinColors.mintSoft,
+          side: const BorderSide(color: DalinColors.border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+        checkboxTheme: CheckboxThemeData(
+          fillColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? DalinColors.mint : null,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        textTheme: const TextTheme(
+          headlineMedium: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+              color: DalinColors.ink,
+              height: 1.25),
+          titleLarge: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: DalinColors.ink),
+          titleMedium: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: DalinColors.ink),
+          bodyMedium:
+              TextStyle(fontSize: 14, height: 1.6, color: DalinColors.body),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: DalinColors.mint,
+            foregroundColor: DalinColors.onGold,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999)),
+            textStyle:
+                const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF0E2440),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+      themeMode: ThemeMode.dark,
+      darkTheme: ThemeData(
+        colorScheme: glassScheme,
+        useMaterial3: true,
+        fontFamily: isArabic ? 'Cairo' : null,
+        scaffoldBackgroundColor: DalinColors.scaffold,
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}

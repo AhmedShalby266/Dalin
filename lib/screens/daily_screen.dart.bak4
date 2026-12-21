@@ -1,0 +1,331 @@
+import 'package:flutter/material.dart';
+
+import '../data/seed_data.dart';
+import '../logic.dart';
+import '../main.dart';
+import '../state/app_state.dart';
+import '../widgets/widgets.dart';
+
+class DailyScreen extends StatefulWidget {
+  const DailyScreen({super.key});
+
+  @override
+  State<DailyScreen> createState() => _DailyScreenState();
+}
+
+class _DailyScreenState extends State<DailyScreen> {
+  String _selectedDate = dateKey(DateTime.now());
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final journey = state.currentJourney;
+    final log = state.dailyLog(journey.id, _selectedDate);
+    final progress = journeyProgress(
+      startWeight: journey.startWeight,
+      currentWeight: journey.currentWeight,
+      targetWeight: journey.targetWeight,
+    );
+    final macros = calculateMacros(journey.currentWeight, journey.activity);
+    final score = compliancePercent(
+      mealsDone: log.mealsDone,
+      habitsDone: log.habitsDone,
+      waterCups: log.water,
+    );
+
+    Future<void> updateLog(void Function(dynamic log) fn) async {
+      await state.updateDailyLog(journey.id, _selectedDate, (l) => fn(l));
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        // ---- Journey summary: light clean, big progress ring (option 1) ----
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.eco_outlined,
+                        color: DalinColors.mintDark, size: 24),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        journey.name,
+                        style: const TextStyle(
+                          color: DalinColors.ink,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: DalinColors.mintSoft,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${progress.percent.toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                          color: DalinColors.mintDark,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ProgressRing(
+                  percent: progress.percent,
+                  size: 240,
+                  centerLabel: formatWeight(journey.currentWeight),
+                  subLabel:
+                      '${s.t('kg')} • ${s.t('currentWeight')}\n${s.t('targetWeight')}: ${formatWeight(journey.targetWeight)} ${s.t('kg')}',
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '${s.t('remaining')}: ${formatWeight(progress.remaining)} ${s.t('kg')} • ${s.t('lost')}: ${formatWeight(progress.lost)} ${s.t('kg')}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: DalinColors.mintDark,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${s.t('journeyStart')}: ${formatWeight(journey.startWeight)} ${s.t('kg')} (${journey.startDate})',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: DalinColors.muted,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatCard(
+                        label: s.t('protein'),
+                        icon: Icons.egg_alt_outlined,
+                        iconColor: const Color(0xFFF97316),
+                        value: macros.proteinLabel,
+                        sub: s.t('proteinHint'),
+                      ),
+                    ),
+                    Expanded(
+                      child: StatCard(
+                        label: s.t('naturalFat'),
+                        icon: Icons.opacity,
+                        iconColor: const Color(0xFFF59E0B),
+                        value: macros.fatLabel,
+                        sub: s.t('fatHint'),
+                      ),
+                    ),
+                    Expanded(
+                      child: StatCard(
+                        label: s.t('naturalCarb'),
+                        icon: Icons.bakery_dining,
+                        iconColor: DalinColors.mintDark,
+                        value: macros.carbLabel,
+                        sub: s.t('carbHint'),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  '${s.t('dailyNeeds')} • ${s.t('noCalorieObsession')}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // ---- Date + compliance ----
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.tryParse(_selectedDate) ??
+                            DateTime.now(),
+                        firstDate: DateTime(2026, 1, 1),
+                        lastDate: DateTime(2030, 12, 31),
+                      );
+                      if (picked != null) {
+                        setState(() => _selectedDate = dateKey(picked));
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_month_outlined, size: 20, color: DalinColors.mintDark),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.t('logDay'),
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            Text(
+                              _selectedDate,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Chip(
+                  label: Text('${s.t('compliance')}: $score%'),
+                  backgroundColor:
+                      Theme.of(context).colorScheme.primaryContainer,
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // ---- Portion counters ----
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              s.t('portionsToday'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
+            TextButton(
+              onPressed: () => updateLog(
+                (l) => l.portions.updateAll((key, value) => 0),
+              ),
+              child: Text(s.t('reset')),
+            ),
+          ],
+        ),
+        PortionCounter(
+          label: s.t('proteinPortions'),
+          icon: Icons.egg_alt_outlined,
+          iconColor: const Color(0xFFF97316),
+          hint: s.t('proteinPortionsHint'),
+          value: log.portions['protein'] ?? 0,
+          onChanged: (v) =>
+              updateLog((l) => l.portions['protein'] = v),
+        ),
+        PortionCounter(
+          label: s.t('carbPortions'),
+          icon: Icons.bakery_dining,
+          iconColor: DalinColors.mintDark,
+          hint: s.t('carbPortionsHint'),
+          value: log.portions['carb'] ?? 0,
+          onChanged: (v) => updateLog((l) => l.portions['carb'] = v),
+        ),
+        PortionCounter(
+          label: s.t('fatPortions'),
+          icon: Icons.opacity,
+          iconColor: const Color(0xFFF59E0B),
+          hint: s.t('fatPortionsHint'),
+          value: log.portions['fat'] ?? 0,
+          onChanged: (v) => updateLog((l) => l.portions['fat'] = v),
+        ),
+
+        // ---- Meals ----
+        const SizedBox(height: 12),
+        Text(
+          s.t('mealsToday'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+        Text(
+          s.t('tapAlternative'),
+          style: TextStyle(
+            fontSize: 11,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        ...mealTemplates.map((template) {
+          final index = log.selectedOptions[template.id] ?? 0;
+          return MealCard(
+            template: template,
+            selectedIndex: index,
+            isDone: log.completedMeals[template.id] ?? false,
+            strings: s,
+            onCycle: () => updateLog((l) {
+              l.selectedOptions[template.id] =
+                  (index + 1) % template.options.length;
+            }),
+            onToggleDone: () => updateLog((l) {
+              l.completedMeals[template.id] =
+                  !(l.completedMeals[template.id] ?? false);
+            }),
+          );
+        }),
+
+        // ---- Water ----
+        const SizedBox(height: 12),
+        WaterCups(
+          cups: log.water,
+          goalLabel: '${s.t('water')} (${s.t('waterGoal')})',
+          onChanged: (v) => updateLog((l) => l.water = v),
+        ),
+
+        // ---- Habits ----
+        const SizedBox(height: 12),
+        Text(
+          s.t('dailyHabits'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+        HabitTile(
+          title: s.t('noSeedOils'),
+          icon: Icons.spa_outlined,
+          subtitle: s.t('noSeedOilsHint'),
+          value: log.habits['noSeedOils'] ?? false,
+          onChanged: (v) =>
+              updateLog((l) => l.habits['noSeedOils'] = v ?? false),
+        ),
+        HabitTile(
+          title: s.t('noAddedSugar'),
+          icon: Icons.no_food_outlined,
+          subtitle: s.t('noAddedSugarHint'),
+          value: log.habits['noAddedSugar'] ?? false,
+          onChanged: (v) =>
+              updateLog((l) => l.habits['noAddedSugar'] = v ?? false),
+        ),
+        HabitTile(
+          title: s.t('workout'),
+          icon: Icons.directions_run,
+          subtitle: s.t('workoutHint'),
+          value: log.habits['workout'] ?? false,
+          onChanged: (v) =>
+              updateLog((l) => l.habits['workout'] = v ?? false),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}

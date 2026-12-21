@@ -1,0 +1,260 @@
+import 'package:flutter/material.dart';
+
+import '../main.dart';
+import '../state/app_state.dart';
+import '../streak/streak_core.dart';
+import '../streak/streak_hub.dart';
+import 'daily_screen.dart';
+import 'guide_screen.dart';
+import 'progress_screen.dart';
+import 'settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _tab = 0;
+  // ignore: unused_field
+  final _phase1Badge = const StreakFlameBadge(days: 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final journey = state.currentJourney;
+
+    final pages = <Widget>[
+      const DailyScreen(),
+      const ProgressScreen(),
+      const GuideScreen(),
+      const SettingsScreen(),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/dalin_logo.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.directions_run, color: DalinColors.mintDark),
+            ),
+          ),
+        ),
+        title: Column(
+          children: [
+            Text(s.t('appTitle'),
+                style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: DalinColors.ink)),
+            Text(
+              '${s.t('decemberPlan')} • ${s.t('launchPhase')}',
+              style: const TextStyle(fontSize: 11, color: DalinColors.muted),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.palette_outlined),
+            tooltip: 'Streak',
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const StreakHub())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'حول / About',
+            // Phase 1 packages: ${'LucideIcons.flame'} badge service linked
+            onPressed: () => showAboutDialog(
+              context: context,
+              applicationName: 'Dalin',
+              applicationLegalese:
+                  'Dalin is free software under GPLv3. It incorporates code/design adapted from Streak (github.com/InlitX/streak, commit 77ce294), GPLv3. See LICENSE and NOTICE in the project.',
+            ),
+          ),
+          TextButton(
+            onPressed: () => state.toggleLanguage(),
+            child: Text(
+              state.language == 'ar' ? 'EN' : 'عربي',
+              style: const TextStyle(
+                color: DalinColors.blue,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: DalinColors.backdrop),
+            ),
+          ),
+          const Positioned.fill(child: CustomPaint(painter: _DotsPainter())),
+          Column(
+            children: [
+              // Journey switcher: one chip per person. Journeys are independent
+              // and starting a new one never deletes another.
+              Container(
+                width: double.infinity,
+                color: Colors.transparent,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Text(
+                        '${s.t('journey')}: ',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      ...state.journeys.map((j) {
+                        final selected = j.id == journey.id;
+                        return Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 6),
+                          child: ChoiceChip(
+                            label: Text(
+                              '${j.name}${j.isCompleted ? ' ✓' : ''}',
+                            ),
+                            selected: selected,
+                            onSelected: (_) => state.selectJourney(j.id),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 76),
+                  child: IndexedStack(index: _tab, children: pages),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: _GlassNav(
+        currentIndex: _tab,
+        onTap: (i) => setState(() => _tab = i),
+        items: [
+          (Icons.wb_sunny_outlined, Icons.wb_sunny, s.t('today')),
+          (Icons.bar_chart_outlined, Icons.bar_chart, s.t('progress')),
+          (Icons.menu_book_outlined, Icons.menu_book, s.t('guide')),
+          (Icons.settings_outlined, Icons.settings, s.t('settings')),
+        ],
+      ),
+    );
+  }
+}
+
+/// Subtle dot-grid backdrop (one of the background styles, drawn here).
+class _DotsPainter extends CustomPainter {
+  const _DotsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = DalinColors.mint.withOpacity(0.07);
+    const gap = 26.0;
+    for (var x = gap / 2; x < size.width; x += gap) {
+      for (var y = gap / 2; y < size.height; y += gap) {
+        canvas.drawCircle(Offset(x, y), 1.6, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// Floating solid pill navigation: white bar, mint-soft pill behind the
+/// selected tab, smooth 220ms transition. Same four destinations.
+class _GlassNav extends StatelessWidget {
+  const _GlassNav({
+    required this.currentIndex,
+    required this.onTap,
+    required this.items,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final List<(IconData, IconData, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: DalinColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: DalinColors.ink.withOpacity(0.10),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  borderRadius: BorderRadius.circular(999),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: i == currentIndex
+                          ? DalinColors.mintSoft
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          i == currentIndex ? items[i].$2 : items[i].$1,
+                          color: i == currentIndex
+                              ? DalinColors.mintDark
+                              : DalinColors.muted,
+                          size: 24,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          items[i].$3,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: i == currentIndex
+                                ? FontWeight.w800
+                                : FontWeight.normal,
+                            color: i == currentIndex
+                                ? DalinColors.mintDark
+                                : DalinColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

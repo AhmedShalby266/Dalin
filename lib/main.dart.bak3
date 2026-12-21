@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'screens/home_screen.dart';
+import 'state/app_state.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = await AppState.load();
+  runApp(AppStateScope(state: state, child: const DalinApp()));
+}
+
+class DalinApp extends StatelessWidget {
+  const DalinApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final isArabic = state.language == 'ar';
+
+    final lightScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF0B5FA5),
+      brightness: Brightness.light,
+    );
+    final darkScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF0B5FA5),
+      brightness: Brightness.dark,
+    );
+
+    return MaterialApp(
+      title: 'Dalin',
+      debugShowCheckedModeBanner: false,
+      locale: Locale(state.language),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: ThemeData(
+        colorScheme: lightScheme,
+        useMaterial3: true,
+        fontFamily: isArabic ? 'Cairo' : null,
+        appBarTheme: AppBarTheme(
+          backgroundColor: const Color(0xFF0B5FA5),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+          elevation: 0,
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF6F9F7),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFFE3EEE8)),
+          ),
+          margin: const EdgeInsets.only(bottom: 12),
+        ),
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          backgroundColor: Colors.white,
+          selectedItemColor: Color(0xFF22A06B),
+          unselectedItemColor: Color(0xFF7A8A94),
+          selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        chipTheme: ChipThemeData(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+      ),
+      darkTheme: ThemeData(
+        colorScheme: darkScheme,
+        useMaterial3: true,
+        fontFamily: isArabic ? 'Cairo' : null,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0B5FA5),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+        ),
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}

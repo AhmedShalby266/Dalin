@@ -1,0 +1,350 @@
+// DALIN-CALC-V4: calculator + ported code fixes on Ahmed current lib (2026-12-18).
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+import '../logic.dart';
+import '../models.dart';
+import '../state/app_state.dart';
+
+const _energyCodes = [
+  'start',
+  'excellent',
+  'very_good',
+  'average',
+  'tired',
+];
+
+class ProgressScreen extends StatefulWidget {
+  const ProgressScreen({super.key});
+
+  @override
+  State<ProgressScreen> createState() => _ProgressScreenState();
+}
+
+class _ProgressScreenState extends State<ProgressScreen> {
+  final _weightController = TextEditingController();
+  final _waistController = TextEditingController();
+  final _noteController = TextEditingController();
+  String _date = dateKey(DateTime.now());
+  String _energy = 'excellent';
+
+  @override
+  void dispose() {
+    _weightController.dispose();
+    _waistController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final s = state.strings;
+    final journey = state.currentJourney;
+    final entries = List<WeightEntry>.from(journey.weightEntries)
+      ..sort((a, b) => a.date.compareTo(b.date));
+
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        // ---- Add a weigh-in ----
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '⚖️ ${s.t('addWeight')}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () async {
+                          final firstDate = DateTime(2026, 1, 1);
+                          final lastDate = DateTime(2030, 12, 31);
+                          final rawDate =
+                              DateTime.tryParse(_date) ?? DateTime.now();
+                          final initialDate = rawDate.isBefore(firstDate)
+                              ? firstDate
+                              : (rawDate.isAfter(lastDate)
+                                  ? lastDate
+                                  : rawDate);
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: initialDate,
+                            firstDate: firstDate,
+                            lastDate: lastDate,
+                          );
+                          if (picked != null && mounted) {
+                            setState(() => _date = dateKey(picked));
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: s.t('date'),
+                            border: const OutlineInputBorder(),
+                          ),
+                          child: Text(_date),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        controller: _weightController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: s.t('weight'),
+                          border: const OutlineInputBorder(),
+                          hintText: '82.5',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _waistController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: s.t('waistOptional'),
+                          border: const OutlineInputBorder(),
+                          hintText: '92',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: _energy,
+                        decoration: InputDecoration(
+                          labelText: s.t('energy'),
+                          border: const OutlineInputBorder(),
+                        ),
+                        items: _energyCodes
+                            .map(
+                              (code) => DropdownMenuItem(
+                                value: code,
+                                child: Text(s.energyLabel(code)),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) =>
+                            setState(() => _energy = v ?? 'excellent'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _noteController,
+                  decoration: InputDecoration(
+                    labelText: s.t('noteOptional'),
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () async {
+                      final weight =
+                          double.tryParse(_weightController.text.trim());
+                      if (weight == null ||
+                          !weight.isFinite ||
+                          weight < 40 ||
+                          weight > 250) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.t('invalidNumber'))),
+                        );
+                        return;
+                      }
+                      final rawWaist =
+                          double.tryParse(_waistController.text.trim());
+                      final waist = (rawWaist != null && rawWaist.isFinite)
+                          ? rawWaist
+                          : null;
+                      await state.addWeightEntry(
+                        journey.id,
+                        WeightEntry(
+                          date: _date,
+                          weight: weight,
+                          waist: waist,
+                          energy: _energy,
+                          note: _noteController.text.trim(),
+                        ),
+                      );
+                      if (!mounted) return;
+                      _weightController.clear();
+                      _waistController.clear();
+                      _noteController.clear();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.t('saved'))),
+                        );
+                      }
+                    },
+                    child: Text(s.t('saveReading')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // ---- Weight chart ----
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '📈 ${s.t('weightChart')}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                Text(
+                  s.t('chartHint'),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 200,
+                  child: entries.isEmpty
+                      ? Center(child: Text(s.t('noEntriesYet')))
+                      : LineChart(_chartData(entries, journey)),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // ---- History ----
+        Text(
+          '🗂️ ${s.t('weightHistory')}',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+        const SizedBox(height: 8),
+        if (entries.isEmpty)
+          Card(child: ListTile(title: Text(s.t('noEntriesYet')))),
+        ...entries.reversed.map((entry) {
+          final index = entries.indexOf(entry);
+          final previous = index > 0 ? entries[index - 1] : null;
+          final diff = previous == null ? null : entry.weight - previous.weight;
+          return Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                child: Text(formatWeight(entry.weight)),
+              ),
+              title: Text(
+                '${formatWeight(entry.weight)} ${state.strings.t('kg')}'
+                '${diff == null ? '' : '  (${diff > 0 ? '+' : ''}${formatWeight(diff)} ${state.strings.t('kg')})'}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                '${entry.date}'
+                '${entry.waist != null ? ' • ${state.strings.t('waist')}: ${formatWeight(entry.waist!)} ${state.strings.t('cm')}' : ''}'
+                ' • ${state.strings.energyLabel(entry.energy)}'
+                '${entry.note.isNotEmpty ? '\n"${entry.note}"' : ''}',
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () =>
+                    state.deleteWeightEntry(journey.id, entry.date),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  LineChartData _chartData(List<WeightEntry> entries, Journey journey) {
+    final spots = <FlSpot>[];
+    for (var i = 0; i < entries.length; i++) {
+      spots.add(FlSpot(i.toDouble(), entries[i].weight));
+    }
+    final weights = entries.map((e) => e.weight).toList()
+      ..add(journey.targetWeight)
+      ..add(journey.startWeight);
+    final minY = (weights.reduce((a, b) => a < b ? a : b) - 3).floorToDouble();
+    final maxY = (weights.reduce((a, b) => a > b ? a : b) + 3).ceilToDouble();
+
+    return LineChartData(
+      minY: minY,
+      maxY: maxY,
+      gridData: const FlGridData(show: true),
+      borderData: FlBorderData(show: true),
+      titlesData: FlTitlesData(
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            getTitlesWidget: (value, _) {
+              final i = value.toInt();
+              if (i < 0 || i >= entries.length) return const SizedBox.shrink();
+              final parts = entries[i].date.split('-');
+              final label = parts.length >= 3
+                  ? '${parts[1]}-${parts[2]}'
+                  : entries[i].date;
+              return Text(
+                label,
+                style: const TextStyle(fontSize: 10),
+              );
+            },
+          ),
+        ),
+        leftTitles: const AxisTitles(
+          sideTitles: SideTitles(showTitles: true, reservedSize: 36),
+        ),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles:
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      ),
+      lineBarsData: [
+        LineChartBarData(
+          spots: spots,
+          isCurved: true,
+          barWidth: 3,
+          dotData: const FlDotData(show: true),
+          belowBarData:
+              BarAreaData(show: true, color: Colors.green.withOpacity(0.15)),
+        ),
+      ],
+      extraLinesData: ExtraLinesData(
+        horizontalLines: [
+          HorizontalLine(
+            y: journey.targetWeight,
+            color: Colors.amber,
+            strokeWidth: 2,
+            dashArray: [6, 4],
+            label: HorizontalLineLabel(
+              show: true,
+              labelResolver: (_) => journey.targetWeight.toStringAsFixed(0),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

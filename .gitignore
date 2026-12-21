@@ -1,0 +1,34 @@
+# Flutter / Dart
+.dart_tool/
+.build/
+build/
+*.iml
+.idea/
+.vscode/
+local.properties
+**/generated/
+*.g.dart
+*.freezed.dart
+
+# Android
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.keystore
+*.jks
+key.properties
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/App.framework
+ios/Flutter/Generated.xcconfig
+ios/Runner/GeneratedPluginRegistrant.*
+*.xcworkspace
+*.xcodeproj
+
+# Misc
+.DS_Store
+*.log

@@ -1,0 +1,62 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'screens/home_screen.dart';
+import 'state/app_state.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = await AppState.load();
+  runApp(AppStateScope(state: state, child: const DalinApp()));
+}
+
+class DalinApp extends StatelessWidget {
+  const DalinApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final isArabic = state.language == 'ar';
+
+    final lightScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF059669),
+      brightness: Brightness.light,
+    );
+    final darkScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF059669),
+      brightness: Brightness.dark,
+    );
+
+    return MaterialApp(
+      title: 'Dalin',
+      debugShowCheckedModeBanner: false,
+      locale: Locale(state.language),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: ThemeData(
+        colorScheme: lightScheme,
+        useMaterial3: true,
+        fontFamily: isArabic ? 'Cairo' : null,
+        appBarTheme: AppBarTheme(
+          backgroundColor: const Color(0xFF064E3B),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+        ),
+      ),
+      darkTheme: ThemeData(
+        colorScheme: darkScheme,
+        useMaterial3: true,
+        fontFamily: isArabic ? 'Cairo' : null,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF064E3B),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+        ),
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}

@@ -1,0 +1,8 @@
+Dalin — Copyright (C) 2026 Ahmed Ismail
+Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+This application incorporates code and design adapted from Streak
+(https://github.com/InlitX/streak) at commit 77ce29413bf8b9d0d65eb83ffd08acb8d642fa01,
+Copyright (C) the Streak contributors, licensed under GPLv3 with
+additional terms. Source code of Dalin is available under the GPLv3
+terms; see docs/streak-merge/ for the merge record.

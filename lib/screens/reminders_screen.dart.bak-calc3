@@ -1,0 +1,712 @@
+// DALIN-REMINDERS-V1: reminders screen matching Ahmed's chosen sample 7
+// (2026-12-17): dark grey surfaces, lime accent, summary ring, water /
+// meals / weight cards with lime switches, lime add button. Wired to the
+// existing local reminders (phase 5) at their real times 9:00 / 14:00 /
+// 20:00 and to today's real log; no invented times or counts.
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../logic.dart';
+import '../state/app_state.dart';
+import '../streak/reminders.dart';
+
+class _Lime {
+  static const bg = Color(0xFF101214);
+  static const card = Color(0xFF17191C);
+  static const cardBorder = Color(0xFF26292E);
+  static const chip = Color(0xFF1E2126);
+  static const lime = Color(0xFFA3E635);
+  static const limeBright = Color(0xFFC1FF3D);
+  static const limeDeep = Color(0xFF365314);
+  static const ink = Color(0xFFF5F7F0);
+  static const muted = Color(0xFF9AA39B);
+  static const cyan = Color(0xFF38BDF8);
+}
+
+class RemindersScreen extends StatefulWidget {
+  const RemindersScreen({super.key, this.onOpenSettings});
+  final VoidCallback? onOpenSettings;
+
+  @override
+  State<RemindersScreen> createState() => _RemindersScreenState();
+}
+
+class _RemindersScreenState extends State<RemindersScreen> {
+  bool _water = false;
+  bool _meals = false;
+  bool _weight = false;
+  bool _loaded = false;
+  String? _status;
+  List<String> _custom = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final p = await SharedPreferences.getInstance();
+    final legacy = p.getBool('streak_reminders') ?? false;
+    if (!mounted) return;
+    setState(() {
+      _water = p.getBool('dalin_rem_water') ?? legacy;
+      _meals = p.getBool('dalin_rem_meals') ?? legacy;
+      _weight = p.getBool('dalin_rem_weight') ?? legacy;
+      _custom = p.getStringList('dalin_rem_custom') ?? const [];
+      _loaded = true;
+    });
+  }
+
+  int get _enabledCount =>
+      (_meals ? 3 : 0) + (_water ? 1 : 0) + (_weight ? 1 : 0);
+  static const _totalCount = 5;
+
+  Future<void> _reschedule(bool ar) async {
+    await Reminders.cancelAll();
+    if (_meals) {
+      await Reminders.scheduleDaily(
+          id: 1,
+          hour: 9,
+          minute: 0,
+          title: 'Dalin',
+          body: ar ? 'وقت الفطور' : 'Breakfast time');
+    }
+    if (_meals || _water) {
+      await Reminders.scheduleDaily(
+          id: 2,
+          hour: 14,
+          minute: 0,
+          title: 'Dalin',
+          body: ar ? 'وقت الغداء والماء' : 'Lunch and water');
+    }
+    if (_meals || _weight) {
+      await Reminders.scheduleDaily(
+          id: 3,
+          hour: 20,
+          minute: 0,
+          title: 'Dalin',
+          body: ar ? 'وقت العشاء وتسجيل الوزن' : 'Dinner and weight log');
+    }
+    for (final entry in _custom) {
+      final parts = entry.split('|');
+      if (parts.length != 3) continue;
+      await Reminders.scheduleDaily(
+        id: int.tryParse(parts[0]) ?? 900,
+        hour: int.tryParse(parts[1].split(':').first) ?? 9,
+        minute: int.tryParse(parts[1].split(':').last) ?? 0,
+        title: 'Dalin',
+        body: parts[2],
+      );
+    }
+  }
+
+  Future<void> _toggle(String key, bool value, bool ar) async {
+    if (value) {
+      final granted = await Reminders.requestPermission();
+      if (!granted) {
+        if (mounted) {
+          setState(() => _status =
+              ar ? 'إذن الإشعارات مرفوض' : 'Notification permission denied');
+        }
+        return;
+      }
+    }
+    setState(() {
+      if (key == 'water') _water = value;
+      if (key == 'meals') _meals = value;
+      if (key == 'weight') _weight = value;
+      _status = null;
+    });
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('dalin_rem_water', _water);
+    await p.setBool('dalin_rem_meals', _meals);
+    await p.setBool('dalin_rem_weight', _weight);
+    await p.setBool('streak_reminders', _water || _meals || _weight);
+    await _reschedule(ar);
+  }
+
+  Future<void> _addCustom(bool ar, {String? preset}) async {
+    final controller = TextEditingController(text: preset ?? '');
+    var picked = const TimeOfDay(hour: 9, minute: 0);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          backgroundColor: _Lime.card,
+          title: Text(ar ? 'إضافة تذكير جديد' : 'Add a reminder',
+              style: const TextStyle(color: _Lime.ink)),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: controller,
+              style: const TextStyle(color: _Lime.ink),
+              decoration: InputDecoration(
+                labelText: ar ? 'نص التذكير' : 'Reminder text',
+                labelStyle: const TextStyle(color: _Lime.muted),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final t =
+                    await showTimePicker(context: ctx, initialTime: picked);
+                if (t != null) setLocal(() => picked = t);
+              },
+              icon: const Icon(Icons.schedule, color: _Lime.lime),
+              label: Text(picked.format(ctx),
+                  style: const TextStyle(color: _Lime.ink)),
+            ),
+          ]),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(ar ? 'إلغاء' : 'Cancel')),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: _Lime.limeBright, foregroundColor: _Lime.bg),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ar ? 'حفظ التذكير' : 'Save reminder'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || controller.text.trim().isEmpty) return;
+    final granted = await Reminders.requestPermission();
+    if (!granted) {
+      if (mounted) {
+        setState(() => _status =
+            ar ? 'إذن الإشعارات مرفوض' : 'Notification permission denied');
+      }
+      return;
+    }
+    final id = 1000 + DateTime.now().millisecondsSinceEpoch % 90000;
+    final entry =
+        '$id|${picked.hour}:${picked.minute}|${controller.text.trim()}';
+    final p = await SharedPreferences.getInstance();
+    _custom = [..._custom, entry];
+    await p.setStringList('dalin_rem_custom', _custom);
+    await _reschedule(ar);
+    if (mounted) setState(() {});
+  }
+
+  String _fmtTime(int h, int m, bool ar) {
+    final suffix = ar ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM');
+    final hour12 = h % 12 == 0 ? 12 : h % 12;
+    return '$hour12:${m.toString().padLeft(2, '0')} $suffix';
+  }
+
+  String? _nextLabel(bool ar) {
+    final now = DateTime.now();
+    final candidates = <(DateTime, String)>[];
+    void add(int h, int m, String label) {
+      var t = DateTime(now.year, now.month, now.day, h, m);
+      if (!t.isAfter(now)) t = t.add(const Duration(days: 1));
+      candidates.add((t, label));
+    }
+
+    if (_meals) add(9, 0, ar ? 'الفطور' : 'Breakfast');
+    if (_meals || _water) add(14, 0, ar ? 'الغداء والماء' : 'Lunch and water');
+    if (_meals || _weight) {
+      add(20, 0, ar ? 'العشاء وتسجيل الوزن' : 'Dinner and weight log');
+    }
+    for (final entry in _custom) {
+      final parts = entry.split('|');
+      if (parts.length != 3) continue;
+      add(int.tryParse(parts[1].split(':').first) ?? 9,
+          int.tryParse(parts[1].split(':').last) ?? 0, parts[2]);
+    }
+    if (candidates.isEmpty) return null;
+    candidates.sort((a, b) => a.$1.compareTo(b.$1));
+    final diff = candidates.first.$1.difference(now);
+    final when = diff.inMinutes < 60
+        ? (ar ? 'بعد ${diff.inMinutes} دقيقة' : 'in ${diff.inMinutes} min')
+        : (ar
+            ? 'بعد ${diff.inHours} ساعة و${diff.inMinutes % 60} دقيقة'
+            : 'in ${diff.inHours}h ${diff.inMinutes % 60}m');
+    return ar
+        ? 'التذكير القادم: ${candidates.first.$2} $when'
+        : 'Next: ${candidates.first.$2} $when';
+  }
+
+  Widget _iconCircle(IconData icon, Color color) => Container(
+        width: 56,
+        height: 56,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [Color(0xFF4D7C0F), Color(0xFF1A2E05)],
+            center: AlignmentDirectional.topStart,
+          ),
+        ),
+        child: Icon(icon, color: color, size: 28),
+      );
+
+  Widget _switch(bool value, ValueChanged<bool> onChanged, String label) =>
+      Semantics(
+        label: label,
+        child: Switch(
+          value: value,
+          onChanged: onChanged,
+          thumbColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.selected)
+                  ? Colors.white
+                  : _Lime.muted),
+          trackColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.selected) ? _Lime.lime : _Lime.chip),
+        ),
+      );
+
+  Widget _card({required Widget child}) => Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _Lime.card,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _Lime.cardBorder),
+        ),
+        child: child,
+      );
+
+  Widget _cardHeader({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) =>
+      Row(children: [
+        _iconCircle(icon, iconColor),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: _Lime.ink)),
+              Text(subtitle,
+                  style: const TextStyle(fontSize: 13, color: _Lime.muted)),
+            ],
+          ),
+        ),
+        _switch(value, onChanged, title),
+      ]);
+
+  Widget _timeChip(String label) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: _Lime.chip,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.schedule, size: 16, color: _Lime.muted),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 13, color: _Lime.ink)),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final ar = state.language == 'ar';
+    final journey = state.currentJourney;
+    final log = state.dailyLog(journey.id, dateKey(DateTime.now()));
+    final percent =
+        _totalCount == 0 ? 0 : (_enabledCount * 100 / _totalCount).round();
+    final next = _nextLabel(ar);
+    final lastEntry = journey.weightEntries.isEmpty
+        ? null
+        : (List.of(journey.weightEntries)
+              ..sort((a, b) => a.date.compareTo(b.date)))
+            .last;
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF14171A), _Lime.bg, Color(0xFF0C0E10)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          // Header: title + subtitle, bell and gear (sample).
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(ar ? 'التذكيرات' : 'Reminders',
+                      style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          color: _Lime.ink)),
+                  Text(
+                      ar
+                          ? 'نظّم عاداتك الصحية، ولن ننسى تذكيرك'
+                          : 'Organize your healthy habits; we will remind you',
+                      style: const TextStyle(fontSize: 13, color: _Lime.muted)),
+                ],
+              ),
+            ),
+            Stack(children: [
+              IconButton(
+                tooltip: ar ? 'حالة التذكيرات' : 'Reminder status',
+                onPressed: () {},
+                icon: const Icon(Icons.notifications_none_outlined,
+                    color: _Lime.ink),
+              ),
+              if (_enabledCount > 0)
+                const PositionedDirectional(
+                  top: 10,
+                  end: 10,
+                  child: CircleAvatar(
+                      radius: 4, backgroundColor: _Lime.limeBright),
+                ),
+            ]),
+            IconButton(
+              tooltip: ar ? 'فتح الإعدادات' : 'Open settings',
+              onPressed: widget.onOpenSettings,
+              icon: const Icon(Icons.settings_outlined, color: _Lime.ink),
+            ),
+          ]),
+          const SizedBox(height: 16),
+
+          // Summary card: enabled count + lime ring (sample).
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1C2A0A), Color(0xFF141A0C), _Lime.card],
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+              ),
+              border: Border.all(color: _Lime.limeDeep),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ar ? 'التذكيرات المفعّلة' : 'Enabled reminders',
+                        style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: _Lime.ink)),
+                    Text(
+                        ar
+                            ? '$_enabledCount من $_totalCount'
+                            : '$_enabledCount of $_totalCount',
+                        style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w900,
+                            color: _Lime.limeBright)),
+                    Text(ar ? 'تذكيرات نشطة اليوم' : 'Active today',
+                        style:
+                            const TextStyle(fontSize: 13, color: _Lime.muted)),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 96,
+                height: 96,
+                child: Stack(alignment: Alignment.center, children: [
+                  SizedBox.expand(
+                    child: CircularProgressIndicator(
+                      value: _enabledCount / _totalCount,
+                      strokeWidth: 10,
+                      backgroundColor: _Lime.chip,
+                      valueColor:
+                          const AlwaysStoppedAnimation(_Lime.limeBright),
+                    ),
+                  ),
+                  Text('$percent%',
+                      style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: _Lime.ink)),
+                ]),
+              ),
+            ]),
+          ),
+
+          // Next reminder banner (sample).
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: _Lime.card,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: _Lime.cardBorder),
+            ),
+            child: Row(children: [
+              const Icon(Icons.notifications_active_outlined,
+                  color: _Lime.limeBright, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  next ??
+                      (ar
+                          ? 'لا تذكيرات مفعّلة، فعّل تذكيرًا من الأسفل'
+                          : 'No reminders enabled yet'),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: _Lime.limeBright),
+                ),
+              ),
+              const Icon(Icons.schedule, color: _Lime.lime, size: 18),
+            ]),
+          ),
+          if (_status != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(_status!,
+                  style: const TextStyle(color: Color(0xFFFCA5A5))),
+            ),
+          if (!_loaded) const LinearProgressIndicator(color: _Lime.lime),
+
+          // Water card (sample): droplets from today's real log.
+          _card(
+            child: Column(children: [
+              _cardHeader(
+                icon: Icons.water_drop_outlined,
+                iconColor: _Lime.cyan,
+                title: ar ? 'تذكير الماء' : 'Water reminder',
+                subtitle: ar ? 'اشرب 8 أكواب يوميًا' : 'Drink 8 cups a day',
+                value: _water,
+                onChanged: (v) => _toggle('water', v, ar),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 8; i++)
+                    Icon(
+                      i < log.water
+                          ? Icons.water_drop
+                          : Icons.water_drop_outlined,
+                      color: _Lime.lime,
+                      size: 22,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(ar ? '${log.water} / 8 أكواب' : '${log.water} / 8 cups',
+                  style: const TextStyle(fontSize: 13, color: _Lime.muted)),
+              const SizedBox(height: 12),
+              Row(children: [
+                _timeChip(_fmtTime(14, 0, ar)),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () =>
+                      _addCustom(ar, preset: ar ? 'كوب ماء' : 'A cup of water'),
+                  icon: const Icon(Icons.add, color: _Lime.lime, size: 18),
+                  label: Text(ar ? 'أكثر' : 'More',
+                      style: const TextStyle(color: _Lime.lime)),
+                ),
+              ]),
+            ]),
+          ),
+
+          // Meals card (sample): real times, real completion state.
+          _card(
+            child: Column(children: [
+              _cardHeader(
+                icon: Icons.restaurant_outlined,
+                iconColor: _Lime.limeBright,
+                title: ar ? 'تذكيرات الوجبات' : 'Meal reminders',
+                subtitle: ar
+                    ? 'الفطور • الغداء • العشاء'
+                    : 'Breakfast • Lunch • Dinner',
+                value: _meals,
+                onChanged: (v) => _toggle('meals', v, ar),
+              ),
+              const SizedBox(height: 8),
+              for (final (id, label, icon, h) in [
+                (
+                  'breakfast',
+                  ar ? 'الفطور' : 'Breakfast',
+                  Icons.wb_sunny_outlined,
+                  9
+                ),
+                ('lunch', ar ? 'الغداء' : 'Lunch', Icons.wb_sunny, 14),
+                (
+                  'dinner',
+                  ar ? 'العشاء' : 'Dinner',
+                  Icons.nightlight_outlined,
+                  20
+                ),
+              ])
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(children: [
+                    Icon(icon, color: _Lime.lime, size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(label,
+                              style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: _Lime.ink)),
+                          Text(_fmtTime(h, 0, ar),
+                              style: const TextStyle(
+                                  fontSize: 13, color: _Lime.muted)),
+                        ],
+                      ),
+                    ),
+                    if (log.completedMeals[id] ?? false)
+                      const CircleAvatar(
+                        radius: 14,
+                        backgroundColor: _Lime.lime,
+                        child: Icon(Icons.check, size: 16, color: _Lime.bg),
+                      )
+                    else
+                      const Icon(Icons.schedule, color: _Lime.muted),
+                  ]),
+                ),
+            ]),
+          ),
+
+          // Weight card (sample): last real measurement, daily 20:00.
+          _card(
+            child: Column(children: [
+              _cardHeader(
+                icon: Icons.monitor_weight_outlined,
+                iconColor: _Lime.limeBright,
+                title: ar ? 'تذكير الوزن' : 'Weight reminder',
+                subtitle: ar
+                    ? 'تسجيل الوزن لمتابعة تقدمك'
+                    : 'Log your weight to track progress',
+                value: _weight,
+                onChanged: (v) => _toggle('weight', v, ar),
+              ),
+              const SizedBox(height: 12),
+              Row(children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: _Lime.limeDeep.withOpacity(0.55),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.calendar_month_outlined,
+                        size: 16, color: _Lime.limeBright),
+                    const SizedBox(width: 6),
+                    Text(
+                        ar
+                            ? 'يوميًا ${_fmtTime(20, 0, ar)}'
+                            : 'Daily ${_fmtTime(20, 0, ar)}',
+                        style: const TextStyle(
+                            fontSize: 13, color: _Lime.limeBright)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                const Icon(Icons.calendar_month_outlined,
+                    color: _Lime.lime, size: 26),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(ar ? 'آخر قياس مسجل' : 'Last recorded measure',
+                          style: const TextStyle(
+                              fontSize: 13, color: _Lime.muted)),
+                      Text(
+                        lastEntry == null
+                            ? (ar ? 'لا قياس بعد' : 'No measure yet')
+                            : '${lastEntry.date} • ${lastEntry.weight} ${ar ? 'كجم' : 'kg'}',
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: _Lime.ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ]),
+            ]),
+          ),
+
+          // Custom reminders added by Ahmed.
+          if (_custom.isNotEmpty)
+            _card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(ar ? 'تذكيراتي الخاصة' : 'My reminders',
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: _Lime.ink)),
+                  for (final entry in _custom)
+                    if (entry.split('|').length == 3)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.notifications_outlined,
+                            color: _Lime.lime),
+                        title: Text(entry.split('|')[2],
+                            style: const TextStyle(color: _Lime.ink)),
+                        subtitle: Text(
+                            _fmtTime(
+                                int.tryParse(
+                                        entry.split('|')[1].split(':').first) ??
+                                    9,
+                                int.tryParse(
+                                        entry.split('|')[1].split(':').last) ??
+                                    0,
+                                ar),
+                            style: const TextStyle(color: _Lime.muted)),
+                        trailing: IconButton(
+                          tooltip: ar ? 'حذف التذكير' : 'Delete reminder',
+                          icon: const Icon(Icons.delete_outline,
+                              color: _Lime.muted),
+                          onPressed: () async {
+                            final p = await SharedPreferences.getInstance();
+                            setState(() => _custom =
+                                _custom.where((e) => e != entry).toList());
+                            await p.setStringList('dalin_rem_custom', _custom);
+                            await _reschedule(ar);
+                          },
+                        ),
+                      ),
+                ],
+              ),
+            ),
+
+          // Lime add button (sample).
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: _Lime.limeBright,
+                foregroundColor: _Lime.bg,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
+                textStyle:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+              ),
+              onPressed: () => _addCustom(ar),
+              icon: const Icon(Icons.add),
+              label: Text(ar ? 'إضافة تذكير جديد' : 'Add a new reminder'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
