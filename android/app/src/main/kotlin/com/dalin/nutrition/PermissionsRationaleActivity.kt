@@ -47,8 +47,8 @@ class PermissionsRationaleActivity : Activity() {
 
         val bodyAr = TextView(this).apply {
             text =
-                "يقرأ تطبيق دالين فقط عدد الخطوات، المسافة بالكيلومتر، والسعرات النشطة من Health Connect " +
-                "(المربوط مع Samsung Health أو Google Fit) لعرض نفس الأرقام والنسبة بدقة داخل يومك.\n\n" +
+                "يقرأ تطبيق دالين فقط عدد الخطوات، المسافة بالكيلومتر، السعرات النشطة، ساعات النوم، وآخر وزن مسجّل " +
+                "من Health Connect (المربوط مع Samsung Health أو Google Fit) لعرض نفس الأرقام بدقة داخل يومك.\n\n" +
                 "• جميع بياناتك تُحفظ محلياً على جهازك فقط.\n" +
                 "• لا يتم إرسال أو بيع أو مشاركة بياناتك الصحية مع أي طرف ثالث.\n" +
                 "• يمكنك إلغاء الصلاحية في أي وقت من إعدادات Health Connect."
@@ -60,8 +60,8 @@ class PermissionsRationaleActivity : Activity() {
 
         val bodyEn = TextView(this).apply {
             text =
-                "Dalin reads only daily steps, distance, and active calories burned from Health Connect " +
-                "(synced from Samsung Health or Google Fit) so your step count and kilometers stay 100% consistent.\n\n" +
+                "Dalin reads only daily steps, distance, active calories burned, sleep duration, and latest body weight " +
+                "from Health Connect (synced from Samsung Health or Google Fit) so your numbers stay 100% consistent.\n\n" +
                 "• All data stays stored locally on your device.\n" +
                 "• Your health data is never sold or shared with third parties.\n" +
                 "• You can revoke permissions anytime in Health Connect settings."

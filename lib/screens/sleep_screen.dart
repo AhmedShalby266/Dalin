@@ -294,6 +294,30 @@ class _SleepScreenState extends State<SleepScreen> {
         backgroundColor: DalinColors.bg,
         elevation: 0,
         actions: [
+          IconButton(
+            tooltip: ar ? 'مزامنة من Health Connect' : 'Sync from Health Connect',
+            icon: const Icon(Icons.sync, size: 20, color: DalinColors.lime),
+            onPressed: () async {
+              final res = await state.syncSleepAndWeightFromHealthConnect(
+                journey.id,
+                requestPermissionIfNeeded: true,
+              );
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    res.synced && res.sleepMinutes != null
+                        ? (ar
+                            ? 'تم سحب نوم آخر ليلة: ${formatDurationHm(res.sleepMinutes!)} ساعة'
+                            : 'Synced last night’s sleep: ${formatDurationHm(res.sleepMinutes!)} hrs')
+                        : (ar
+                            ? 'مفيش تسجيل نوم جديد في Health Connect حالياً'
+                            : 'No new sleep record found in Health Connect'),
+                  ),
+                ),
+              );
+            },
+          ),
           TextButton.icon(
             onPressed: () => _showLogSleepSheet(context),
             icon: const Icon(LucideIcons.plus, size: 17),

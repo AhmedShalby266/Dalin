@@ -41,6 +41,37 @@ class WeightEntry {
       };
 }
 
+/// One quick custom meal or snack logged outside the 4 fixed meal templates.
+class CustomMealEntry {
+  CustomMealEntry({
+    required this.id,
+    required this.name,
+    this.proteinGrams = 0,
+    this.calories = 0,
+  });
+
+  final String id;
+  final String name;
+  final int proteinGrams;
+  final int calories;
+
+  factory CustomMealEntry.fromJson(Map<String, dynamic> json) =>
+      CustomMealEntry(
+        id: json['id'] as String? ??
+            'cm-${DateTime.now().microsecondsSinceEpoch}',
+        name: json['name'] as String? ?? '',
+        proteinGrams: (json['proteinGrams'] as num?)?.toInt() ?? 0,
+        calories: (json['calories'] as num?)?.toInt() ?? 0,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'proteinGrams': proteinGrams,
+        'calories': calories,
+      };
+}
+
 class DailyLog {
   DailyLog({
     Map<String, int>? selectedOptions,
@@ -51,6 +82,7 @@ class DailyLog {
     this.syncedDistanceKm,
     this.syncedActiveCalories,
     this.stepsSource,
+    List<CustomMealEntry>? customMeals,
     Map<String, bool>? habits,
   })  : selectedOptions = selectedOptions ??
             {
@@ -72,6 +104,7 @@ class DailyLog {
               'carb': 0,
               'fat': 0,
             },
+        customMeals = customMeals ?? [],
         habits = habits ??
             {
               'noSeedOils': false,
@@ -104,6 +137,9 @@ class DailyLog {
   /// Friendly origin of synced steps: 'samsung_health' | 'google_fit' | 'samsung_and_fit' | 'health_connect'.
   String? stepsSource;
 
+  /// Extra quick meals or snacks logged today.
+  final List<CustomMealEntry> customMeals;
+
   /// Habits: noSeedOils, noAddedSugar, workout.
   final Map<String, bool> habits;
 
@@ -126,6 +162,7 @@ class DailyLog {
     }
 
     final empty = DailyLog();
+    final rawCustom = json['customMeals'] as List? ?? const [];
     return DailyLog(
       selectedOptions: intMap(json['selectedOptions'], empty.selectedOptions),
       completedMeals: boolMap(json['completedMeals'], empty.completedMeals),
@@ -135,6 +172,10 @@ class DailyLog {
       syncedDistanceKm: (json['syncedDistanceKm'] as num?)?.toDouble(),
       syncedActiveCalories: (json['syncedActiveCalories'] as num?)?.toInt(),
       stepsSource: json['stepsSource'] as String?,
+      customMeals: rawCustom
+          .map((e) => CustomMealEntry.fromJson(
+              e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map)))
+          .toList(),
       habits: boolMap(json['habits'], empty.habits),
     );
   }
@@ -149,6 +190,8 @@ class DailyLog {
         if (syncedActiveCalories != null)
           'syncedActiveCalories': syncedActiveCalories,
         if (stepsSource != null) 'stepsSource': stepsSource,
+        if (customMeals.isNotEmpty)
+          'customMeals': customMeals.map((e) => e.toJson()).toList(),
         'habits': habits,
       };
 }

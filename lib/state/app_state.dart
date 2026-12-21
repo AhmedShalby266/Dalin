@@ -6,6 +6,7 @@
 // starting a new one never deletes or touches another journey.
 // State is saved as JSON in SharedPreferences under 'dalin_state_v1'.
 
+import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -13,8 +14,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/seed_data.dart';
 import '../l10n/app_strings.dart';
+import '../logic.dart';
 import '../models.dart';
 import '../services/health_connect_service.dart';
+import '../streak/widget_sync.dart';
 
 class AppState extends ChangeNotifier {
   AppState({
@@ -174,6 +177,7 @@ class AppState extends ChangeNotifier {
   Future<void> _saveAndNotify() async {
     await _persist();
     notifyListeners();
+    unawaited(WidgetSync.sync(this));
   }
 
   Future<void> updateCalculatorProfile({
@@ -630,6 +634,128 @@ class AppState extends ChangeNotifier {
     lastHealthSyncIso = DateTime.now().toIso8601String();
     await _saveAndNotify();
     return activity;
+  }
+
+  /// Syncs last night's sleep duration and latest body weight from Health Connect.
+  Future<HealthSleepWeightSummary> syncSleepAndWeightFromHealthConnect(
+    String journeyId, {
+    bool requestPermissionIfNeeded = false,
+  }) async {
+    final service = HealthConnectService.instance;
+    final status = await service.getStatus();
+    if (!status.isAvailable) {
+      return HealthSleepWeightSummary(
+        synced: false,
+        reason: status.needsInstall ? 'update_required' : 'unavailable',
+      );
+    }
+
+    if (!status.hasSleep && !status.hasWeight) {
+      if (!requestPermissionIfNeeded) {
+        return const HealthSleepWeightSummary(
+          synced: false,
+          reason: 'permission_required',
+        );
+      }
+      final granted = await service.requestPermissions();
+      if (!granted) {
+        return const HealthSleepWeightSummary(
+          synced: false,
+          reason: 'permission_required',
+        );
+      }
+    }
+
+    final summary = await service.readLatestSleepAndWeight();
+    if (!summary.synced) return summary;
+
+    final index = _journeys.indexWhere((j) => j.id == journeyId);
+    if (index < 0) return summary;
+    final journey = _journeys[index];
+    var changed = false;
+
+    if (summary.sleepMinutes != null && summary.sleepMinutes! > 0) {
+      final todayIso = dateKey(DateTime.now());
+      final mins = summary.sleepMinutes!.clamp(60, 1200);
+      final quality = mins >= 420 ? 'good' : (mins >= 330 ? 'fair' : 'poor');
+      journey.sleepEntries.removeWhere((e) => e.date == todayIso);
+      journey.sleepEntries.add(
+        SleepEntry(date: todayIso, durationMinutes: mins, quality: quality),
+      );
+      journey.sleepEntries.sort((a, b) => a.date.compareTo(b.date));
+      changed = true;
+    }
+
+    if (summary.weightKg != null &&
+        summary.weightKg! >= 30 &&
+        summary.weightKg! <= 300) {
+      final roundedWeight = double.parse(summary.weightKg!.toStringAsFixed(1));
+      final wDate = dateKey(summary.weightDate ?? DateTime.now());
+      final existingIdx =
+          journey.weightEntries.indexWhere((e) => e.date == wDate);
+      if (existingIdx >= 0) {
+        if ((journey.weightEntries[existingIdx].weight - roundedWeight).abs() >=
+            0.05) {
+          final prev = journey.weightEntries[existingIdx];
+          journey.weightEntries[existingIdx] = WeightEntry(
+            date: prev.date,
+            weight: roundedWeight,
+            waist: prev.waist,
+            energy: prev.energy,
+            note: prev.note.isEmpty ? 'Health Connect' : prev.note,
+          );
+          changed = true;
+        }
+      } else {
+        journey.weightEntries.add(
+          WeightEntry(
+            date: wDate,
+            weight: roundedWeight,
+            energy: 'excellent',
+            note: 'Health Connect',
+          ),
+        );
+        journey.weightEntries.sort((a, b) => a.date.compareTo(b.date));
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      lastHealthSyncIso = DateTime.now().toIso8601String();
+      await _saveAndNotify();
+    }
+    return summary;
+  }
+
+  Future<void> addCustomMeal(
+    String journeyId,
+    String dateIso, {
+    required String name,
+    int proteinGrams = 0,
+    int calories = 0,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    await updateDailyLog(journeyId, dateIso, (log) {
+      log.customMeals.add(
+        CustomMealEntry(
+          id: 'cm-${DateTime.now().microsecondsSinceEpoch}',
+          name: trimmed,
+          proteinGrams: proteinGrams.clamp(0, 300),
+          calories: calories.clamp(0, 4000),
+        ),
+      );
+    });
+  }
+
+  Future<void> deleteCustomMeal(
+    String journeyId,
+    String dateIso,
+    String mealId,
+  ) async {
+    await updateDailyLog(journeyId, dateIso, (log) {
+      log.customMeals.removeWhere((e) => e.id == mealId);
+    });
   }
 
   // ---------- export / import (current journey only) ----------

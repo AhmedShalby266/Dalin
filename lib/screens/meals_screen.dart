@@ -89,6 +89,178 @@ class MealsScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _showAddSnackSheet(
+    BuildContext context, {
+    required bool ar,
+    required AppState state,
+    required String journeyId,
+    required String todayKey,
+  }) async {
+    final nameCtrl = TextEditingController();
+    final proteinCtrl = TextEditingController();
+    final kcalCtrl = TextEditingController();
+
+    final presets = ar
+        ? const [
+            ('زبادي لايت', 10, 110),
+            ('2 بيضة مسلوقة', 12, 140),
+            ('موزة متوسطة', 1, 105),
+            ('حفنة لوز (25 جم)', 6, 150),
+            ('جبن قريش (100 جم)', 11, 100),
+          ]
+        : const [
+            ('Low-fat yogurt', 10, 110),
+            ('2 boiled eggs', 12, 140),
+            ('Medium banana', 1, 105),
+            ('Almonds (25 g)', 6, 150),
+            ('Cottage cheese (100 g)', 11, 100),
+          ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DalinColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DalinColors.border,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  ar ? 'أضف سناك أو وجبة سريعة' : 'Add quick snack or meal',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ar
+                      ? 'بيتجمع تلقائياً على بروتين وسعرات النهارده'
+                      : 'Automatically added to today’s protein & calories',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: DalinColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: presets.map((p) {
+                    return ActionChip(
+                      backgroundColor: DalinColors.surfaceElevated,
+                      side: const BorderSide(color: DalinColors.border),
+                      label: Text(
+                        ar
+                            ? '${p.$1} · ${p.$2}جم / ${p.$3}س'
+                            : '${p.$1} · ${p.$2}g / ${p.$3}k',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: DalinColors.textPrimary,
+                        ),
+                      ),
+                      onPressed: () async {
+                        await state.addCustomMeal(
+                          journeyId,
+                          todayKey,
+                          name: p.$1,
+                          proteinGrams: p.$2,
+                          calories: p.$3,
+                        );
+                        if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(
+                    labelText: ar ? 'اسم الوجبة أو السناك' : 'Meal or snack name',
+                    hintText: ar ? 'مثال: تونة + رغيف بلدي' : 'e.g. Tuna sandwich',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: proteinCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: ar ? 'البروتين (جم)' : 'Protein (g)',
+                          hintText: '15',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: kcalCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: ar ? 'السعرات (اختياري)' : 'Calories',
+                          hintText: '200',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    final name = nameCtrl.text.trim();
+                    if (name.isEmpty) return;
+                    final p = int.tryParse(proteinCtrl.text.trim()) ?? 0;
+                    final k = int.tryParse(kcalCtrl.text.trim()) ?? 0;
+                    await state.addCustomMeal(
+                      journeyId,
+                      todayKey,
+                      name: name,
+                      proteinGrams: p,
+                      calories: k,
+                    );
+                    if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: Text(ar ? 'إضافة لليوم' : 'Add to today'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    nameCtrl.dispose();
+    proteinCtrl.dispose();
+    kcalCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -361,6 +533,115 @@ class MealsScreen extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+
+        // ---- Quick Snacks / Extra Meals ----
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: DalinColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ar ? 'سناك أو وجبة إضافية' : 'Extra snacks & meals',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: DalinColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          ar
+                              ? 'أي أكل خارج الخطة بيتجمع مع بروتين وسعرات اليوم'
+                              : 'Counted automatically in today’s protein & calories',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: DalinColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _showAddSnackSheet(
+                      context,
+                      ar: ar,
+                      state: state,
+                      journeyId: journey.id,
+                      todayKey: todayKey,
+                    ),
+                    icon: const Icon(LucideIcons.plus, size: 16),
+                    label: Text(ar ? 'أضف' : 'Add'),
+                  ),
+                ],
+              ),
+              if (log.customMeals.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                const Divider(height: 1, color: DalinColors.border),
+                ...log.customMeals.map((extra) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                extra.name,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: DalinColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                ar
+                                    ? '${extra.proteinGrams} جم بروتين · ${extra.calories} سعرة'
+                                    : '${extra.proteinGrams}g protein · ${extra.calories} kcal',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: DalinColors.textSecondary,
+                                  fontFeatures: _tabular,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => state.deleteCustomMeal(
+                            journey.id,
+                            todayKey,
+                            extra.id,
+                          ),
+                          icon: const Icon(
+                            LucideIcons.trash2,
+                            size: 16,
+                            color: DalinColors.textMuted,
+                          ),
+                          tooltip: ar ? 'حذف' : 'Delete',
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ],
+          ),
+        ),
         const SizedBox(height: 24),
 
         // ---- Portion Counters ----

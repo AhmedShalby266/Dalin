@@ -15,9 +15,10 @@ class DalinWidgetProvider : HomeWidgetProvider() {
     ) {
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.dalin_widget).apply {
-                setTextViewText(R.id.widget_title, widgetData.getString("dalin_title", "Dalin"))
-                setTextViewText(R.id.widget_weight, widgetData.getString("dalin_weight", "-- kg"))
+                setTextViewText(R.id.widget_title, widgetData.getString("dalin_title", "دالين"))
+                setTextViewText(R.id.widget_weight, widgetData.getString("dalin_weight", "--"))
                 setTextViewText(R.id.widget_remaining, widgetData.getString("dalin_remaining", ""))
+                setTextViewText(R.id.widget_metrics, widgetData.getString("dalin_metrics", ""))
             }
             appWidgetManager.updateAppWidget(widgetId, views)
         }

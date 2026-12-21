@@ -54,6 +54,13 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
       dateKey(DateTime.now()),
       requestPermissionIfNeeded: true,
     );
+    HealthSleepWeightSummary? sleepWeight;
+    if (result.synced) {
+      sleepWeight = await state.syncSleepAndWeightFromHealthConnect(
+        state.currentJourney.id,
+        requestPermissionIfNeeded: false,
+      );
+    }
     final freshStatus = await HealthConnectService.instance.getStatus();
     if (!mounted) return;
     setState(() {
@@ -67,15 +74,25 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
         result.source,
         ar: ar,
       );
-      final distPart = result.distanceKm != null
-          ? ' · ${result.distanceKm!.toStringAsFixed(2)} ${ar ? 'كم' : 'km'}'
-          : '';
+      final parts = <String>[
+        ar ? '${result.steps} خطوة' : '${result.steps} steps',
+        if (result.distanceKm != null)
+          '${result.distanceKm!.toStringAsFixed(2)} ${ar ? 'كم' : 'km'}',
+        if (sleepWeight?.sleepMinutes != null)
+          ar
+              ? 'نوم ${formatDurationHm(sleepWeight!.sleepMinutes!)}'
+              : 'sleep ${formatDurationHm(sleepWeight!.sleepMinutes!)}',
+        if (sleepWeight?.weightKg != null)
+          ar
+              ? 'وزن ${formatWeight(sleepWeight!.weightKg!)} كجم'
+              : 'weight ${formatWeight(sleepWeight!.weightKg!)} kg',
+      ];
       messenger.showSnackBar(
         SnackBar(
           content: Text(
             ar
-                ? 'تمت المزامنة من $src: ${result.steps} خطوة$distPart'
-                : 'Synced from $src: ${result.steps} steps$distPart',
+                ? 'تمت المزامنة من $src: ${parts.join(' · ')}'
+                : 'Synced from $src: ${parts.join(' · ')}',
           ),
         ),
       );
@@ -152,10 +169,10 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
           children: [
             DalinPageHeader(
-              title: ar ? 'مزامنة الخطوات' : 'Steps sync',
+              title: ar ? 'مزامنة الصحة' : 'Health sync',
               subtitle: ar
-                  ? 'اربط Samsung Health وGoogle Fit عبر Health Connect بنفس النسبة'
-                  : 'Sync Samsung Health & Google Fit via Health Connect with exact km ratio',
+                  ? 'الخطوات، المسافة، النوم والوزن من Samsung Health وGoogle Fit'
+                  : 'Steps, exact km, sleep & weight from Samsung Health & Google Fit',
               ar: ar,
             ),
             const SizedBox(height: 16),
@@ -229,8 +246,8 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                   const SizedBox(height: 14),
                   Text(
                     ar
-                        ? 'دالين بيقرأ الخطوات + المسافة بالكيلومتر + السعرات النشطة مباشرة من Health Connect عشان الرقم ونسبة الكيلومترات يبقوا مطابقين 100% لـ Samsung Health أو Google Fit.'
-                        : 'Dalin reads steps, exact distance (km), and active calories directly from Health Connect so your numbers match Samsung Health or Google Fit 1:1.',
+                        ? 'دالين بيقرأ الخطوات + المسافة بالكيلومتر + السعرات النشطة + نوم آخر ليلة + آخر وزن مسجّل من Health Connect عشان أرقامك ونسبة الكيلومترات تبقى مطابقة 100% لـ Samsung Health أو Google Fit.'
+                        : 'Dalin reads steps, exact distance (km), active calories, last night’s sleep, and latest weight directly from Health Connect so your numbers match Samsung Health or Google Fit 1:1.',
                     style: const TextStyle(
                       fontSize: 13,
                       height: 1.5,

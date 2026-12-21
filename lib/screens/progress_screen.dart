@@ -284,6 +284,211 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 16),
 
+        // ---- 0b. Weekly Steps Chart & Insights ----
+        Builder(
+          builder: (context) {
+            final weekly = computeWeeklyStepsSummary(journey);
+            final goalSteps = state.calculatorProfile.dailyStepsGoal;
+            final maxSteps = weekly.days.fold<int>(
+              goalSteps,
+              (m, d) => d.steps > m ? d.steps : m,
+            );
+            const arShort = ['اتن', 'تلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+            const enShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            final delta = weekly.deltaPercent;
+
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: DalinColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DalinColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            LucideIcons.footprints,
+                            color: DalinColors.lime,
+                            size: 17,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            ar ? 'ملخص آخر 7 أيام' : 'Last 7 days',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: DalinColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (delta != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: delta >= 0
+                                ? DalinColors.limeSoft
+                                : DalinColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            delta >= 0
+                                ? (ar
+                                    ? '+$delta% عن الأسبوع اللي فات'
+                                    : '+$delta% vs last wk')
+                                : (ar
+                                    ? '$delta% عن الأسبوع اللي فات'
+                                    : '$delta% vs last wk'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: delta >= 0
+                                  ? DalinColors.lime
+                                  : DalinColors.textSecondary,
+                              fontFeatures: _tabular,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${weekly.avgSteps}',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: DalinColors.lime,
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                            Text(
+                              ar ? 'متوسط خطوة/يوم' : 'Avg steps/day',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: DalinColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${weekly.avgCompliance}%',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: DalinColors.textPrimary,
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                            Text(
+                              ar ? 'متوسط الالتزام' : 'Avg adherence',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: DalinColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${weekly.avgWaterCups.toStringAsFixed(1)}/8',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: DalinColors.textPrimary,
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                            Text(
+                              ar ? 'متوسط الماء' : 'Avg water',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: DalinColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 92,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: weekly.days.map((d) {
+                        final frac =
+                            maxSteps > 0 ? (d.steps / maxSteps).clamp(0.0, 1.0) : 0.0;
+                        final barHeight = d.steps > 0 ? (10 + frac * 54) : 6.0;
+                        final reached = d.steps >= goalSteps;
+                        final label = ar
+                            ? arShort[(d.weekday - 1).clamp(0, 6)]
+                            : enShort[(d.weekday - 1).clamp(0, 6)];
+                        return Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: barHeight,
+                                decoration: BoxDecoration(
+                                  color: d.isToday
+                                      ? DalinColors.lime
+                                      : (reached
+                                          ? DalinColors.lime.withValues(alpha: 0.55)
+                                          : DalinColors.surfaceElevated),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: d.isToday
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: d.isToday
+                                      ? DalinColors.textPrimary
+                                      : DalinColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+
         // ---- 1. Add a weigh-in ----
         Container(
           padding: const EdgeInsets.all(16),

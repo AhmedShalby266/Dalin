@@ -50,14 +50,123 @@ class _DailyScreenState extends State<DailyScreen> {
       final state = AppStateScope.of(context);
       if (state.healthConnectAutoSync &&
           HealthConnectService.instance.isSupportedPlatform) {
-        // Silent background refresh of today's steps & exact km from Health Connect.
+        // Silent background refresh of today's steps, km, sleep, and weight.
         state.syncHealthConnectForDate(
           state.currentJourney.id,
           _selectedDate,
           requestPermissionIfNeeded: false,
         );
+        state.syncSleepAndWeightFromHealthConnect(
+          state.currentJourney.id,
+          requestPermissionIfNeeded: false,
+        );
       }
     }
+  }
+
+  Future<void> _showQuickWeightSheet(BuildContext context) async {
+    final state = AppStateScope.of(context);
+    final ar = state.language == 'ar';
+    final journey = state.currentJourney;
+    final ctrl = TextEditingController(
+      text: formatWeight(journey.currentWeight),
+    );
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DalinColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const DalinSheetHandle(),
+                const SizedBox(height: 16),
+                Text(
+                  ar ? 'سجّل وزنك النهارده' : 'Log today’s weight',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ar
+                      ? 'الوزن بيتحدّث فوراً في رحلتك وحاسبة السعرات'
+                      : 'Updates your journey and daily calorie target immediately',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: DalinColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: _tabular,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: ar ? 'الوزن (كجم)' : 'Weight (kg)',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () async {
+                    final parsed = double.tryParse(
+                      ctrl.text.trim().replaceAll(',', '.'),
+                    );
+                    if (parsed == null || parsed < 30 || parsed > 300) return;
+                    final rounded = double.parse(parsed.toStringAsFixed(1));
+                    await state.addWeightEntry(
+                      journey.id,
+                      WeightEntry(
+                        date: _selectedDate,
+                        weight: rounded,
+                        energy: 'excellent',
+                      ),
+                    );
+                    if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ar
+                                ? 'تم حفظ وزنك: ${formatWeight(rounded)} كجم'
+                                : 'Weight saved: ${formatWeight(rounded)} kg',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: Text(ar ? 'حفظ الوزن' : 'Save weight'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    ctrl.dispose();
   }
 
   Future<void> _syncStepsFromHealthConnect(BuildContext context) async {
@@ -700,26 +809,58 @@ class _DailyScreenState extends State<DailyScreen> {
               ),
               const SizedBox(height: 12),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    formatWeight(journey.currentWeight),
-                    style: const TextStyle(
-                      fontSize: 44,
-                      height: 1.0,
-                      fontWeight: FontWeight.w800,
-                      color: DalinColors.textPrimary,
-                      fontFeatures: _tabular,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        formatWeight(journey.currentWeight),
+                        style: const TextStyle(
+                          fontSize: 44,
+                          height: 1.0,
+                          fontWeight: FontWeight.w800,
+                          color: DalinColors.textPrimary,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        ar ? 'كجم' : 'kg',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: DalinColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    ar ? 'كجم' : 'kg',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: DalinColors.textSecondary,
+                  const Spacer(),
+                  OutlinedButton.icon(
+                    onPressed: () => _showQuickWeightSheet(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const Icon(
+                      LucideIcons.plus,
+                      size: 15,
+                      color: DalinColors.lime,
+                    ),
+                    label: Text(
+                      ar ? 'سجّل وزنك' : 'Log weight',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: DalinColors.lime,
+                      ),
                     ),
                   ),
                 ],

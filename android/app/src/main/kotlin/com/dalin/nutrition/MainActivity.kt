@@ -10,8 +10,11 @@ import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -39,11 +42,15 @@ class MainActivity : FlutterFragmentActivity() {
     private val distancePermission = HealthPermission.getReadPermission(DistanceRecord::class)
     private val caloriesPermission =
         HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
+    private val sleepPermission = HealthPermission.getReadPermission(SleepSessionRecord::class)
+    private val weightPermission = HealthPermission.getReadPermission(WeightRecord::class)
 
     private val requiredPermissions = setOf(
         stepsPermission,
         distancePermission,
         caloriesPermission,
+        sleepPermission,
+        weightPermission,
     )
 
     private val healthScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -56,12 +63,17 @@ class MainActivity : FlutterFragmentActivity() {
         ) { granted: Set<String> ->
             val callback = pendingPermissionResult
             pendingPermissionResult = null
+            val anyUseful = granted.contains(stepsPermission) ||
+                granted.contains(sleepPermission) ||
+                granted.contains(weightPermission)
             callback?.success(
                 mapOf(
-                    "granted" to granted.contains(stepsPermission),
+                    "granted" to anyUseful,
                     "allGranted" to granted.containsAll(requiredPermissions),
                     "hasDistance" to granted.contains(distancePermission),
                     "hasCalories" to granted.contains(caloriesPermission),
+                    "hasSleep" to granted.contains(sleepPermission),
+                    "hasWeight" to granted.contains(weightPermission),
                 ),
             )
         }
@@ -85,6 +97,29 @@ class MainActivity : FlutterFragmentActivity() {
                             )
                         } else {
                             handleReadDailySummary(startMs, endMs, result)
+                        }
+                    }
+                    "readSleepAndWeight" -> {
+                        val sleepStartMs = call.argument<Number>("sleepStartMillis")?.toLong()
+                        val sleepEndMs = call.argument<Number>("sleepEndMillis")?.toLong()
+                        val weightStartMs = call.argument<Number>("weightStartMillis")?.toLong()
+                        val weightEndMs = call.argument<Number>("weightEndMillis")?.toLong()
+                        if (sleepStartMs == null || sleepEndMs == null ||
+                            weightStartMs == null || weightEndMs == null
+                        ) {
+                            result.error(
+                                "INVALID_ARGS",
+                                "sleep and weight time range millis are required",
+                                null,
+                            )
+                        } else {
+                            handleReadSleepAndWeight(
+                                sleepStartMs,
+                                sleepEndMs,
+                                weightStartMs,
+                                weightEndMs,
+                                result,
+                            )
                         }
                     }
                     "openSettings" -> {
@@ -170,10 +205,14 @@ class MainActivity : FlutterFragmentActivity() {
                 result.success(
                     mapOf(
                         "status" to "available",
-                        "hasPermissions" to granted.contains(stepsPermission),
+                        "hasPermissions" to (granted.contains(stepsPermission) ||
+                            granted.contains(sleepPermission) ||
+                            granted.contains(weightPermission)),
                         "allGranted" to granted.containsAll(requiredPermissions),
                         "hasDistance" to granted.contains(distancePermission),
                         "hasCalories" to granted.contains(caloriesPermission),
+                        "hasSleep" to granted.contains(sleepPermission),
+                        "hasWeight" to granted.contains(weightPermission),
                         "installedApps" to installedApps,
                     ),
                 )
@@ -185,6 +224,8 @@ class MainActivity : FlutterFragmentActivity() {
                         "allGranted" to false,
                         "hasDistance" to false,
                         "hasCalories" to false,
+                        "hasSleep" to false,
+                        "hasWeight" to false,
                         "installedApps" to installedApps,
                         "error" to (e.message ?: "unknown"),
                     ),
@@ -227,6 +268,8 @@ class MainActivity : FlutterFragmentActivity() {
                             "allGranted" to true,
                             "hasDistance" to true,
                             "hasCalories" to true,
+                            "hasSleep" to true,
+                            "hasWeight" to true,
                         ),
                     )
                     return@launch
@@ -336,6 +379,116 @@ class MainActivity : FlutterFragmentActivity() {
                         "activeCalories" to activeCalories,
                         "source" to source,
                         "originPackages" to originPackages,
+                    ),
+                )
+            } catch (e: SecurityException) {
+                result.success(
+                    mapOf(
+                        "synced" to false,
+                        "reason" to "permission_required",
+                    ),
+                )
+            } catch (e: Exception) {
+                result.error("READ_ERROR", e.message, null)
+            }
+        }
+    }
+
+    private fun handleReadSleepAndWeight(
+        sleepStartMs: Long,
+        sleepEndMs: Long,
+        weightStartMs: Long,
+        weightEndMs: Long,
+        result: MethodChannel.Result,
+    ) {
+        val sdkStatus = try {
+            HealthConnectClient.getSdkStatus(this)
+        } catch (_: Exception) {
+            HealthConnectClient.SDK_UNAVAILABLE
+        }
+
+        if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
+            result.success(
+                mapOf(
+                    "synced" to false,
+                    "reason" to if (sdkStatus == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
+                        "update_required"
+                    } else {
+                        "unavailable"
+                    },
+                ),
+            )
+            return
+        }
+
+        healthScope.launch {
+            try {
+                val client = HealthConnectClient.getOrCreate(this@MainActivity)
+                val granted = withContext(Dispatchers.IO) {
+                    client.permissionController.getGrantedPermissions()
+                }
+                val canReadSleep = granted.contains(sleepPermission)
+                val canReadWeight = granted.contains(weightPermission)
+                if (!canReadSleep && !canReadWeight) {
+                    result.success(
+                        mapOf(
+                            "synced" to false,
+                            "reason" to "permission_required",
+                        ),
+                    )
+                    return@launch
+                }
+
+                val origins = mutableSetOf<String>()
+                var sleepMinutes: Int? = null
+                if (canReadSleep && sleepEndMs > sleepStartMs) {
+                    val sleepAgg = withContext(Dispatchers.IO) {
+                        client.aggregate(
+                            AggregateRequest(
+                                metrics = setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),
+                                timeRangeFilter = TimeRangeFilter.between(
+                                    Instant.ofEpochMilli(sleepStartMs),
+                                    Instant.ofEpochMilli(sleepEndMs),
+                                ),
+                            ),
+                        )
+                    }
+                    val duration = sleepAgg[SleepSessionRecord.SLEEP_DURATION_TOTAL]
+                    if (duration != null && duration.toMinutes() > 0L) {
+                        sleepMinutes = duration.toMinutes().toInt()
+                    }
+                    sleepAgg.dataOrigins.forEach { origins.add(it.packageName) }
+                }
+
+                var weightKg: Double? = null
+                var weightEpochMillis: Long? = null
+                if (canReadWeight && weightEndMs > weightStartMs) {
+                    val weightResp = withContext(Dispatchers.IO) {
+                        client.readRecords(
+                            ReadRecordsRequest(
+                                recordType = WeightRecord::class,
+                                timeRangeFilter = TimeRangeFilter.between(
+                                    Instant.ofEpochMilli(weightStartMs),
+                                    Instant.ofEpochMilli(weightEndMs),
+                                ),
+                            ),
+                        )
+                    }
+                    val latest = weightResp.records.maxByOrNull { it.time }
+                    if (latest != null && latest.weight.inKilograms > 0.0) {
+                        weightKg = latest.weight.inKilograms
+                        weightEpochMillis = latest.time.toEpochMilli()
+                        origins.add(latest.metadata.dataOrigin.packageName)
+                    }
+                }
+
+                result.success(
+                    mapOf(
+                        "synced" to true,
+                        "sleepMinutes" to sleepMinutes,
+                        "weightKg" to weightKg,
+                        "weightEpochMillis" to weightEpochMillis,
+                        "source" to resolveFriendlySource(origins.toList()),
                     ),
                 )
             } catch (e: SecurityException) {

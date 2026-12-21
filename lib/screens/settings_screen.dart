@@ -12,6 +12,7 @@ import '../main.dart';
 import '../models.dart';
 import '../services/auth_service.dart';
 import '../state/app_state.dart';
+import '../streak/lock_gate.dart';
 import 'data_backup_screen.dart';
 import 'health_connect_screen.dart';
 import 'language_screen.dart';
@@ -290,10 +291,10 @@ class SettingsScreen extends StatelessWidget {
               const Divider(height: 1, color: DalinColors.border),
               menuRow(
                 icon: Icons.sync,
-                title: ar ? 'مزامنة الخطوات' : 'Steps sync',
+                title: ar ? 'مزامنة الصحة' : 'Health sync',
                 subtitle: ar
-                    ? 'Samsung Health وGoogle Fit عبر Health Connect'
-                    : 'Samsung Health & Google Fit via Health Connect',
+                    ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
+                    : 'Steps, sleep & weight · Samsung Health & Google Fit',
                 badge: state.healthConnectAutoSync
                     ? (ar ? 'متصل' : 'Synced')
                     : null,
@@ -374,6 +375,9 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
+
+        // ---- 2b. Biometric Privacy Lock ----
+        const LockSection(),
         const SizedBox(height: 16),
 
         // ---- 3. Optional Google Account Card ----

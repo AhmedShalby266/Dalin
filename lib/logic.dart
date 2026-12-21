@@ -19,7 +19,7 @@ class LoggedNutrition {
   final int calories;
 }
 
-/// Sums protein and calories of all completed meals for a given [DailyLog].
+/// Sums protein and calories of all completed meals plus custom quick snacks for a given [DailyLog].
 LoggedNutrition dailyLoggedNutrition(DailyLog log) {
   var protein = 0;
   var calories = 0;
@@ -32,7 +32,105 @@ LoggedNutrition dailyLoggedNutrition(DailyLog log) {
       calories += opt.calories;
     }
   }
+  for (final extra in log.customMeals) {
+    protein += extra.proteinGrams;
+    calories += extra.calories;
+  }
   return LoggedNutrition(proteinGrams: protein, calories: calories);
+}
+
+class DailyStepsPoint {
+  const DailyStepsPoint({
+    required this.dateIso,
+    required this.weekday,
+    required this.steps,
+    required this.isToday,
+  });
+
+  final String dateIso;
+  final int weekday; // 1 = Mon .. 7 = Sun
+  final int steps;
+  final bool isToday;
+}
+
+class WeeklyStepsSummary {
+  const WeeklyStepsSummary({
+    required this.days,
+    required this.totalSteps,
+    required this.avgSteps,
+    required this.prevWeekAvgSteps,
+    required this.deltaPercent,
+    required this.avgWaterCups,
+    required this.avgCompliance,
+  });
+
+  final List<DailyStepsPoint> days;
+  final int totalSteps;
+  final int avgSteps;
+  final int prevWeekAvgSteps;
+
+  /// Percentage change vs previous 7-day average, null if previous week had 0 steps.
+  final int? deltaPercent;
+  final double avgWaterCups;
+  final int avgCompliance;
+}
+
+/// Computes a 7-day steps, water, and adherence summary ending on [now].
+WeeklyStepsSummary computeWeeklyStepsSummary(
+  Journey journey, {
+  DateTime? now,
+}) {
+  final ref = now ?? DateTime.now();
+  final today = DateTime(ref.year, ref.month, ref.day);
+  final days = <DailyStepsPoint>[];
+
+  var totalSteps = 0;
+  var totalWater = 0;
+  var totalCompliance = 0;
+  var loggedDays = 0;
+
+  for (var offset = 6; offset >= 0; offset--) {
+    final d = today.subtract(Duration(days: offset));
+    final key = dateKey(d);
+    final log = journey.dailyLogs[key];
+    final s = log?.steps ?? 0;
+    totalSteps += s;
+    if (log != null) {
+      totalWater += log.water;
+      totalCompliance += logScore(log);
+      loggedDays++;
+    }
+    days.add(
+      DailyStepsPoint(
+        dateIso: key,
+        weekday: d.weekday,
+        steps: s,
+        isToday: offset == 0,
+      ),
+    );
+  }
+
+  var prevTotal = 0;
+  for (var offset = 13; offset >= 7; offset--) {
+    final d = today.subtract(Duration(days: offset));
+    prevTotal += journey.dailyLogs[dateKey(d)]?.steps ?? 0;
+  }
+
+  final avgSteps = (totalSteps / 7).round();
+  final prevAvg = (prevTotal / 7).round();
+  final deltaPct = prevAvg > 0
+      ? (((avgSteps - prevAvg) / prevAvg) * 100).round()
+      : null;
+
+  return WeeklyStepsSummary(
+    days: days,
+    totalSteps: totalSteps,
+    avgSteps: avgSteps,
+    prevWeekAvgSteps: prevAvg,
+    deltaPercent: deltaPct,
+    avgWaterCups: loggedDays > 0 ? totalWater / loggedDays : 0,
+    avgCompliance: loggedDays > 0 ? (totalCompliance / loggedDays).round() : 0,
+  );
 }
 
 /// Daily macro ranges for a given body weight (kg) and activity level.

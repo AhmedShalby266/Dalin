@@ -17,6 +17,8 @@ class HealthConnectStatus {
     this.allGranted = false,
     this.hasDistance = false,
     this.hasCalories = false,
+    this.hasSleep = false,
+    this.hasWeight = false,
     this.installedApps = const [],
   });
 
@@ -25,6 +27,8 @@ class HealthConnectStatus {
   final bool allGranted;
   final bool hasDistance;
   final bool hasCalories;
+  final bool hasSleep;
+  final bool hasWeight;
 
   /// Detected fitness apps on device: 'samsung_health', 'google_fit'.
   final List<String> installedApps;
@@ -57,9 +61,27 @@ class HealthDailyActivity {
   final String? reason;
 }
 
+class HealthSleepWeightSummary {
+  const HealthSleepWeightSummary({
+    required this.synced,
+    this.sleepMinutes,
+    this.weightKg,
+    this.weightDate,
+    this.source,
+    this.reason,
+  });
+
+  final bool synced;
+  final int? sleepMinutes;
+  final double? weightKg;
+  final DateTime? weightDate;
+  final String? source;
+  final String? reason;
+}
+
 /// Native Android Health Connect bridge over MethodChannel.
-/// Reads aggregated daily steps, distance (km), and active calories burned
-/// synced from Samsung Health, Google Fit, and any other Health Connect app.
+/// Reads aggregated daily steps, distance (km), active calories burned,
+/// last night's sleep duration, and latest body weight from Samsung Health / Google Fit.
 class HealthConnectService {
   HealthConnectService._();
 
@@ -97,6 +119,8 @@ class HealthConnectService {
         allGranted: raw['allGranted'] as bool? ?? false,
         hasDistance: raw['hasDistance'] as bool? ?? false,
         hasCalories: raw['hasCalories'] as bool? ?? false,
+        hasSleep: raw['hasSleep'] as bool? ?? false,
+        hasWeight: raw['hasWeight'] as bool? ?? false,
         installedApps: apps,
       );
     } on MissingPluginException {
@@ -111,7 +135,7 @@ class HealthConnectService {
   }
 
   /// Launches the Android Health Connect permissions dialog and returns true
-  /// if at least Steps read permission was granted.
+  /// if at least one useful read permission was granted.
   Future<bool> requestPermissions() async {
     if (!isSupportedPlatform) return false;
     try {
@@ -172,6 +196,62 @@ class HealthConnectService {
       return const HealthDailyActivity(synced: false, reason: 'unavailable');
     } catch (_) {
       return const HealthDailyActivity(synced: false, reason: 'error');
+    }
+  }
+
+  /// Reads last night's aggregated sleep duration (yesterday 18:00 -> now)
+  /// and the latest recorded body weight from the last 30 days.
+  Future<HealthSleepWeightSummary> readLatestSleepAndWeight() async {
+    if (!isSupportedPlatform) {
+      return const HealthSleepWeightSummary(
+        synced: false,
+        reason: 'unsupported_platform',
+      );
+    }
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final sleepStart = todayStart.subtract(const Duration(hours: 6)); // Yesterday 18:00
+    final weightStart = now.subtract(const Duration(days: 30));
+
+    try {
+      final raw = await _channel.invokeMapMethod<String, dynamic>(
+        'readSleepAndWeight',
+        <String, dynamic>{
+          'sleepStartMillis': sleepStart.millisecondsSinceEpoch,
+          'sleepEndMillis': now.millisecondsSinceEpoch,
+          'weightStartMillis': weightStart.millisecondsSinceEpoch,
+          'weightEndMillis': now.millisecondsSinceEpoch,
+        },
+      );
+      if (raw == null) {
+        return const HealthSleepWeightSummary(synced: false, reason: 'error');
+      }
+      final synced = raw['synced'] as bool? ?? false;
+      if (!synced) {
+        return HealthSleepWeightSummary(
+          synced: false,
+          reason: raw['reason'] as String? ?? 'error',
+        );
+      }
+      final weightMs = (raw['weightEpochMillis'] as num?)?.toInt();
+      return HealthSleepWeightSummary(
+        synced: true,
+        sleepMinutes: (raw['sleepMinutes'] as num?)?.toInt(),
+        weightKg: (raw['weightKg'] as num?)?.toDouble(),
+        weightDate: weightMs != null
+            ? DateTime.fromMillisecondsSinceEpoch(weightMs)
+            : null,
+        source: raw['source'] as String?,
+      );
+    } on PlatformException {
+      return const HealthSleepWeightSummary(synced: false, reason: 'error');
+    } on MissingPluginException {
+      return const HealthSleepWeightSummary(
+        synced: false,
+        reason: 'unavailable',
+      );
+    } catch (_) {
+      return const HealthSleepWeightSummary(synced: false, reason: 'error');
     }
   }
 

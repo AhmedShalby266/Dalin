@@ -170,7 +170,7 @@ class _LockSectionState extends State<LockSection> {
       child: SwitchListTile(
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
         title: Text(
-          ar ? 'قفل البصمة' : 'Biometric lock',
+          ar ? 'قفل التطبيق بالبصمة' : 'Biometric app lock',
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -178,7 +178,9 @@ class _LockSectionState extends State<LockSection> {
           ),
         ),
         subtitle: Text(
-          ar ? 'طلب البصمة اختيارياً عند فتح التطبيق' : 'Optional lock on app open',
+          ar
+              ? 'طلب البصمة أو الوجه عند فتح التطبيق لحماية بياناتك'
+              : 'Require fingerprint or face unlock on app open',
           style: const TextStyle(
             fontSize: 13,
             color: DalinColors.textSecondary,
