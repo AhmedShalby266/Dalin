@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../logic.dart';
 import '../logic/calculator_logic.dart';
 import '../main.dart';
 import '../models.dart';
@@ -29,6 +30,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   final TextEditingController _waistCtrl = TextEditingController(text: '95');
   final TextEditingController _neckCtrl = TextEditingController(text: '40');
   final TextEditingController _hipCtrl = TextEditingController(text: '100');
+  final TextEditingController _stepsCtrl = TextEditingController(text: '8000');
 
   @override
   void didChangeDependencies() {
@@ -36,9 +38,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     if (_initialized) return;
     _initialized = true;
 
-    final journey = AppStateScope.of(context).currentJourney;
+    final state = AppStateScope.of(context);
+    final journey = state.currentJourney;
     _weightCtrl.text = _formatInput(journey.currentWeight);
     _targetWeightCtrl.text = _formatInput(journey.targetWeight);
+
+    final todayLog = state.dailyLog(journey.id, dateKey(DateTime.now()));
+    if (todayLog.steps > 0) {
+      _stepsCtrl.text = '${todayLog.steps}';
+    }
 
     final sortedEntries = List<WeightEntry>.from(journey.weightEntries)
       ..sort((a, b) => a.date.compareTo(b.date));
@@ -62,6 +70,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     _waistCtrl.dispose();
     _neckCtrl.dispose();
     _hipCtrl.dispose();
+    _stepsCtrl.dispose();
     super.dispose();
   }
 
@@ -1450,6 +1459,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               kgUnit: kgUnit,
             ),
 
+            // Steps calculator card
+            _buildStepsCard(
+              context: context,
+              ar: ar,
+              weightKg: weightKg ?? 80,
+              heightCm: heightCm ?? 175,
+              kcalUnit: kcalUnit,
+            ),
+
             // Weight-to-calories table (50 -> 120 kg, step 5)
             if (weightTable != null)
               _buildWeightTableCard(
@@ -1461,6 +1479,162 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildStepsCard({
+    required BuildContext context,
+    required bool ar,
+    required double weightKg,
+    required double heightCm,
+    required String kcalUnit,
+  }) {
+    final steps = _parsePositiveInt(_stepsCtrl.text) ?? 0;
+    final metrics = calculateStepsMetrics(
+      steps: steps,
+      weightKg: weightKg,
+      heightCm: heightCm,
+      sex: _sex,
+    );
+    final steps300 = stepsForCalories(
+      targetCalories: 300,
+      weightKg: weightKg,
+      heightCm: heightCm,
+      sex: _sex,
+    );
+
+    Widget statTile(String label, String value) {
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: BoxDecoration(
+            color: DalinColors.surfaceElevated,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: DalinColors.border),
+          ),
+          child: Column(
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: DalinColors.lime,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: DalinColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _sectionHeader(
+            icon: LucideIcons.footprints,
+            title: ar ? 'حساب عدد الخطوات' : 'Steps Calculator',
+          ),
+          const SizedBox(height: 12),
+          _numberField(
+            controller: _stepsCtrl,
+            label: ar ? 'عدد الخطوات اليومية' : 'Daily steps',
+            unit: ar ? 'خطوة' : 'steps',
+            decimal: false,
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: (metrics.goalPercent / 100).clamp(0.0, 1.0),
+              minHeight: 7,
+              backgroundColor: DalinColors.surfaceElevated,
+              valueColor: const AlwaysStoppedAnimation(DalinColors.lime),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            ar
+                ? '${metrics.goalPercent}% من الهدف اليومي (${metrics.dailyGoal} خطوة)'
+                : '${metrics.goalPercent}% of daily goal (${metrics.dailyGoal} steps)',
+            style: const TextStyle(
+              fontSize: 12,
+              color: DalinColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              statTile(
+                ar ? 'حرق تقريبي' : 'Burned',
+                '${metrics.caloriesBurned} $kcalUnit',
+              ),
+              const SizedBox(width: 8),
+              statTile(
+                ar ? 'المسافة' : 'Distance',
+                '${metrics.distanceKm.toStringAsFixed(1)} ${ar ? 'كم' : 'km'}',
+              ),
+              const SizedBox(width: 8),
+              statTile(
+                ar ? 'وقت المشي' : 'Walk time',
+                '${metrics.activeMinutes} ${ar ? 'د' : 'm'}',
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            ar
+                ? 'لحرق 300 سعرة إضافية تحتاج حوالي $steps300 خطوة بوزنك الحالي.'
+                : 'To burn ~300 extra kcal at your weight, aim for ~$steps300 steps.',
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.45,
+              color: DalinColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () async {
+              final state = AppStateScope.of(context);
+              final todayKey = dateKey(DateTime.now());
+              await state.updateDailyLog(
+                state.currentJourney.id,
+                todayKey,
+                (l) => l.steps = steps,
+              );
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      ar
+                          ? 'تم حفظ $steps خطوة لسجل النهارده'
+                          : 'Saved $steps steps for today',
+                    ),
+                  ),
+                );
+              }
+            },
+            icon: const Icon(LucideIcons.check, size: 18),
+            label: Text(
+              ar ? 'احفظ الخطوات لسجل النهارده' : 'Save steps to today’s log',
+            ),
+          ),
+        ],
       ),
     );
   }

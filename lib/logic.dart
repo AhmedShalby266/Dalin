@@ -251,6 +251,13 @@ List<AchievementItem> computeAchievements(
       journey.sleepEntries.where((e) => e.durationMinutes >= 420).length;
   final weighIns = journey.weightEntries.length;
 
+  final today = now ?? DateTime.now();
+  var weeklySteps = 0;
+  for (var i = 0; i < 7; i++) {
+    final d = DateTime(today.year, today.month, today.day - i);
+    weeklySteps += journey.dailyLogs[dateKey(d)]?.steps ?? 0;
+  }
+
   int pct(num current, num target) {
     if (target <= 0) return 100;
     return ((current / target) * 100).round().clamp(0, 100);
@@ -356,6 +363,17 @@ List<AchievementItem> computeAchievements(
       progressPct: pct(progress.percent, 100),
       hintAr: 'باقي ${formatWeight(progress.remaining)} كجم للهدف.',
       hintEn: '${formatWeight(progress.remaining)} kg remaining.',
+    ),
+    item(
+      id: 'steps_50k',
+      iconKey: 'footprints',
+      titleAr: '50 ألف خطوة',
+      titleEn: '50,000 steps',
+      subAr: 'في أسبوع واحد',
+      subEn: 'In a single week',
+      progressPct: pct(weeklySteps, 50000),
+      hintAr: 'مشيت $weeklySteps من 50,000 خطوة آخر 7 أيام.',
+      hintEn: 'Walked $weeklySteps of 50,000 steps in the last 7 days.',
     ),
     item(
       id: 'workout_10',

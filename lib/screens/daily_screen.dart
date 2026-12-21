@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/seed_data.dart';
 import '../logic.dart';
+import '../logic/calculator_logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../services/auth_service.dart';
@@ -791,6 +792,274 @@ class _DailyScreenState extends State<DailyScreen> {
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 12),
+
+        // ---- 4b. Unified Calculator & Steps Card (Calories, Body Fat, Duration, Steps) ----
+        Builder(
+          builder: (context) {
+            final calcActivity = switch (journey.activity) {
+              'light' => Activity.light,
+              'high' => Activity.active,
+              _ => Activity.moderate,
+            };
+            final calcGoal = journey.currentWeight > journey.targetWeight
+                ? Goal.lose
+                : (journey.currentWeight < journey.targetWeight
+                    ? Goal.gain
+                    : Goal.maintain);
+            final targetKcal = dailyCalories(
+              sex: Sex.male,
+              weightKg: journey.currentWeight,
+              heightCm: 175,
+              age: 35,
+              activity: calcActivity,
+              goal: calcGoal,
+            );
+
+            double? latestWaist;
+            for (final e in entries.reversed) {
+              if (e.waist != null && e.waist! > 0) {
+                latestWaist = e.waist;
+                break;
+              }
+            }
+            double? estBodyFat;
+            if (latestWaist != null && latestWaist > 42) {
+              try {
+                estBodyFat = bodyFatPercent(
+                  sex: Sex.male,
+                  heightCm: 175,
+                  waistCm: latestWaist,
+                  neckCm: 40,
+                );
+              } catch (_) {}
+            }
+
+            final durationRes = journeyDuration(
+              sex: Sex.male,
+              currentWeightKg: journey.currentWeight,
+              targetWeightKg: journey.targetWeight,
+              heightCm: 175,
+              age: 35,
+              activity: calcActivity,
+              goal: calcGoal,
+            );
+            final durationLabel =
+                durationRes.status == JourneyStatus.alreadyAtTarget
+                    ? (ar ? 'وصلت للهدف' : 'At goal')
+                    : (durationRes.weeks != null
+                        ? (ar
+                            ? '${durationRes.weeks} أسبوع'
+                            : '${durationRes.weeks} wks')
+                        : '—');
+
+            final stepsMetrics = calculateStepsMetrics(
+              steps: log.steps,
+              weightKg: journey.currentWeight,
+              heightCm: 175,
+              sex: Sex.male,
+            );
+
+            Widget miniMetric({
+              required IconData icon,
+              required String label,
+              required String value,
+              required String sub,
+            }) {
+              return Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: DalinColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: DalinColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(icon, color: DalinColors.lime, size: 15),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: DalinColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: DalinColors.textPrimary,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: DalinColors.textMuted,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: DalinColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DalinColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        LucideIcons.calculator,
+                        color: DalinColors.lime,
+                        size: 19,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          ar
+                              ? 'حاسبة السعرات والدهون والخطوات'
+                              : 'Calories, Fat, Duration & Steps',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: DalinColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const CalculatorScreen(),
+                          ),
+                        ),
+                        child: Text(ar ? 'التفاصيل' : 'Open'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      miniMetric(
+                        icon: LucideIcons.flame,
+                        label: ar ? 'السعرات اليومية' : 'Daily calories',
+                        value: '$targetKcal ${ar ? 'سعرة' : 'kcal'}',
+                        sub: ar ? 'حسب وزنك ونشاطك' : 'For your goal',
+                      ),
+                      const SizedBox(width: 10),
+                      miniMetric(
+                        icon: LucideIcons.target,
+                        label: ar ? 'نسبة الدهون' : 'Body fat',
+                        value: estBodyFat != null
+                            ? '${estBodyFat.toStringAsFixed(1)}%'
+                            : (ar ? 'احسبها' : 'Calculate'),
+                        sub: latestWaist != null
+                            ? (ar
+                                ? 'الخصر ${formatWeight(latestWaist)} سم'
+                                : 'Waist ${formatWeight(latestWaist)} cm')
+                            : (ar ? 'أضف مقاس الخصر' : 'Add waist'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      miniMetric(
+                        icon: LucideIcons.calendarCheck,
+                        label: ar ? 'مدة النزول للهدف' : 'Time to goal',
+                        value: durationLabel,
+                        sub: ar
+                            ? 'للوصول إلى ${formatWeight(journey.targetWeight)} كجم'
+                            : 'To reach ${formatWeight(journey.targetWeight)} kg',
+                      ),
+                      const SizedBox(width: 10),
+                      miniMetric(
+                        icon: LucideIcons.footprints,
+                        label: ar ? 'خطوات النهارده' : 'Today’s steps',
+                        value: '${log.steps}',
+                        sub: ar
+                            ? '${stepsMetrics.caloriesBurned} سعرة · ${stepsMetrics.distanceKm.toStringAsFixed(1)} كم'
+                            : '${stepsMetrics.caloriesBurned} kcal · ${stepsMetrics.distanceKm.toStringAsFixed(1)} km',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: log.steps <= 0
+                              ? null
+                              : () => updateLog(
+                                    (l) => l.steps =
+                                        (l.steps - 500).clamp(0, 100000),
+                                  ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 42),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          child: const Text('−500'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => updateLog(
+                            (l) => l.steps = (l.steps + 500).clamp(0, 100000),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 42),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          child: const Text('+500'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => updateLog(
+                            (l) => l.steps = (l.steps + 1000).clamp(0, 100000),
+                          ),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 42),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          child: const Text('+1000'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
         ),
         const SizedBox(height: 12),
 

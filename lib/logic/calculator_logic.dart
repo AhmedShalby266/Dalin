@@ -387,3 +387,76 @@ JourneyResult journeyDuration({
         'يتعذر الوصول للهدف خلال $maxWeeks أسبوع بالسعرات الحالية؛ يستقر الوزن قرب ${weight.toStringAsFixed(1)} كجم.',
   );
 }
+
+/// نتيجة حساب عدد الخطوات اليومية (المسافة، السعرات المحروقة، والوقت التقديري).
+class StepsMetrics {
+  const StepsMetrics({
+    required this.steps,
+    required this.dailyGoal,
+    required this.distanceKm,
+    required this.caloriesBurned,
+    required this.activeMinutes,
+    required this.goalPercent,
+  });
+
+  final int steps;
+  final int dailyGoal;
+  final double distanceKm;
+  final int caloriesBurned;
+  final int activeMinutes;
+  final int goalPercent;
+}
+
+/// يحسب المسافة بالكيلومتر والسعرات المحروقة ومدة المشي التقريبية بناءً على
+/// عدد الخطوات والطول والوزن والجنس.
+StepsMetrics calculateStepsMetrics({
+  required int steps,
+  required double weightKg,
+  required double heightCm,
+  required Sex sex,
+  int dailyGoal = 8000,
+}) {
+  final safeSteps = steps < 0 ? 0 : steps;
+  final safeWeight = weightKg.isFinite && weightKg > 0 ? weightKg : 75.0;
+  final safeHeight = heightCm.isFinite && heightCm > 0 ? heightCm : 170.0;
+  final safeGoal = dailyGoal > 0 ? dailyGoal : 8000;
+
+  // طول الخطوة التقريبي: 41.5% من الطول للرجال و41.3% للنساء.
+  final strideMeters = (safeHeight * (sex == Sex.male ? 0.415 : 0.413)) / 100.0;
+  final distanceKm = (safeSteps * strideMeters) / 1000.0;
+
+  // حرق المشي التقريبي ≈ 0.52 سعرة لكل كجم لكل كم.
+  final caloriesBurned = (distanceKm * safeWeight * 0.52).round();
+
+  // سرعة مشي معتدلة ≈ 100 خطوة في الدقيقة.
+  final activeMinutes = (safeSteps / 100).round();
+  final goalPercent = ((safeSteps / safeGoal) * 100).round().clamp(0, 100);
+
+  return StepsMetrics(
+    steps: safeSteps,
+    dailyGoal: safeGoal,
+    distanceKm: distanceKm,
+    caloriesBurned: caloriesBurned,
+    activeMinutes: activeMinutes,
+    goalPercent: goalPercent,
+  );
+}
+
+/// يحسب عدد الخطوات المطلوبة لحرق عدد معين من السعرات الحرارية.
+int stepsForCalories({
+  required int targetCalories,
+  required double weightKg,
+  required double heightCm,
+  required Sex sex,
+}) {
+  if (targetCalories <= 0) return 0;
+  final ref = calculateStepsMetrics(
+    steps: 1000,
+    weightKg: weightKg,
+    heightCm: heightCm,
+    sex: sex,
+  );
+  if (ref.caloriesBurned <= 0) return 0;
+  return ((targetCalories / ref.caloriesBurned) * 1000).round();
+}
+

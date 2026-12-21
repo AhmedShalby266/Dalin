@@ -47,6 +47,7 @@ class DailyLog {
     Map<String, bool>? completedMeals,
     Map<String, int>? portions,
     this.water = 0,
+    this.steps = 0,
     Map<String, bool>? habits,
   })  : selectedOptions = selectedOptions ??
             {
@@ -87,6 +88,9 @@ class DailyLog {
   /// Water cups drunk today (goal: 8).
   int water;
 
+  /// Daily step count (default goal: 8,000 steps).
+  int steps;
+
   /// Habits: noSeedOils, noAddedSugar, workout.
   final Map<String, bool> habits;
 
@@ -114,6 +118,7 @@ class DailyLog {
       completedMeals: boolMap(json['completedMeals'], empty.completedMeals),
       portions: intMap(json['portions'], empty.portions),
       water: (json['water'] as num?)?.toInt() ?? 0,
+      steps: (json['steps'] as num?)?.toInt() ?? 0,
       habits: boolMap(json['habits'], empty.habits),
     );
   }
@@ -123,6 +128,7 @@ class DailyLog {
         'completedMeals': completedMeals,
         'portions': portions,
         'water': water,
+        'steps': steps,
         'habits': habits,
       };
 }
