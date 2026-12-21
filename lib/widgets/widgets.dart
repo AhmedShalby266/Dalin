@@ -573,16 +573,11 @@ class MealCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               template.titleText(lang),
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16,
                                 height: 1.35,
-                                decoration: isDone
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                                color: isDone
-                                    ? DalinColors.textSecondary
-                                    : DalinColors.textPrimary,
+                                color: DalinColors.textPrimary,
                               ),
                             ),
                           ),
@@ -1015,15 +1010,10 @@ class HabitTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          decoration: value
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                          color: value
-                              ? DalinColors.textSecondary
-                              : DalinColors.textPrimary,
+                          color: DalinColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
