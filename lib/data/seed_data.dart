@@ -5,9 +5,16 @@ import '../models.dart';
 
 /// One alternative for a meal.
 class MealOption {
-  const MealOption({required this.name, required this.macros});
+  const MealOption({
+    required this.name,
+    required this.macros,
+    required this.proteinGrams,
+    required this.calories,
+  });
   final Map<String, String> name;
   final Map<String, String> macros;
+  final int proteinGrams;
+  final int calories;
 
   String text(String lang) => name[lang] ?? name['ar']!;
   String macroText(String lang) => macros[lang] ?? macros['ar']!;
@@ -52,6 +59,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'كارب سريع طبيعي (~25 جم) لطاقة التمرين',
           'en': 'Fast natural carbs (~25 g) for workout energy',
         },
+        proteinGrams: 2,
+        calories: 110,
       ),
       MealOption(
         name: {
@@ -62,6 +71,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'كارب طبيعي + فيتامين C ومنعش اقتصادي',
           'en': 'Natural carbs + vitamin C, refreshing and cheap',
         },
+        proteinGrams: 2,
+        calories: 95,
       ),
       MealOption(
         name: {
@@ -72,6 +83,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'طاقة سريعة وممتازة قبل المجهود البدني',
           'en': 'Quick energy, excellent before physical effort',
         },
+        proteinGrams: 2,
+        calories: 120,
       ),
     ],
   ),
@@ -97,6 +110,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~28 جم | دهون طبيعية | كارب مشبع',
           'en': 'Protein ~28 g | natural fats | filling carbs',
         },
+        proteinGrams: 28,
+        calories: 470,
       ),
       MealOption(
         name: {
@@ -109,6 +124,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~32 جم | كالسيوم عالي | تكلفة منخفضة',
           'en': 'Protein ~32 g | high calcium | low cost',
         },
+        proteinGrams: 32,
+        calories: 430,
       ),
       MealOption(
         name: {
@@ -121,6 +138,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~26 جم | وجبة متكاملة وسريعة',
           'en': 'Protein ~26 g | a complete, quick meal',
         },
+        proteinGrams: 26,
+        calories: 450,
       ),
     ],
   ),
@@ -146,6 +165,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~45-55 جم | كارب ~50 جم',
           'en': 'Protein ~45–55 g | carbs ~50 g',
         },
+        proteinGrams: 48,
+        calories: 620,
       ),
       MealOption(
         name: {
@@ -158,6 +179,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~42 جم | غنية بالحديد وفيتامين B12 واقتصادية',
           'en': 'Protein ~42 g | rich in iron and vitamin B12, budget-friendly',
         },
+        proteinGrams: 42,
+        calories: 560,
       ),
       MealOption(
         name: {
@@ -170,6 +193,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~45 جم | أوميجا 3 ودهون صحية',
           'en': 'Protein ~45 g | omega-3 and healthy fats',
         },
+        proteinGrams: 45,
+        calories: 590,
       ),
       MealOption(
         name: {
@@ -181,6 +206,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~30 جم | ألياف عالية وتكلفة بسيطة جداً',
           'en': 'Protein ~30 g | high fibre and very low cost',
         },
+        proteinGrams: 30,
+        calories: 540,
       ),
     ],
   ),
@@ -205,6 +232,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'كارب طبيعي مريح للمعدة + دهون طبيعية للشبع',
           'en': 'Natural carbs, gentle on the stomach + natural fats for fullness',
         },
+        proteinGrams: 5,
+        calories: 260,
       ),
       MealOption(
         name: {
@@ -215,6 +244,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين بطيء الامتصاص (~22 جم) مناسب لليل',
           'en': 'Slow-digesting protein (~22 g), good for the night',
         },
+        proteinGrams: 22,
+        calories: 250,
       ),
       MealOption(
         name: {
@@ -226,6 +257,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'خفيف، اقتصادي، ويمنع جوع آخر الليل',
           'en': 'Light, cheap, and prevents late-night hunger',
         },
+        proteinGrams: 14,
+        calories: 230,
       ),
     ],
   ),

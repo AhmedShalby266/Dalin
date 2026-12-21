@@ -5,7 +5,35 @@
 /// with plain `flutter test`. The formulas replicate the original
 /// December 2026 HTML tracker exactly.
 
+import 'data/seed_data.dart';
 import 'models.dart';
+
+/// Total estimated protein (g) and calories (kcal) logged from completed meals.
+class LoggedNutrition {
+  const LoggedNutrition({
+    required this.proteinGrams,
+    required this.calories,
+  });
+
+  final int proteinGrams;
+  final int calories;
+}
+
+/// Sums protein and calories of all completed meals for a given [DailyLog].
+LoggedNutrition dailyLoggedNutrition(DailyLog log) {
+  var protein = 0;
+  var calories = 0;
+  for (final template in mealTemplates) {
+    if (log.completedMeals[template.id] == true && template.options.isNotEmpty) {
+      final rawIdx = log.selectedOptions[template.id] ?? 0;
+      final idx = rawIdx.clamp(0, template.options.length - 1);
+      final opt = template.options[idx];
+      protein += opt.proteinGrams;
+      calories += opt.calories;
+    }
+  }
+  return LoggedNutrition(proteinGrams: protein, calories: calories);
+}
 
 /// Daily macro ranges for a given body weight (kg) and activity level.
 ///

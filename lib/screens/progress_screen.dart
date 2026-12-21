@@ -5,12 +5,14 @@ import 'dart:ui' show FontFeature;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../state/app_state.dart';
+import '../widgets/widgets.dart';
 import 'achievements_screen.dart';
 import 'blood_pressure_screen.dart';
 import 'blood_sugar_screen.dart';
@@ -713,6 +715,160 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
           );
         }),
+        const SizedBox(height: 16),
+
+        // ---- 12-Week Activity Grid ----
+        Builder(
+          builder: (context) {
+            final today = DateTime.now();
+            final gridScores = <int?>[
+              for (var i = 83; i >= 0; i--)
+                () {
+                  final d = DateTime(today.year, today.month, today.day - i);
+                  final l = journey.dailyLogs[dateKey(d)];
+                  return l == null ? null : logScore(l);
+                }(),
+            ];
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: DalinColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DalinColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        LucideIcons.layoutGrid,
+                        color: DalinColors.lime,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        ar ? 'نشاط آخر 12 أسبوع' : 'Last 12 weeks',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: DalinColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ActivityGrid(scores: gridScores),
+                  const SizedBox(height: 10),
+                  Text(
+                    ar
+                        ? 'كل مربع يوم، وكل ما اللون أفتح يعني التزام أعلى.'
+                        : 'Each square is a day; brighter fill means higher adherence.',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: DalinColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+
+        // ---- Shareable Progress Card ----
+        Builder(
+          builder: (context) {
+            final progress = journeyProgress(
+              startWeight: journey.startWeight,
+              currentWeight: journey.currentWeight,
+              targetWeight: journey.targetWeight,
+            );
+            final streakDays = currentStreakDays(journey);
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: DalinColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DalinColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        LucideIcons.footprints,
+                        color: DalinColors.lime,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          ar ? 'ملخص تقدمك للمشاركة' : 'Shareable summary',
+                          style: const TextStyle(
+                            color: DalinColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: ar ? 'نسخ الملخص' : 'Copy summary',
+                        style: IconButton.styleFrom(
+                          backgroundColor: DalinColors.surfaceElevated,
+                          minimumSize: const Size(48, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: const BorderSide(color: DalinColors.border),
+                          ),
+                        ),
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            ClipboardData(
+                              text: ar
+                                  ? 'رحلتي مع Dalin: من ${formatWeight(journey.startWeight)} إلى ${formatWeight(journey.currentWeight)} كجم، نزلت ${formatWeight(progress.lost)} كجم، وباقي للهدف ${formatWeight(progress.remaining)} كجم، وسلسلة التزامي $streakDays يوم.'
+                                  : 'My Dalin journey: ${formatWeight(journey.startWeight)} to ${formatWeight(journey.currentWeight)} kg, lost ${formatWeight(progress.lost)} kg, ${formatWeight(progress.remaining)} kg to go, $streakDays-day streak.',
+                            ),
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ar
+                                      ? 'تم نسخ ملخص تقدمك'
+                                      : 'Progress summary copied',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(
+                          LucideIcons.copy,
+                          color: DalinColors.lime,
+                          size: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    ar
+                        ? 'نزلت ${formatWeight(progress.lost)} كجم • باقي ${formatWeight(progress.remaining)} كجم • سلسلة $streakDays يوم'
+                        : 'Lost ${formatWeight(progress.lost)} kg • ${formatWeight(progress.remaining)} kg to go • $streakDays-day streak',
+                    style: const TextStyle(
+                      color: DalinColors.textSecondary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      height: 1.6,
+                      fontFeatures: _tabular,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ],
     );
   }

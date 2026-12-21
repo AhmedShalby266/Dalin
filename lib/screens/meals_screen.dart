@@ -98,6 +98,7 @@ class MealsScreen extends StatelessWidget {
     final todayKey = dateKey(DateTime.now());
     final log = state.dailyLog(journey.id, todayKey);
     final macros = calculateMacros(journey.currentWeight, journey.activity);
+    final logged = dailyLoggedNutrition(log);
     final shopItems = state.shoppingList;
     final shopChecked = shopItems.where((e) => e.checked).length;
 
@@ -243,8 +244,8 @@ class MealsScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   ar
-                      ? 'خلّصت ${log.mealsDone} من ${mealTemplates.length} وجبات النهارده'
-                      : '${log.mealsDone} of ${mealTemplates.length} meals done today',
+                      ? '${log.mealsDone}/${mealTemplates.length} وجبات · ${logged.proteinGrams}/${macros.proteinMax} جم بروتين · ${logged.calories} سعرة'
+                      : '${log.mealsDone}/${mealTemplates.length} meals · ${logged.proteinGrams}/${macros.proteinMax} g protein · ${logged.calories} kcal',
                   style: const TextStyle(
                     fontSize: 13,
                     color: DalinColors.textSecondary,

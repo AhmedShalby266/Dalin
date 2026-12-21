@@ -1,9 +1,6 @@
-// DALIN-V12: calmer, less crowded DailyScreen — full Meals/Portions moved to Meals tab, added Sleep quick card, fixed weight delta badge, unified Egyptian Arabic tone.
-// DALIN-HOME-V11: shows signed-in Google avatar in header and links tap to Account/Settings tab (2026-12-19).
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/seed_data.dart';
@@ -13,7 +10,7 @@ import '../main.dart';
 import '../models.dart';
 import '../services/auth_service.dart';
 import '../state/app_state.dart';
-import '../widgets/glass_painters.dart';
+import '../widgets/dalin_ui.dart';
 import '../widgets/widgets.dart';
 import 'calculator_screen.dart';
 import 'sleep_screen.dart';
@@ -60,6 +57,109 @@ class _DailyScreenState extends State<DailyScreen> {
     }
   }
 
+  Future<void> _showWalkMinutesSheet(
+    BuildContext context, {
+    required bool ar,
+    required Future<void> Function(int addedSteps) onAddSteps,
+  }) async {
+    final customCtrl = TextEditingController();
+    const presets = [15, 30, 45, 60];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DalinColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const DalinSheetHandle(),
+                const SizedBox(height: 18),
+                Text(
+                  ar ? 'أضف مشي بالدقائق' : 'Log walking by minutes',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: DalinColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ar
+                      ? 'كل دقيقة مشي نشيط ≈ 100 خطوة تقريباً'
+                      : '1 minute of brisk walking ≈ 100 steps',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: DalinColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final mins in presets)
+                      OutlinedButton(
+                        onPressed: () async {
+                          final added = stepsFromWalkingMinutes(mins);
+                          await onAddSteps(added);
+                          if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                        },
+                        child: Text(
+                          ar
+                              ? '$mins د (+${stepsFromWalkingMinutes(mins)})'
+                              : '${mins}m (+${stepsFromWalkingMinutes(mins)})',
+                          style: const TextStyle(fontFeatures: _tabular),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: customCtrl,
+                        keyboardType: TextInputType.number,
+                        style: const TextStyle(fontFeatures: _tabular),
+                        decoration: InputDecoration(
+                          labelText: ar ? 'دقائق مخصصة' : 'Custom minutes',
+                          hintText: '20',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton(
+                      onPressed: () async {
+                        final mins = int.tryParse(customCtrl.text.trim()) ?? 0;
+                        if (mins <= 0) return;
+                        await onAddSteps(stepsFromWalkingMinutes(mins));
+                        if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                      },
+                      child: Text(ar ? 'أضف' : 'Add'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    customCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
@@ -72,6 +172,7 @@ class _DailyScreenState extends State<DailyScreen> {
       targetWeight: journey.targetWeight,
     );
     final macros = calculateMacros(journey.currentWeight, journey.activity);
+    final logged = dailyLoggedNutrition(log);
     final score = compliancePercent(
       mealsDone: log.mealsDone,
       habitsDone: log.habitsDone,
@@ -87,17 +188,12 @@ class _DailyScreenState extends State<DailyScreen> {
     final today = DateTime.now();
     final todayKey = dateKey(today);
     final isToday = _selectedDate == todayKey;
-    final streakDays = currentStreakDays(journey, now: today);
-
-    final gridScores = <int?>[
-      for (var i = 83; i >= 0; i--)
-        scoreFor(DateTime(today.year, today.month, today.day - i)),
-    ];
 
     final ar = state.language == 'ar';
     final doneToday = log.mealsDone + log.habitsDone;
-    final mealProgress =
-        mealTemplates.isEmpty ? 0.0 : log.mealsDone / mealTemplates.length;
+    final proteinFraction = macros.proteinMax <= 0
+        ? 0.0
+        : (logged.proteinGrams / macros.proteinMax).clamp(0.0, 1.0);
 
     Future<void> updateLog(void Function(DailyLog log) fn) async {
       await state.updateDailyLog(journey.id, _selectedDate, fn);
@@ -122,39 +218,11 @@ class _DailyScreenState extends State<DailyScreen> {
       'سبت',
       'أحد',
     ];
-    const arMonths = [
-      'يناير',
-      'فبراير',
-      'مارس',
-      'أبريل',
-      'مايو',
-      'يونيو',
-      'يوليو',
-      'أغسطس',
-      'سبتمبر',
-      'أكتوبر',
-      'نوفمبر',
-      'ديسمبر',
-    ];
     const enShortDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const enShortMonths = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
 
     final dateLabel = ar
-        ? '${arWeekdays[selectedDay.weekday - 1]}، ${selectedDay.day} ${arMonths[selectedDay.month - 1]}'
-        : '${enShortDays[selectedDay.weekday - 1]}, ${enShortMonths[selectedDay.month - 1]} ${selectedDay.day}';
+        ? '${arWeekdays[selectedDay.weekday - 1]}، ${selectedDay.day} ${DalinFormat.arMonths[selectedDay.month - 1]}'
+        : '${enShortDays[selectedDay.weekday - 1]}, ${DalinFormat.enMonths[selectedDay.month - 1]} ${selectedDay.day}';
 
     MealTemplate? nextMeal;
     for (final m in mealTemplates) {
@@ -170,24 +238,8 @@ class _DailyScreenState extends State<DailyScreen> {
     final greetingLine =
         ar ? '$greeting، ${journey.name}' : '$greeting, ${journey.name}';
 
-    // Weight entries for chart
     final entries = List.of(journey.weightEntries)
       ..sort((a, b) => a.date.compareTo(b.date));
-    final weights = entries.map((e) => e.weight).toList();
-    final chartDelta =
-        weights.length >= 2 ? weights.last - weights[weights.length - 2] : 0.0;
-    final minWeight =
-        weights.isEmpty ? 0.0 : weights.reduce((a, b) => a < b ? a : b);
-    final maxWeight =
-        weights.isEmpty ? 0.0 : weights.reduce((a, b) => a > b ? a : b);
-    final labelEntries = entries.length <= 5
-        ? entries
-        : [
-            entries.first,
-            entries[entries.length ~/ 3],
-            entries[(entries.length * 2) ~/ 3],
-            entries.last,
-          ];
 
     final weightDeltaLabel = formatWeightDeltaSinceStart(
       startWeight: journey.startWeight,
@@ -677,9 +729,11 @@ class _DailyScreenState extends State<DailyScreen> {
             kpiCard(
               icon: LucideIcons.dumbbell,
               label: s.t('protein'),
-              value: '${macros.proteinLabel} ${ar ? 'جم' : 'g'}',
-              sub: ar ? 'احتياجك اليومي' : 'Daily target',
-              fraction: mealProgress,
+              value: '${logged.proteinGrams} / ${macros.proteinMax} ${ar ? 'جم' : 'g'}',
+              sub: ar
+                  ? 'النطاق ${macros.proteinLabel} جم'
+                  : 'Range ${macros.proteinLabel} g',
+              fraction: proteinFraction,
             ),
           ],
         ),
@@ -980,7 +1034,9 @@ class _DailyScreenState extends State<DailyScreen> {
                           icon: LucideIcons.flame,
                           label: ar ? 'السعرات اليومية' : 'Daily calories',
                           value: '$targetKcal ${ar ? 'سعرة' : 'kcal'}',
-                          sub: ar ? 'حسب بياناتك' : 'Your target',
+                          sub: ar
+                              ? 'أكلت ${logged.calories} سعرة'
+                              : 'Logged ${logged.calories} kcal',
                         ),
                         const VerticalDivider(
                           width: 1,
@@ -1040,7 +1096,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                   ),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 42),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                           ),
                           child: const Text('−500'),
                         ),
@@ -1053,7 +1109,7 @@ class _DailyScreenState extends State<DailyScreen> {
                           ),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 42),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                           ),
                           child: const Text('+500'),
                         ),
@@ -1066,12 +1122,33 @@ class _DailyScreenState extends State<DailyScreen> {
                           ),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 42),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                           ),
                           child: const Text('+1000'),
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _showWalkMinutesSheet(
+                      context,
+                      ar: ar,
+                      onAddSteps: (added) => updateLog(
+                        (l) => l.steps = (l.steps + added).clamp(0, 100000),
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(42),
+                    ),
+                    icon: const Icon(
+                      LucideIcons.clock,
+                      size: 16,
+                      color: DalinColors.lime,
+                    ),
+                    label: Text(
+                      ar ? 'أضف مشي بالدقائق' : 'Add walking by minutes',
+                    ),
                   ),
                 ],
               ),
@@ -1275,274 +1352,6 @@ class _DailyScreenState extends State<DailyScreen> {
           subtitle: s.t('workoutHint'),
           value: log.habits['workout'] ?? false,
           onChanged: (v) => updateLog((l) => l.habits['workout'] = v ?? false),
-        ),
-        const SizedBox(height: 16),
-
-        // ---- 8. Weight Progress Chart ----
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ar ? 'تقدم الوزن' : 'Weight progress',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: DalinColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          ar
-                              ? 'آخر ${weights.length} قياسات'
-                              : 'Last ${weights.length} weigh-ins',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: DalinColors.textSecondary,
-                            fontFeatures: _tabular,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  OutlinedButton(
-                    onPressed: widget.onOpenProgress,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 42),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                    ),
-                    child: Text(
-                      ar ? 'سجّل وزنك' : 'Log weight',
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (weights.length >= 2) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: chartDelta < 0
-                            ? DalinColors.limeSoft
-                            : DalinColors.surfaceElevated,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        chartDelta == 0
-                            ? (ar ? 'ثابت عن آخر قياس' : 'Unchanged')
-                            : '${chartDelta < 0 ? '▼' : '▲'} ${formatWeight(chartDelta.abs())} ${ar ? 'كجم' : 'kg'}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: chartDelta < 0
-                              ? DalinColors.lime
-                              : DalinColors.textSecondary,
-                          fontFeatures: _tabular,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      ar
-                          ? '${formatWeight(maxWeight)} ← ${formatWeight(minWeight)} كجم'
-                          : '${formatWeight(maxWeight)} → ${formatWeight(minWeight)} kg',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: DalinColors.textMuted,
-                        fontFeatures: _tabular,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Column(
-                    children: [
-                      GlassWeightChart(weights: weights, height: 148),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          for (final e in labelEntries)
-                            Text(
-                              e.date.length >= 5 ? e.date.substring(5) : e.date,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: DalinColors.textMuted,
-                                fontFeatures: _tabular,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ] else
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    ar
-                        ? 'هيظهر منحنى وزنك هنا بعد ما تسجّل قياسين من تبويب التقدم.'
-                        : 'Log at least two weigh-ins to see your weight trend.',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      color: DalinColors.textSecondary,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // ---- 9. Activity Grid (12 weeks) ----
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    LucideIcons.layoutGrid,
-                    color: DalinColors.lime,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    ar ? 'نشاط آخر 12 أسبوع' : 'Last 12 weeks',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: DalinColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ActivityGrid(scores: gridScores),
-              const SizedBox(height: 10),
-              Text(
-                ar
-                    ? 'كل مربع يوم، وكل ما اللون أفتح يعني التزام أعلى.'
-                    : 'Each square is a day; brighter fill means higher adherence.',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: DalinColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // ---- 10. Shareable Progress Card ----
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    LucideIcons.footprints,
-                    color: DalinColors.lime,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      ar ? 'ملخص تقدمك للمشاركة' : 'Shareable progress summary',
-                      style: const TextStyle(
-                        color: DalinColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: ar ? 'نسخ الملخص' : 'Copy summary',
-                    style: IconButton.styleFrom(
-                      backgroundColor: DalinColors.surfaceElevated,
-                      minimumSize: const Size(48, 48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: const BorderSide(color: DalinColors.border),
-                      ),
-                    ),
-                    onPressed: () async {
-                      await Clipboard.setData(
-                        ClipboardData(
-                          text: ar
-                              ? 'رحلتي مع Dalin: من ${formatWeight(journey.startWeight)} إلى ${formatWeight(journey.currentWeight)} كجم، نزلت ${formatWeight(progress.lost)} كجم، وباقي للهدف ${formatWeight(progress.remaining)} كجم، وسلسلة التزامي $streakDays يوم.'
-                              : 'My Dalin journey: ${formatWeight(journey.startWeight)} to ${formatWeight(journey.currentWeight)} kg, lost ${formatWeight(progress.lost)} kg, ${formatWeight(progress.remaining)} kg to go, $streakDays-day streak.',
-                        ),
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              ar
-                                  ? 'تم نسخ ملخص تقدمك للمشاركة'
-                                  : 'Progress summary copied',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(
-                      LucideIcons.copy,
-                      color: DalinColors.lime,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                ar
-                    ? 'نزلت ${formatWeight(progress.lost)} كجم • باقي ${formatWeight(progress.remaining)} كجم • سلسلة $streakDays يوم'
-                    : 'Lost ${formatWeight(progress.lost)} kg • ${formatWeight(progress.remaining)} kg to go • $streakDays-day streak',
-                style: const TextStyle(
-                  color: DalinColors.textSecondary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  height: 1.6,
-                  fontFeatures: _tabular,
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );

@@ -460,3 +460,10 @@ int stepsForCalories({
   return ((targetCalories / ref.caloriesBurned) * 1000).round();
 }
 
+/// Converts brisk walking duration in minutes into estimated step count (~100 steps/min).
+int stepsFromWalkingMinutes(int minutes) {
+  if (minutes <= 0) return 0;
+  return minutes * 100;
+}
+
+
