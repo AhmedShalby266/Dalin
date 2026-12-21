@@ -14,6 +14,7 @@ import '../state/app_state.dart';
 import '../widgets/dalin_ui.dart';
 import '../widgets/widgets.dart';
 import 'calculator_screen.dart';
+import 'fasting_screen.dart';
 import 'health_connect_screen.dart';
 import 'sleep_screen.dart';
 
@@ -1520,6 +1521,128 @@ class _DailyScreenState extends State<DailyScreen> {
             ],
           ),
         ),
+
+        // ---- 5b. Optional Intermittent Fasting Card ----
+        if (state.healthModules.fastingEnabled) ...[
+          const SizedBox(height: 12),
+          Builder(
+            builder: (context) {
+              final fasting = state.fasting;
+              final prog = computeFastingProgress(fasting);
+              String fmtClock(DateTime dt) {
+                final p = dt.hour >= 12 ? (ar ? 'م' : 'PM') : (ar ? 'ص' : 'AM');
+                final h12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+                final mm = dt.minute.toString().padLeft(2, '0');
+                return '$h12:$mm $p';
+              }
+
+              return InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const FastingScreen()),
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: DalinColors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: prog.isFasting
+                          ? DalinColors.lime.withValues(alpha: 0.4)
+                          : DalinColors.border,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: DalinColors.limeSoft,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              LucideIcons.clock,
+                              color: DalinColors.lime,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ar
+                                      ? 'الصيام المتقطع (${fasting.targetHours}:${24 - fasting.targetHours})'
+                                      : 'Intermittent fasting (${fasting.targetHours}:${24 - fasting.targetHours})',
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: DalinColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  prog.isFasting
+                                      ? (prog.goalReached
+                                          ? (ar
+                                              ? 'تم هدف الصيام · ${formatDurationHm(prog.elapsed.inMinutes)} ساعة'
+                                              : 'Fast goal reached · ${formatDurationHm(prog.elapsed.inMinutes)} hrs')
+                                          : (ar
+                                              ? 'عدّى ${formatDurationHm(prog.elapsed.inMinutes)} · الإفطار ${fmtClock(prog.targetEndTime!)}'
+                                              : '${formatDurationHm(prog.elapsed.inMinutes)} elapsed · Break at ${fmtClock(prog.targetEndTime!)}'))
+                                      : (ar
+                                          ? 'جاهز تبدأ صيامك بعد آخر وجبة؟'
+                                          : 'Ready to start your fast?'),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: DalinColors.textSecondary,
+                                    fontFeatures: _tabular,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!prog.isFasting)
+                            FilledButton(
+                              onPressed: () => state.startFasting(),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(0, 36),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
+                              ),
+                              child: Text(ar ? 'ابدأ' : 'Start'),
+                            )
+                          else
+                            Icon(chevron, size: 18, color: DalinColors.textMuted),
+                        ],
+                      ),
+                      if (prog.isFasting) ...[
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: LinearProgressIndicator(
+                            value: prog.percent,
+                            minHeight: 6,
+                            backgroundColor: DalinColors.surfaceElevated,
+                            valueColor:
+                                const AlwaysStoppedAnimation(DalinColors.lime),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
 
         // ---- 6. Optional Sleep Card ----
         if (state.healthModules.sleepEnabled) ...[

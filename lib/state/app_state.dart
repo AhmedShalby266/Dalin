@@ -30,6 +30,7 @@ class AppState extends ChangeNotifier {
     this.lastHealthSyncIso,
     HealthModulesConfig? healthModules,
     CalculatorProfile? calculatorProfile,
+    FastingConfig? fasting,
     List<ShoppingItem>? shoppingList,
     this.sleepGoalMinutes = 480,
     this.bedtimeHour = 22,
@@ -40,6 +41,7 @@ class AppState extends ChangeNotifier {
   })  : _journeys = journeys,
         healthModules = healthModules ?? HealthModulesConfig(),
         calculatorProfile = calculatorProfile ?? CalculatorProfile(),
+        fasting = fasting ?? FastingConfig(),
         _shoppingList =
             shoppingList ?? defaultShoppingItems(ar: language == 'ar');
 
@@ -54,6 +56,7 @@ class AppState extends ChangeNotifier {
   String? lastHealthSyncIso;
   final HealthModulesConfig healthModules;
   final CalculatorProfile calculatorProfile;
+  final FastingConfig fasting;
   final List<ShoppingItem> _shoppingList;
 
   // Sleep & BP tracker preferences.
@@ -115,6 +118,14 @@ class AppState extends ChangeNotifier {
                     ? Map<String, dynamic>.from(rawProfile)
                     : null),
           );
+          final rawFasting = data['fasting'];
+          final fastingCfg = FastingConfig.fromJson(
+            rawFasting is Map<String, dynamic>
+                ? rawFasting
+                : (rawFasting is Map
+                    ? Map<String, dynamic>.from(rawFasting)
+                    : null),
+          );
           return AppState(
             journeys: journeys,
             selectedJourneyId:
@@ -127,6 +138,7 @@ class AppState extends ChangeNotifier {
             lastHealthSyncIso: data['lastHealthSyncIso'] as String?,
             healthModules: modules,
             calculatorProfile: profile,
+            fasting: fastingCfg,
             shoppingList: shopping,
             sleepGoalMinutes:
                 (data['sleepGoalMinutes'] as num?)?.toInt() ?? 480,
@@ -153,7 +165,7 @@ class AppState extends ChangeNotifier {
   Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
     final data = {
-      'version': 2,
+      'version': 3,
       'language': language,
       'selectedJourneyId': selectedJourneyId,
       'onboardingCompleted': onboardingCompleted,
@@ -162,6 +174,7 @@ class AppState extends ChangeNotifier {
       'lastHealthSyncIso': lastHealthSyncIso,
       'healthModules': healthModules.toJson(),
       'calculatorProfile': calculatorProfile.toJson(),
+      'fasting': fasting.toJson(),
       'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
       'sleepGoalMinutes': sleepGoalMinutes,
       'bedtimeHour': bedtimeHour,
@@ -217,6 +230,36 @@ class AppState extends ChangeNotifier {
     await _saveAndNotify();
   }
 
+  Future<void> setFastingTargetHours(int hours) async {
+    fasting.targetHours = hours.clamp(12, 24);
+    await _saveAndNotify();
+  }
+
+  Future<void> startFasting({DateTime? startTime}) async {
+    fasting.activeStartIso = (startTime ?? DateTime.now()).toIso8601String();
+    await _saveAndNotify();
+  }
+
+  Future<FastingSession?> endFasting({DateTime? endTime}) async {
+    final startIso = fasting.activeStartIso;
+    if (startIso == null) return null;
+    final end = endTime ?? DateTime.now();
+    final session = FastingSession(
+      startIso: startIso,
+      endIso: end.toIso8601String(),
+      targetHours: fasting.targetHours,
+    );
+    fasting.activeStartIso = null;
+    if (session.durationMinutes >= 30) {
+      fasting.history.add(session);
+      if (fasting.history.length > 30) {
+        fasting.history.removeRange(0, fasting.history.length - 30);
+      }
+    }
+    await _saveAndNotify();
+    return session;
+  }
+
   // ---------- onboarding & preferences ----------
 
   Future<void> completeOnboarding() async {
@@ -238,6 +281,7 @@ class AppState extends ChangeNotifier {
     bool? sleepEnabled,
     bool? bloodPressureEnabled,
     bool? bloodSugarEnabled,
+    bool? fastingEnabled,
   }) async {
     if (sleepEnabled != null) healthModules.sleepEnabled = sleepEnabled;
     if (bloodPressureEnabled != null) {
@@ -245,6 +289,9 @@ class AppState extends ChangeNotifier {
     }
     if (bloodSugarEnabled != null) {
       healthModules.bloodSugarEnabled = bloodSugarEnabled;
+    }
+    if (fastingEnabled != null) {
+      healthModules.fastingEnabled = fastingEnabled;
     }
     await _saveAndNotify();
   }
@@ -764,10 +811,20 @@ class AppState extends ChangeNotifier {
     final j = _journeys.firstWhere((e) => e.id == journeyId);
     return const JsonEncoder.withIndent('  ').convert({
       'app': 'dalin',
-      'version': 2,
+      'version': 3,
       'exportedAt': DateTime.now().toIso8601String(),
       'journey': j.toJson(),
       'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
+      'calculatorProfile': calculatorProfile.toJson(),
+      'healthModules': healthModules.toJson(),
+      'fasting': fasting.toJson(),
+      'healthConnectAutoSync': healthConnectAutoSync,
+      'sleepGoalMinutes': sleepGoalMinutes,
+      'bedtimeHour': bedtimeHour,
+      'bedtimeMinute': bedtimeMinute,
+      'bpReminderEnabled': bpReminderEnabled,
+      'bpReminderHour': bpReminderHour,
+      'bpReminderMinute': bpReminderMinute,
     });
   }
 
@@ -785,7 +842,7 @@ class AppState extends ChangeNotifier {
     return buffer.toString();
   }
 
-  /// Replaces one journey's data with an imported backup.
+  /// Replaces one journey's data (and optional profile/settings) with an imported backup.
   /// Returns false when the JSON is not a valid Dalin backup.
   Future<bool> importJourneyJson(String journeyId, String rawJson) async {
     try {
@@ -820,6 +877,64 @@ class AppState extends ChangeNotifier {
                     ? e
                     : Map<String, dynamic>.from(e as Map))),
           );
+      }
+      if (data['calculatorProfile'] is Map) {
+        final p = CalculatorProfile.fromJson(
+          Map<String, dynamic>.from(data['calculatorProfile'] as Map),
+        );
+        calculatorProfile
+          ..sex = p.sex
+          ..age = p.age
+          ..heightCm = p.heightCm
+          ..waistCm = p.waistCm
+          ..neckCm = p.neckCm
+          ..hipCm = p.hipCm
+          ..goal = p.goal
+          ..dailyStepsGoal = p.dailyStepsGoal
+          ..calibratedStrideMeters = p.calibratedStrideMeters;
+      }
+      if (data['healthModules'] is Map) {
+        final m = HealthModulesConfig.fromJson(
+          Map<String, dynamic>.from(data['healthModules'] as Map),
+        );
+        healthModules
+          ..sleepEnabled = m.sleepEnabled
+          ..bloodPressureEnabled = m.bloodPressureEnabled
+          ..bloodSugarEnabled = m.bloodSugarEnabled
+          ..fastingEnabled = m.fastingEnabled;
+      }
+      if (data['fasting'] is Map) {
+        final f = FastingConfig.fromJson(
+          Map<String, dynamic>.from(data['fasting'] as Map),
+        );
+        fasting
+          ..targetHours = f.targetHours
+          ..activeStartIso = f.activeStartIso
+          ..history.clear()
+          ..history.addAll(f.history);
+      }
+      if (data['healthConnectAutoSync'] is bool) {
+        healthConnectAutoSync = data['healthConnectAutoSync'] as bool;
+      }
+      if (data['sleepGoalMinutes'] is num) {
+        sleepGoalMinutes =
+            (data['sleepGoalMinutes'] as num).toInt().clamp(240, 720);
+      }
+      if (data['bedtimeHour'] is num) {
+        bedtimeHour = (data['bedtimeHour'] as num).toInt().clamp(0, 23);
+      }
+      if (data['bedtimeMinute'] is num) {
+        bedtimeMinute = (data['bedtimeMinute'] as num).toInt().clamp(0, 59);
+      }
+      if (data['bpReminderEnabled'] is bool) {
+        bpReminderEnabled = data['bpReminderEnabled'] as bool;
+      }
+      if (data['bpReminderHour'] is num) {
+        bpReminderHour = (data['bpReminderHour'] as num).toInt().clamp(0, 23);
+      }
+      if (data['bpReminderMinute'] is num) {
+        bpReminderMinute =
+            (data['bpReminderMinute'] as num).toInt().clamp(0, 59);
       }
       await _saveAndNotify();
       return true;

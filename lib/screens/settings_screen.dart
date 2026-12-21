@@ -364,6 +364,16 @@ class SettingsScreen extends StatelessWidget {
               ),
               const Divider(height: 1, color: DalinColors.border),
               moduleSwitch(
+                icon: LucideIcons.clock,
+                title: ar ? 'الصيام المتقطع' : 'Intermittent fasting',
+                subtitle: ar
+                    ? 'مؤقّت 16:8 / 14:10 / 18:6 يظهر في الرئيسية'
+                    : '16:8 / 14:10 / 18:6 timer on Home',
+                value: modules.fastingEnabled,
+                onChanged: (v) => state.setHealthModule(fastingEnabled: v),
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              moduleSwitch(
                 icon: LucideIcons.droplet,
                 title: ar ? 'سكر الدم' : 'Blood sugar',
                 subtitle: ar

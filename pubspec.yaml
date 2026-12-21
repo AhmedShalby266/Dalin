@@ -8,29 +8,6 @@ environment:
   flutter: ">=3.19.0"
 
 dependencies:
-  local_auth: ^2.3.0
-  audioplayers: ^6.7.1
-  wakelock_plus: ^1.5.2
-  home_widget: ^0.11.0
-  permission_handler: ^12.0.1
-  flutter_timezone: ^5.0.1
-  timezone: ^0.10.1
-  flutter_local_notifications: ^19.5.0
-  hive_ce_flutter: ^2.3.3
-  gal: ^2.3.0
-  flutter_colorpicker: ^1.1.0
-  image_picker: ^1.1.2
-  uuid: ^4.5.2
-  provider: ^6.1.5+1
-  package_info_plus: ^10.2.2
-  flip_board: ^1.0.0
-  crypto: ^3.0.7
-  path_provider: ^2.1.5
-  url_launcher: ^6.3.1
-  video_player_win: ^3.2.2
-  ffi: ^2.2.0
-  lucide_icons_flutter: ^3.1.6
-  archive: ^3.6.1
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -38,11 +15,22 @@ dependencies:
   shared_preferences: ^2.2.2
   fl_chart: ^0.69.2
   intl: 0.20.3
+  lucide_icons_flutter: ^3.1.6
+  provider: ^6.1.5+1
+  hive_ce_flutter: ^2.3.3
+  path_provider: ^2.1.5
   share_plus: 13.3.1
   file_picker: 13.6.3
+  permission_handler: ^12.0.1
+  flutter_timezone: ^5.0.1
+  timezone: ^0.10.1
+  flutter_local_notifications: ^19.5.0
+  home_widget: ^0.11.0
+  local_auth: ^2.3.0
   firebase_core: ^5.3.0
   firebase_auth: ^7.2.0
   google_sign_in: 6.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -51,11 +39,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/audio/focus_tone.wav
     - assets/images/dalin_logo.jpg
   fonts:
     - family: Cairo
       fonts:
         - asset: assets/fonts/Cairo.ttf
+
 dependency_overrides:
   win32: 6.4.0

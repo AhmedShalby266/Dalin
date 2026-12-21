@@ -133,6 +133,77 @@ WeeklyStepsSummary computeWeeklyStepsSummary(
   );
 }
 
+class FastingProgress {
+  const FastingProgress({
+    required this.isFasting,
+    required this.targetHours,
+    required this.elapsed,
+    required this.remaining,
+    required this.percent,
+    required this.goalReached,
+    this.startTime,
+    this.targetEndTime,
+  });
+
+  final bool isFasting;
+  final int targetHours;
+  final Duration elapsed;
+  final Duration remaining;
+  final double percent; // 0.0 .. 1.0
+  final bool goalReached;
+  final DateTime? startTime;
+  final DateTime? targetEndTime;
+}
+
+/// Computes live intermittent fasting elapsed/remaining progress from [config].
+FastingProgress computeFastingProgress(
+  FastingConfig config, {
+  DateTime? now,
+}) {
+  final target = config.targetHours.clamp(12, 24);
+  final start = config.activeStartIso != null
+      ? DateTime.tryParse(config.activeStartIso!)
+      : null;
+  if (start == null) {
+    return FastingProgress(
+      isFasting: false,
+      targetHours: target,
+      elapsed: Duration.zero,
+      remaining: Duration(hours: target),
+      percent: 0,
+      goalReached: false,
+    );
+  }
+  final ref = now ?? DateTime.now();
+  final rawElapsed = ref.difference(start);
+  final elapsed = rawElapsed.isNegative ? Duration.zero : rawElapsed;
+  final targetDur = Duration(hours: target);
+  final endTime = start.add(targetDur);
+  final rem = targetDur - elapsed;
+  final remaining = rem.isNegative ? Duration.zero : rem;
+  final pct = targetDur.inSeconds > 0
+      ? (elapsed.inSeconds / targetDur.inSeconds).clamp(0.0, 1.0)
+      : 0.0;
+  return FastingProgress(
+    isFasting: true,
+    targetHours: target,
+    elapsed: elapsed,
+    remaining: remaining,
+    percent: pct,
+    goalReached: elapsed >= targetDur,
+    startTime: start,
+    targetEndTime: endTime,
+  );
+}
+
+String formatDurationHms(Duration d) {
+  final safe = d.isNegative ? Duration.zero : d;
+  final h = safe.inHours.toString().padLeft(2, '0');
+  final m = (safe.inMinutes % 60).toString().padLeft(2, '0');
+  final s = (safe.inSeconds % 60).toString().padLeft(2, '0');
+  return '$h:$m:$s';
+}
+
 /// Daily macro ranges for a given body weight (kg) and activity level.
 ///
 /// Activity: 'light' | 'moderate' | 'high'

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/seed_data.dart';
+import '../logic.dart';
 import '../main.dart';
 import '../state/app_state.dart';
 
@@ -200,6 +201,34 @@ class QuickRecipesScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 22),
               FilledButton.icon(
+                onPressed: () async {
+                  await state.addCustomMeal(
+                    state.currentJourney.id,
+                    dateKey(DateTime.now()),
+                    name: recipe.titleText(lang),
+                    proteinGrams: recipe.proteinGrams,
+                    calories: recipe.calories,
+                  );
+                  if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ar
+                              ? 'سجّلت "${recipe.titleText('ar')}" النهارده (+${recipe.proteinGrams} جم بروتين · ${recipe.calories} سعرة)'
+                              : 'Logged "${recipe.titleText('en')}" today (+${recipe.proteinGrams}g protein · ${recipe.calories} kcal)',
+                        ),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(LucideIcons.check, size: 18),
+                label: Text(
+                  ar ? 'أكلتها النهارده (سجّلها في وجباتي)' : 'I ate this today (log meal)',
+                ),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
                 onPressed: () async {
                   await state.addShoppingItemsBatch(ingredients);
                   if (sheetCtx.mounted) Navigator.pop(sheetCtx);

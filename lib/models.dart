@@ -348,11 +348,13 @@ class HealthModulesConfig {
     this.sleepEnabled = true,
     this.bloodPressureEnabled = true,
     this.bloodSugarEnabled = true,
+    this.fastingEnabled = true,
   });
 
   bool sleepEnabled;
   bool bloodPressureEnabled;
   bool bloodSugarEnabled;
+  bool fastingEnabled;
 
   factory HealthModulesConfig.fromJson(Map<String, dynamic>? json) {
     if (json == null) return HealthModulesConfig();
@@ -360,6 +362,7 @@ class HealthModulesConfig {
       sleepEnabled: json['sleepEnabled'] as bool? ?? true,
       bloodPressureEnabled: json['bloodPressureEnabled'] as bool? ?? true,
       bloodSugarEnabled: json['bloodSugarEnabled'] as bool? ?? true,
+      fastingEnabled: json['fastingEnabled'] as bool? ?? true,
     );
   }
 
@@ -367,6 +370,81 @@ class HealthModulesConfig {
         'sleepEnabled': sleepEnabled,
         'bloodPressureEnabled': bloodPressureEnabled,
         'bloodSugarEnabled': bloodSugarEnabled,
+        'fastingEnabled': fastingEnabled,
+      };
+}
+
+/// One completed intermittent fasting session.
+class FastingSession {
+  FastingSession({
+    required this.startIso,
+    required this.endIso,
+    required this.targetHours,
+  });
+
+  final String startIso;
+  final String endIso;
+  final int targetHours;
+
+  int get durationMinutes {
+    final s = DateTime.tryParse(startIso);
+    final e = DateTime.tryParse(endIso);
+    if (s == null || e == null) return 0;
+    return e.difference(s).inMinutes.clamp(0, 60 * 72);
+  }
+
+  bool get completed => durationMinutes >= targetHours * 60;
+
+  factory FastingSession.fromJson(Map<String, dynamic> json) => FastingSession(
+        startIso: json['startIso'] as String? ?? '',
+        endIso: json['endIso'] as String? ?? '',
+        targetHours: (json['targetHours'] as num?)?.toInt() ?? 16,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'startIso': startIso,
+        'endIso': endIso,
+        'targetHours': targetHours,
+      };
+}
+
+/// Persisted intermittent fasting timer state & history.
+class FastingConfig {
+  FastingConfig({
+    this.targetHours = 16,
+    this.activeStartIso,
+    List<FastingSession>? history,
+  }) : history = history ?? [];
+
+  /// Target fasting window in hours (e.g., 14, 16, 18, 20).
+  int targetHours;
+
+  /// ISO timestamp when the current fast started, or null if not fasting.
+  String? activeStartIso;
+
+  /// Completed fasting sessions (newest last).
+  final List<FastingSession> history;
+
+  bool get isFasting => activeStartIso != null && activeStartIso!.isNotEmpty;
+
+  factory FastingConfig.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return FastingConfig();
+    final rawHist = json['history'] as List? ?? const [];
+    return FastingConfig(
+      targetHours: ((json['targetHours'] as num?)?.toInt() ?? 16).clamp(12, 24),
+      activeStartIso: json['activeStartIso'] as String?,
+      history: rawHist
+          .map((e) => FastingSession.fromJson(
+              e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map)))
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'targetHours': targetHours,
+        if (activeStartIso != null) 'activeStartIso': activeStartIso,
+        if (history.isNotEmpty)
+          'history': history.map((e) => e.toJson()).toList(),
       };
 }
 
