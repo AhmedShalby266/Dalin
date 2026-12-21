@@ -41,9 +41,8 @@ android {
 
     defaultConfig {
         applicationId = "com.dalin.nutrition"
-        // SharedPreferences, fl_chart, share_plus and file_picker all
-        // support minSdk 21.
-        minSdkVersion = flutter.minSdkVersion
+        // Health Connect SDK requires minSdk 26 (Android 8.0+).
+        minSdkVersion = 26
         targetSdk = 34
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
@@ -63,5 +62,8 @@ flutter {
     source = "../.."
 }
 
-dependencies {}
-dependencies { coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4' }
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+    implementation 'androidx.health.connect:connect-client:1.1.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+}

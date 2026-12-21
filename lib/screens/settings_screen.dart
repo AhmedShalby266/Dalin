@@ -13,6 +13,7 @@ import '../models.dart';
 import '../services/auth_service.dart';
 import '../state/app_state.dart';
 import 'data_backup_screen.dart';
+import 'health_connect_screen.dart';
 import 'language_screen.dart';
 import 'notifications_screen.dart';
 import 'welcome_screen.dart';
@@ -284,6 +285,22 @@ class SettingsScreen extends StatelessWidget {
                 badge: ar ? 'محلي' : 'Local',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const DataBackupScreen()),
+                ),
+              ),
+              const Divider(height: 1, color: DalinColors.border),
+              menuRow(
+                icon: Icons.sync,
+                title: ar ? 'مزامنة الخطوات' : 'Steps sync',
+                subtitle: ar
+                    ? 'Samsung Health وGoogle Fit عبر Health Connect'
+                    : 'Samsung Health & Google Fit via Health Connect',
+                badge: state.healthConnectAutoSync
+                    ? (ar ? 'متصل' : 'Synced')
+                    : null,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const HealthConnectScreen(),
+                  ),
                 ),
               ),
               const Divider(height: 1, color: DalinColors.border),

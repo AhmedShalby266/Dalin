@@ -1,5 +1,416 @@
 package com.dalin.nutrition
 
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.aggregate.AggregateMetric
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.time.TimeRangeFilter
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.time.Instant
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class MainActivity : FlutterFragmentActivity()
+class MainActivity : FlutterFragmentActivity() {
+    companion object {
+        private const val HEALTH_CHANNEL = "com.dalin.nutrition/health_connect"
+        private const val HEALTH_CONNECT_PACKAGE = "com.google.android.apps.healthdata"
+        private const val SAMSUNG_HEALTH_PACKAGE = "com.sec.android.app.shealth"
+        private const val GOOGLE_FIT_PACKAGE = "com.google.android.apps.fitness"
+        private const val ACTION_MANAGE_HEALTH_PERMISSIONS =
+            "android.health.connect.action.MANAGE_HEALTH_PERMISSIONS"
+    }
+
+    private val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
+    private val distancePermission = HealthPermission.getReadPermission(DistanceRecord::class)
+    private val caloriesPermission =
+        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class)
+
+    private val requiredPermissions = setOf(
+        stepsPermission,
+        distancePermission,
+        caloriesPermission,
+    )
+
+    private val healthScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var pendingPermissionResult: MethodChannel.Result? = null
+
+    // Must be registered before Activity reaches STARTED state.
+    private val requestHealthPermissionsLauncher =
+        registerForActivityResult(
+            PermissionController.createRequestPermissionResultContract(),
+        ) { granted: Set<String> ->
+            val callback = pendingPermissionResult
+            pendingPermissionResult = null
+            callback?.success(
+                mapOf(
+                    "granted" to granted.contains(stepsPermission),
+                    "allGranted" to granted.containsAll(requiredPermissions),
+                    "hasDistance" to granted.contains(distancePermission),
+                    "hasCalories" to granted.contains(caloriesPermission),
+                ),
+            )
+        }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HEALTH_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getStatus" -> handleGetStatus(result)
+                    "requestPermissions" -> handleRequestPermissions(result)
+                    "readDailySummary" -> {
+                        val startMs = call.argument<Number>("startEpochMillis")?.toLong()
+                        val endMs = call.argument<Number>("endEpochMillis")?.toLong()
+                        if (startMs == null || endMs == null || endMs <= startMs) {
+                            result.error(
+                                "INVALID_ARGS",
+                                "startEpochMillis and endEpochMillis are required",
+                                null,
+                            )
+                        } else {
+                            handleReadDailySummary(startMs, endMs, result)
+                        }
+                    }
+                    "openSettings" -> {
+                        val opened = openHealthConnectSettings()
+                        result.success(opened)
+                    }
+                    "installHealthConnect" -> {
+                        val opened = openHealthConnectInstall()
+                        result.success(opened)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onDestroy() {
+        healthScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun isPackageInstalled(packageName: String): Boolean {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(
+                    packageName,
+                    PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun detectInstalledFitnessApps(): List<String> {
+        val sources = mutableListOf<String>()
+        if (isPackageInstalled(SAMSUNG_HEALTH_PACKAGE)) {
+            sources.add("samsung_health")
+        }
+        if (isPackageInstalled(GOOGLE_FIT_PACKAGE)) {
+            sources.add("google_fit")
+        }
+        return sources
+    }
+
+    private fun handleGetStatus(result: MethodChannel.Result) {
+        val sdkStatus = try {
+            HealthConnectClient.getSdkStatus(this)
+        } catch (_: Exception) {
+            HealthConnectClient.SDK_UNAVAILABLE
+        }
+
+        val installedApps = detectInstalledFitnessApps()
+
+        if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
+            val statusStr = when (sdkStatus) {
+                HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "update_required"
+                else -> "unavailable"
+            }
+            result.success(
+                mapOf(
+                    "status" to statusStr,
+                    "hasPermissions" to false,
+                    "hasDistance" to false,
+                    "hasCalories" to false,
+                    "installedApps" to installedApps,
+                ),
+            )
+            return
+        }
+
+        healthScope.launch {
+            try {
+                val client = HealthConnectClient.getOrCreate(this@MainActivity)
+                val granted = withContext(Dispatchers.IO) {
+                    client.permissionController.getGrantedPermissions()
+                }
+                result.success(
+                    mapOf(
+                        "status" to "available",
+                        "hasPermissions" to granted.contains(stepsPermission),
+                        "allGranted" to granted.containsAll(requiredPermissions),
+                        "hasDistance" to granted.contains(distancePermission),
+                        "hasCalories" to granted.contains(caloriesPermission),
+                        "installedApps" to installedApps,
+                    ),
+                )
+            } catch (e: Exception) {
+                result.success(
+                    mapOf(
+                        "status" to "available",
+                        "hasPermissions" to false,
+                        "allGranted" to false,
+                        "hasDistance" to false,
+                        "hasCalories" to false,
+                        "installedApps" to installedApps,
+                        "error" to (e.message ?: "unknown"),
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun handleRequestPermissions(result: MethodChannel.Result) {
+        val sdkStatus = try {
+            HealthConnectClient.getSdkStatus(this)
+        } catch (_: Exception) {
+            HealthConnectClient.SDK_UNAVAILABLE
+        }
+
+        if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
+            result.success(
+                mapOf(
+                    "granted" to false,
+                    "status" to if (sdkStatus == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
+                        "update_required"
+                    } else {
+                        "unavailable"
+                    },
+                ),
+            )
+            return
+        }
+
+        healthScope.launch {
+            try {
+                val client = HealthConnectClient.getOrCreate(this@MainActivity)
+                val granted = withContext(Dispatchers.IO) {
+                    client.permissionController.getGrantedPermissions()
+                }
+                if (granted.containsAll(requiredPermissions)) {
+                    result.success(
+                        mapOf(
+                            "granted" to true,
+                            "allGranted" to true,
+                            "hasDistance" to true,
+                            "hasCalories" to true,
+                        ),
+                    )
+                    return@launch
+                }
+
+                // Clear any stale callback before launching the permission dialog.
+                pendingPermissionResult?.success(
+                    mapOf("granted" to false, "cancelled" to true),
+                )
+                pendingPermissionResult = result
+                requestHealthPermissionsLauncher.launch(requiredPermissions)
+            } catch (e: Exception) {
+                pendingPermissionResult = null
+                result.error("PERMISSION_ERROR", e.message, null)
+            }
+        }
+    }
+
+    private fun handleReadDailySummary(
+        startMs: Long,
+        endMs: Long,
+        result: MethodChannel.Result,
+    ) {
+        val sdkStatus = try {
+            HealthConnectClient.getSdkStatus(this)
+        } catch (_: Exception) {
+            HealthConnectClient.SDK_UNAVAILABLE
+        }
+
+        if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
+            result.success(
+                mapOf(
+                    "synced" to false,
+                    "reason" to if (sdkStatus == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
+                        "update_required"
+                    } else {
+                        "unavailable"
+                    },
+                ),
+            )
+            return
+        }
+
+        healthScope.launch {
+            try {
+                val client = HealthConnectClient.getOrCreate(this@MainActivity)
+                val granted = withContext(Dispatchers.IO) {
+                    client.permissionController.getGrantedPermissions()
+                }
+
+                val metrics = mutableSetOf<AggregateMetric<*>>()
+                if (granted.contains(stepsPermission)) {
+                    metrics.add(StepsRecord.COUNT_TOTAL)
+                }
+                if (granted.contains(distancePermission)) {
+                    metrics.add(DistanceRecord.DISTANCE_TOTAL)
+                }
+                if (granted.contains(caloriesPermission)) {
+                    metrics.add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
+                }
+
+                if (metrics.isEmpty()) {
+                    result.success(
+                        mapOf(
+                            "synced" to false,
+                            "reason" to "permission_required",
+                        ),
+                    )
+                    return@launch
+                }
+
+                val response = withContext(Dispatchers.IO) {
+                    client.aggregate(
+                        AggregateRequest(
+                            metrics = metrics,
+                            timeRangeFilter = TimeRangeFilter.between(
+                                Instant.ofEpochMilli(startMs),
+                                Instant.ofEpochMilli(endMs),
+                            ),
+                        ),
+                    )
+                }
+
+                val totalSteps = (response[StepsRecord.COUNT_TOTAL] ?: 0L).toInt()
+                val distanceMeters = response[DistanceRecord.DISTANCE_TOTAL]?.inMeters
+                val distanceKm = if (distanceMeters != null && distanceMeters > 0.0) {
+                    distanceMeters / 1000.0
+                } else {
+                    null
+                }
+                val activeKcalRaw =
+                    response[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+                val activeCalories = if (activeKcalRaw != null && activeKcalRaw > 0.0) {
+                    activeKcalRaw.roundToInt()
+                } else {
+                    null
+                }
+
+                val originPackages = response.dataOrigins.map { it.packageName }.distinct()
+                val source = resolveFriendlySource(originPackages)
+
+                result.success(
+                    mapOf(
+                        "synced" to true,
+                        "steps" to totalSteps,
+                        "distanceKm" to distanceKm,
+                        "activeCalories" to activeCalories,
+                        "source" to source,
+                        "originPackages" to originPackages,
+                    ),
+                )
+            } catch (e: SecurityException) {
+                result.success(
+                    mapOf(
+                        "synced" to false,
+                        "reason" to "permission_required",
+                    ),
+                )
+            } catch (e: Exception) {
+                result.error("READ_ERROR", e.message, null)
+            }
+        }
+    }
+
+    private fun resolveFriendlySource(packages: List<String>): String? {
+        if (packages.isEmpty()) return null
+        val hasSamsung = packages.any {
+            it == SAMSUNG_HEALTH_PACKAGE || it.contains("shealth", ignoreCase = true) ||
+                it.contains("samsung", ignoreCase = true)
+        }
+        val hasGoogleFit = packages.any {
+            it == GOOGLE_FIT_PACKAGE || it.contains("fitness", ignoreCase = true)
+        }
+        return when {
+            hasSamsung && hasGoogleFit -> "samsung_and_fit"
+            hasSamsung -> "samsung_health"
+            hasGoogleFit -> "google_fit"
+            else -> "health_connect"
+        }
+    }
+
+    private fun openHealthConnectSettings(): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                Intent(ACTION_MANAGE_HEALTH_PERMISSIONS).apply {
+                    putExtra(Intent.EXTRA_PACKAGE_NAME, packageName)
+                }
+            } else {
+                Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
+            }
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    private fun openHealthConnectInstall(): Boolean {
+        return try {
+            val uri = Uri.parse(
+                "market://details?id=$HEALTH_CONNECT_PACKAGE&url=healthconnect%3A%2F%2Fonboarding",
+            )
+            val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                setPackage("com.android.vending")
+                putExtra("overlay", true)
+                putExtra("callerId", packageName)
+            }
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            try {
+                val webUri = Uri.parse(
+                    "https://play.google.com/store/apps/details?id=$HEALTH_CONNECT_PACKAGE",
+                )
+                startActivity(Intent(Intent.ACTION_VIEW, webUri))
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+}

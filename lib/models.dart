@@ -48,6 +48,9 @@ class DailyLog {
     Map<String, int>? portions,
     this.water = 0,
     this.steps = 0,
+    this.syncedDistanceKm,
+    this.syncedActiveCalories,
+    this.stepsSource,
     Map<String, bool>? habits,
   })  : selectedOptions = selectedOptions ??
             {
@@ -91,6 +94,16 @@ class DailyLog {
   /// Daily step count (default goal: 8,000 steps).
   int steps;
 
+  /// Exact distance in km synced from Health Connect (Samsung Health / Google Fit).
+  /// Null when steps were entered manually without a synced distance.
+  double? syncedDistanceKm;
+
+  /// Exact active calories burned synced from Health Connect, when provided.
+  int? syncedActiveCalories;
+
+  /// Friendly origin of synced steps: 'samsung_health' | 'google_fit' | 'samsung_and_fit' | 'health_connect'.
+  String? stepsSource;
+
   /// Habits: noSeedOils, noAddedSugar, workout.
   final Map<String, bool> habits;
 
@@ -119,6 +132,9 @@ class DailyLog {
       portions: intMap(json['portions'], empty.portions),
       water: (json['water'] as num?)?.toInt() ?? 0,
       steps: (json['steps'] as num?)?.toInt() ?? 0,
+      syncedDistanceKm: (json['syncedDistanceKm'] as num?)?.toDouble(),
+      syncedActiveCalories: (json['syncedActiveCalories'] as num?)?.toInt(),
+      stepsSource: json['stepsSource'] as String?,
       habits: boolMap(json['habits'], empty.habits),
     );
   }
@@ -129,6 +145,10 @@ class DailyLog {
         'portions': portions,
         'water': water,
         'steps': steps,
+        if (syncedDistanceKm != null) 'syncedDistanceKm': syncedDistanceKm,
+        if (syncedActiveCalories != null)
+          'syncedActiveCalories': syncedActiveCalories,
+        if (stepsSource != null) 'stepsSource': stepsSource,
         'habits': habits,
       };
 }
@@ -318,6 +338,7 @@ class CalculatorProfile {
     this.hipCm = 100,
     this.goal = 'lose',
     this.dailyStepsGoal = 8000,
+    this.calibratedStrideMeters,
   });
 
   /// 'male' | 'female'
@@ -332,6 +353,10 @@ class CalculatorProfile {
   String goal;
   int dailyStepsGoal;
 
+  /// Calibrated stride length (meters) learned from Health Connect synced
+  /// steps & distance so manual entries keep the exact same steps-to-km ratio.
+  double? calibratedStrideMeters;
+
   factory CalculatorProfile.fromJson(Map<String, dynamic>? json) {
     if (json == null) return CalculatorProfile();
     return CalculatorProfile(
@@ -343,6 +368,8 @@ class CalculatorProfile {
       hipCm: (json['hipCm'] as num?)?.toDouble() ?? 100,
       goal: json['goal'] as String? ?? 'lose',
       dailyStepsGoal: (json['dailyStepsGoal'] as num?)?.toInt() ?? 8000,
+      calibratedStrideMeters:
+          (json['calibratedStrideMeters'] as num?)?.toDouble(),
     );
   }
 
@@ -355,6 +382,8 @@ class CalculatorProfile {
         'hipCm': hipCm,
         'goal': goal,
         'dailyStepsGoal': dailyStepsGoal,
+        if (calibratedStrideMeters != null)
+          'calibratedStrideMeters': calibratedStrideMeters,
       };
 }
 

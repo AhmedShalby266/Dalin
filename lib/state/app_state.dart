@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/seed_data.dart';
 import '../l10n/app_strings.dart';
 import '../models.dart';
+import '../services/health_connect_service.dart';
 
 class AppState extends ChangeNotifier {
   AppState({
@@ -22,6 +23,8 @@ class AppState extends ChangeNotifier {
     required this.language,
     this.onboardingCompleted = false,
     this.lastBackupIso,
+    this.healthConnectAutoSync = false,
+    this.lastHealthSyncIso,
     HealthModulesConfig? healthModules,
     CalculatorProfile? calculatorProfile,
     List<ShoppingItem>? shoppingList,
@@ -44,6 +47,8 @@ class AppState extends ChangeNotifier {
   String language; // 'ar' or 'en'
   bool onboardingCompleted;
   String? lastBackupIso;
+  bool healthConnectAutoSync;
+  String? lastHealthSyncIso;
   final HealthModulesConfig healthModules;
   final CalculatorProfile calculatorProfile;
   final List<ShoppingItem> _shoppingList;
@@ -114,6 +119,9 @@ class AppState extends ChangeNotifier {
             language: lang,
             onboardingCompleted: data['onboardingCompleted'] as bool? ?? false,
             lastBackupIso: data['lastBackupIso'] as String?,
+            healthConnectAutoSync:
+                data['healthConnectAutoSync'] as bool? ?? false,
+            lastHealthSyncIso: data['lastHealthSyncIso'] as String?,
             healthModules: modules,
             calculatorProfile: profile,
             shoppingList: shopping,
@@ -147,6 +155,8 @@ class AppState extends ChangeNotifier {
       'selectedJourneyId': selectedJourneyId,
       'onboardingCompleted': onboardingCompleted,
       'lastBackupIso': lastBackupIso,
+      'healthConnectAutoSync': healthConnectAutoSync,
+      'lastHealthSyncIso': lastHealthSyncIso,
       'healthModules': healthModules.toJson(),
       'calculatorProfile': calculatorProfile.toJson(),
       'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
@@ -175,6 +185,8 @@ class AppState extends ChangeNotifier {
     double? hipCm,
     String? goal,
     int? dailyStepsGoal,
+    double? calibratedStrideMeters,
+    bool clearCalibratedStride = false,
   }) async {
     if (sex != null) calculatorProfile.sex = sex;
     if (age != null) calculatorProfile.age = age.clamp(12, 100);
@@ -186,6 +198,18 @@ class AppState extends ChangeNotifier {
     if (dailyStepsGoal != null) {
       calculatorProfile.dailyStepsGoal = dailyStepsGoal.clamp(1000, 50000);
     }
+    if (clearCalibratedStride) {
+      calculatorProfile.calibratedStrideMeters = null;
+    } else if (calibratedStrideMeters != null &&
+        calibratedStrideMeters.isFinite) {
+      calculatorProfile.calibratedStrideMeters =
+          calibratedStrideMeters.clamp(0.40, 1.20);
+    }
+    await _saveAndNotify();
+  }
+
+  Future<void> setHealthConnectAutoSync(bool enabled) async {
+    healthConnectAutoSync = enabled;
     await _saveAndNotify();
   }
 
@@ -510,6 +534,102 @@ class AppState extends ChangeNotifier {
         _journeys[index].dailyLogs.putIfAbsent(dateKey, () => DailyLog());
     update(log);
     await _saveAndNotify();
+  }
+
+  /// Adjusts manual steps by [delta] while preserving the exact synced
+  /// distance-per-step ratio when synced distance was previously present.
+  Future<void> adjustDailySteps(
+    String journeyId,
+    String dateIso,
+    int delta,
+  ) async {
+    await updateDailyLog(journeyId, dateIso, (log) {
+      final prevSteps = log.steps;
+      final nextSteps = (prevSteps + delta).clamp(0, 100000);
+      final prevDist = log.syncedDistanceKm;
+      final prevKcal = log.syncedActiveCalories;
+      log.steps = nextSteps;
+
+      if (nextSteps <= 0) {
+        log.syncedDistanceKm = null;
+        log.syncedActiveCalories = null;
+        log.stepsSource = null;
+      } else if (prevDist != null && prevDist > 0 && prevSteps > 0) {
+        final ratioKmPerStep = prevDist / prevSteps;
+        log.syncedDistanceKm = nextSteps * ratioKmPerStep;
+        if (prevKcal != null && prevKcal > 0) {
+          log.syncedActiveCalories =
+              ((prevKcal / prevSteps) * nextSteps).round();
+        }
+      }
+    });
+  }
+
+  /// Syncs steps, exact distance (km), and active calories for [dateIso]
+  /// from Android Health Connect (Samsung Health / Google Fit).
+  Future<HealthDailyActivity> syncHealthConnectForDate(
+    String journeyId,
+    String dateIso, {
+    bool requestPermissionIfNeeded = false,
+  }) async {
+    final service = HealthConnectService.instance;
+    final status = await service.getStatus();
+    if (!status.isAvailable) {
+      return HealthDailyActivity(
+        synced: false,
+        reason: status.needsInstall ? 'update_required' : 'unavailable',
+      );
+    }
+
+    if (!status.hasPermissions) {
+      if (!requestPermissionIfNeeded) {
+        return const HealthDailyActivity(
+          synced: false,
+          reason: 'permission_required',
+        );
+      }
+      final granted = await service.requestPermissions();
+      if (!granted) {
+        return const HealthDailyActivity(
+          synced: false,
+          reason: 'permission_required',
+        );
+      }
+    }
+
+    final day = DateTime.tryParse(dateIso) ?? DateTime.now();
+    final activity = await service.readDailySummary(day);
+    if (!activity.synced) {
+      return activity;
+    }
+
+    final index = _journeys.indexWhere((j) => j.id == journeyId);
+    if (index < 0) return activity;
+    final log =
+        _journeys[index].dailyLogs.putIfAbsent(dateIso, () => DailyLog());
+
+    log.steps = activity.steps.clamp(0, 100000);
+    log.syncedDistanceKm = activity.distanceKm;
+    log.syncedActiveCalories = activity.activeCalories;
+    log.stepsSource = activity.source ?? 'health_connect';
+
+    // Calibrate the user's real stride length from synced steps & distance so
+    // manual adjustments and Calculator match Samsung Health / Google Fit ratio.
+    if (activity.steps >= 200 &&
+        activity.distanceKm != null &&
+        activity.distanceKm! > 0) {
+      final learnedStride = (activity.distanceKm! * 1000.0) / activity.steps;
+      if (learnedStride.isFinite &&
+          learnedStride >= 0.40 &&
+          learnedStride <= 1.20) {
+        calculatorProfile.calibratedStrideMeters = learnedStride;
+      }
+    }
+
+    healthConnectAutoSync = true;
+    lastHealthSyncIso = DateTime.now().toIso8601String();
+    await _saveAndNotify();
+    return activity;
   }
 
   // ---------- export / import (current journey only) ----------

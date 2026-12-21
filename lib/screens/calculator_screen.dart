@@ -1508,17 +1508,21 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     required String kcalUnit,
   }) {
     final steps = _parsePositiveInt(_stepsCtrl.text) ?? 0;
+    final state = AppStateScope.of(context);
+    final calibratedStride = state.calculatorProfile.calibratedStrideMeters;
     final metrics = calculateStepsMetrics(
       steps: steps,
       weightKg: weightKg,
       heightCm: heightCm,
       sex: _sex,
+      strideMetersOverride: calibratedStride,
     );
     final steps300 = stepsForCalories(
       targetCalories: 300,
       weightKg: weightKg,
       heightCm: heightCm,
       sex: _sex,
+      strideMetersOverride: calibratedStride,
     );
 
     Widget statTile(String label, String value) {

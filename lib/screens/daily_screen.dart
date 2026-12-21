@@ -9,10 +9,12 @@ import '../logic/calculator_logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../services/auth_service.dart';
+import '../services/health_connect_service.dart';
 import '../state/app_state.dart';
 import '../widgets/dalin_ui.dart';
 import '../widgets/widgets.dart';
 import 'calculator_screen.dart';
+import 'health_connect_screen.dart';
 import 'sleep_screen.dart';
 
 class DailyScreen extends StatefulWidget {
@@ -37,6 +39,65 @@ class _DailyScreenState extends State<DailyScreen> {
   static const _tabular = [FontFeature.tabularFigures()];
 
   String _selectedDate = dateKey(DateTime.now());
+  bool _syncingHealth = false;
+  bool _didAutoSync = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didAutoSync) {
+      _didAutoSync = true;
+      final state = AppStateScope.of(context);
+      if (state.healthConnectAutoSync &&
+          HealthConnectService.instance.isSupportedPlatform) {
+        // Silent background refresh of today's steps & exact km from Health Connect.
+        state.syncHealthConnectForDate(
+          state.currentJourney.id,
+          _selectedDate,
+          requestPermissionIfNeeded: false,
+        );
+      }
+    }
+  }
+
+  Future<void> _syncStepsFromHealthConnect(BuildContext context) async {
+    if (_syncingHealth) return;
+    final state = AppStateScope.of(context);
+    final ar = state.language == 'ar';
+    setState(() => _syncingHealth = true);
+    final result = await state.syncHealthConnectForDate(
+      state.currentJourney.id,
+      _selectedDate,
+      requestPermissionIfNeeded: true,
+    );
+    if (!mounted) return;
+    setState(() => _syncingHealth = false);
+
+    if (result.synced) {
+      final src = HealthConnectService.friendlySourceLabel(
+        result.source,
+        ar: ar,
+      );
+      final distText = result.distanceKm != null
+          ? ' · ${result.distanceKm!.toStringAsFixed(2)} ${ar ? 'كم' : 'km'}'
+          : '';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ar
+                ? 'تم سحب خطواتك من $src: ${result.steps} خطوة$distText'
+                : 'Synced from $src: ${result.steps} steps$distText',
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Open Health Connect setup screen so the user can install or grant permissions clearly.
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const HealthConnectScreen()),
+    );
+  }
 
   Future<void> _pickDate(BuildContext context) async {
     final firstDate = DateTime(2026, 1, 1);
@@ -920,7 +981,19 @@ class _DailyScreenState extends State<DailyScreen> {
               heightCm: profile.heightCm,
               sex: sex,
               dailyGoal: profile.dailyStepsGoal,
+              syncedDistanceKm: log.syncedDistanceKm,
+              syncedActiveCalories: log.syncedActiveCalories,
+              strideMetersOverride: profile.calibratedStrideMeters,
             );
+            final stepsDistLabel = stepsMetrics.isExactSyncedDistance
+                ? stepsMetrics.distanceKm.toStringAsFixed(2)
+                : stepsMetrics.distanceKm.toStringAsFixed(1);
+            final stepsSourceLabel = log.stepsSource != null
+                ? HealthConnectService.friendlySourceLabel(
+                    log.stepsSource,
+                    ar: ar,
+                  )
+                : null;
 
             Widget metricCell({
               required IconData icon,
@@ -1073,11 +1146,15 @@ class _DailyScreenState extends State<DailyScreen> {
                         ),
                         metricCell(
                           icon: LucideIcons.footprints,
-                          label: ar ? 'الخطوات' : 'Steps',
+                          label: stepsSourceLabel != null
+                              ? (ar
+                                  ? 'الخطوات · $stepsSourceLabel'
+                                  : 'Steps · $stepsSourceLabel')
+                              : (ar ? 'الخطوات' : 'Steps'),
                           value: '${log.steps}',
                           sub: ar
-                              ? '${stepsMetrics.caloriesBurned} سعرة · ${stepsMetrics.distanceKm.toStringAsFixed(1)} كم'
-                              : '${stepsMetrics.caloriesBurned} kcal · ${stepsMetrics.distanceKm.toStringAsFixed(1)} km',
+                              ? '${stepsMetrics.caloriesBurned} سعرة · $stepsDistLabel كم'
+                              : '${stepsMetrics.caloriesBurned} kcal · $stepsDistLabel km',
                           highlight: true,
                         ),
                       ],
@@ -1090,9 +1167,10 @@ class _DailyScreenState extends State<DailyScreen> {
                         child: OutlinedButton(
                           onPressed: log.steps <= 0
                               ? null
-                              : () => updateLog(
-                                    (l) => l.steps =
-                                        (l.steps - 500).clamp(0, 100000),
+                              : () => state.adjustDailySteps(
+                                    journey.id,
+                                    _selectedDate,
+                                    -500,
                                   ),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 42),
@@ -1104,8 +1182,10 @@ class _DailyScreenState extends State<DailyScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => updateLog(
-                            (l) => l.steps = (l.steps + 500).clamp(0, 100000),
+                          onPressed: () => state.adjustDailySteps(
+                            journey.id,
+                            _selectedDate,
+                            500,
                           ),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 42),
@@ -1117,8 +1197,10 @@ class _DailyScreenState extends State<DailyScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: FilledButton(
-                          onPressed: () => updateLog(
-                            (l) => l.steps = (l.steps + 1000).clamp(0, 100000),
+                          onPressed: () => state.adjustDailySteps(
+                            journey.id,
+                            _selectedDate,
+                            1000,
                           ),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 42),
@@ -1130,25 +1212,73 @@ class _DailyScreenState extends State<DailyScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () => _showWalkMinutesSheet(
-                      context,
-                      ar: ar,
-                      onAddSteps: (added) => updateLog(
-                        (l) => l.steps = (l.steps + added).clamp(0, 100000),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showWalkMinutesSheet(
+                            context,
+                            ar: ar,
+                            onAddSteps: (added) => state.adjustDailySteps(
+                              journey.id,
+                              _selectedDate,
+                              added,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 42),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          icon: const Icon(
+                            LucideIcons.clock,
+                            size: 15,
+                            color: DalinColors.lime,
+                          ),
+                          label: Text(
+                            ar ? 'مشي بالدقائق' : 'Walk mins',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(42),
-                    ),
-                    icon: const Icon(
-                      LucideIcons.clock,
-                      size: 16,
-                      color: DalinColors.lime,
-                    ),
-                    label: Text(
-                      ar ? 'أضف مشي بالدقائق' : 'Add walking by minutes',
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _syncingHealth
+                              ? null
+                              : () => _syncStepsFromHealthConnect(context),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 42),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          icon: _syncingHealth
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: DalinColors.lime,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.sync,
+                                  size: 15,
+                                  color: DalinColors.lime,
+                                ),
+                          label: Text(
+                            ar
+                                ? (stepsSourceLabel != null
+                                    ? 'تحديث الخطوات'
+                                    : 'مزامنة Fit / Samsung')
+                                : (stepsSourceLabel != null
+                                    ? 'Sync steps'
+                                    : 'Sync Fit / Samsung'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
