@@ -263,15 +263,10 @@ class ShoppingListScreen extends StatelessWidget {
                                         children: [
                                           Text(
                                             item.name,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,
-                                              color: item.checked
-                                                  ? DalinColors.textMuted
-                                                  : DalinColors.textPrimary,
-                                              decoration: item.checked
-                                                  ? TextDecoration.lineThrough
-                                                  : TextDecoration.none,
+                                              color: DalinColors.textPrimary,
                                             ),
                                           ),
                                           if (item.quantity.isNotEmpty) ...[
