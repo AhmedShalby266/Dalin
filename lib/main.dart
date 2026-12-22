@@ -42,8 +42,8 @@ class DalinColors {
   static const textPrimary = Color(0xFFF3F5F4);
   static const textSecondary = Color(0xFF98A19C);
   static const textMuted = Color(0xFF6B746F);
-  static const lime = Color(0xFFB7F026);
-  static const limeSoft = Color(0x1AB7F026); // 10% tint
+  static const lime = Color(0xFFC4F553);
+  static const limeSoft = Color(0x1AC4F553); // 10% tint
   static const onLime = Color(0xFF0B0D0C);
   static const danger = Color(0xFFE5534B);
   static const dangerSoft = Color(0x1AE5534B);
