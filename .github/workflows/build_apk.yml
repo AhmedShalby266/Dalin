@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feat/dalin-v12-redesign
   pull_request:
     branches:
       - main
@@ -15,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -32,6 +31,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2
@@ -62,6 +71,33 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Publish direct APK to GitHub Releases
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          cp build/app/outputs/flutter-apk/app-release.apk dalin-app-release.apk
+          TAG="latest-apk"
+          TITLE="Dalin Android APK (Latest)"
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          NOTES=$(printf 'أحدث نسخة APK جاهزة للتثبيت المباشر من تطبيق دالين (بدون فك ضغط).\n\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **Build:** %s/%s/actions/runs/%s\n' \
+            "$BRANCH" "${COMMIT_SHA:0:7}" "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}")
+
+          {
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dalin-app-release.apk --clobber
+              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
+            else
+              gh release create "$TAG" dalin-app-release.apk \
+                --title "$TITLE" \
+                --notes "$NOTES" \
+                --target "$COMMIT_SHA" \
+                --latest
+            fi
+          } 2>&1 | tee release_output.log
+
       - name: Report failure log on PR
         if: failure() && github.event_name == 'pull_request'
         env:
@@ -69,6 +105,7 @@ jobs:
         run: |
           LOG_FILE="test_output.log"
           if [ -f build_output.log ]; then LOG_FILE="build_output.log"; fi
+          if [ -f release_output.log ]; then LOG_FILE="release_output.log"; fi
           TAIL=$(tail -n 60 "$LOG_FILE" 2>/dev/null || echo "No log file captured")
           gh pr comment "${{ github.event.pull_request.number }}" --body "### CI Failure Log (\`$LOG_FILE\`)
           \`\`\`
