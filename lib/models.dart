@@ -41,19 +41,31 @@ class WeightEntry {
       };
 }
 
-/// One quick custom meal or snack logged outside the 4 fixed meal templates.
+/// One custom meal, Egyptian food entry, or quick snack logged outside the fixed templates.
 class CustomMealEntry {
   CustomMealEntry({
     required this.id,
     required this.name,
     this.proteinGrams = 0,
+    this.carbsGrams = 0,
+    this.fatGrams = 0,
     this.calories = 0,
+    this.grams,
+    this.mealSlot = 'snack',
   });
 
   final String id;
   final String name;
   final int proteinGrams;
+  final int carbsGrams;
+  final int fatGrams;
   final int calories;
+
+  /// Optional logged weight in grams (e.g. from the Egyptian food database).
+  final double? grams;
+
+  /// Meal slot: 'breakfast' | 'lunch' | 'dinner' | 'snack'.
+  final String mealSlot;
 
   factory CustomMealEntry.fromJson(Map<String, dynamic> json) =>
       CustomMealEntry(
@@ -61,14 +73,22 @@ class CustomMealEntry {
             'cm-${DateTime.now().microsecondsSinceEpoch}',
         name: json['name'] as String? ?? '',
         proteinGrams: (json['proteinGrams'] as num?)?.toInt() ?? 0,
+        carbsGrams: (json['carbsGrams'] as num?)?.toInt() ?? 0,
+        fatGrams: (json['fatGrams'] as num?)?.toInt() ?? 0,
         calories: (json['calories'] as num?)?.toInt() ?? 0,
+        grams: (json['grams'] as num?)?.toDouble(),
+        mealSlot: json['mealSlot'] as String? ?? 'snack',
       );
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
         'proteinGrams': proteinGrams,
+        if (carbsGrams > 0) 'carbsGrams': carbsGrams,
+        if (fatGrams > 0) 'fatGrams': fatGrams,
         'calories': calories,
+        if (grams != null) 'grams': grams,
+        if (mealSlot != 'snack') 'mealSlot': mealSlot,
       };
 }
 

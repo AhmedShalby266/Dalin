@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/seed_data.dart';
+import '../features/food_db/data/egyptian_foods_data.dart';
+import '../features/food_db/presentation/food_search_screen.dart';
 import '../logic.dart';
 import '../main.dart';
 import '../models.dart';
@@ -402,29 +404,31 @@ class MealsScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ar ? 'الوجبات' : 'Meals',
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: DalinColors.textPrimary,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ar ? 'الوجبات' : 'Meals',
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: DalinColors.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  ar
-                      ? '${log.mealsDone}/${mealTemplates.length} وجبات · ${logged.proteinGrams}/${macros.proteinMax} جم بروتين · ${logged.calories} سعرة'
-                      : '${log.mealsDone}/${mealTemplates.length} meals · ${logged.proteinGrams}/${macros.proteinMax} g protein · ${logged.calories} kcal',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: DalinColors.textSecondary,
-                    fontFeatures: _tabular,
+                  const SizedBox(height: 2),
+                  Text(
+                    ar
+                        ? '${logged.calories} سعرة · ب ${logged.proteinGrams}/${macros.proteinMax} جم${logged.carbsGrams > 0 || logged.fatGrams > 0 ? ' · ك ${logged.carbsGrams} · د ${logged.fatGrams}' : ''}'
+                        : '${logged.calories} kcal · P ${logged.proteinGrams}/${macros.proteinMax}g${logged.carbsGrams > 0 || logged.fatGrams > 0 ? ' · C ${logged.carbsGrams} · F ${logged.fatGrams}' : ''}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: DalinColors.textSecondary,
+                      fontFeatures: _tabular,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).push(
@@ -441,6 +445,86 @@ class MealsScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
+
+        // ---- Egyptian Food Database by the Gram ----
+        InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => EgyptianFoodSearchScreen(dateIso: todayKey),
+            ),
+          ),
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  DalinColors.limeSoft,
+                  DalinColors.surface,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: DalinColors.lime.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: DalinColors.limeSoft,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.search,
+                    color: DalinColors.lime,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ar
+                            ? 'قاعدة الأطعمة المصرية بالجرام'
+                            : 'Egyptian food database (by gram)',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: DalinColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        ar
+                            ? '${egyptianFoodsDatabase.length} صنف مصري · احسب السعرات والماكروز بدقة'
+                            : '${egyptianFoodsDatabase.length} Egyptian foods · exact gram macros',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: DalinColors.textSecondary,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  ar ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                  color: DalinColors.lime,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
 
         // ---- Quick Recipes & Shopping List Hub ----
         Row(
@@ -554,7 +638,9 @@ class MealsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          ar ? 'سناك أو وجبة إضافية' : 'Extra snacks & meals',
+                          ar
+                              ? 'سناك وأطعمة بالجرام'
+                              : 'Snacks & foods by gram',
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -565,7 +651,7 @@ class MealsScreen extends StatelessWidget {
                         Text(
                           ar
                               ? 'أي أكل خارج الخطة بيتجمع مع بروتين وسعرات اليوم'
-                              : 'Counted automatically in today’s protein & calories',
+                              : 'Counted automatically in today’s macros & calories',
                           style: const TextStyle(
                             fontSize: 12,
                             color: DalinColors.textSecondary,
@@ -583,7 +669,7 @@ class MealsScreen extends StatelessWidget {
                       todayKey: todayKey,
                     ),
                     icon: const Icon(LucideIcons.plus, size: 16),
-                    label: Text(ar ? 'أضف' : 'Add'),
+                    label: Text(ar ? 'يدوي' : 'Manual'),
                   ),
                 ],
               ),
@@ -591,6 +677,25 @@ class MealsScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Divider(height: 1, color: DalinColors.border),
                 ...log.customMeals.map((extra) {
+                  final slotText = switch (extra.mealSlot) {
+                    'breakfast' => ar ? 'فطار' : 'Breakfast',
+                    'lunch' => ar ? 'غداء' : 'Lunch',
+                    'dinner' => ar ? 'عشاء' : 'Dinner',
+                    _ => ar ? 'سناك' : 'Snack',
+                  };
+                  final gramsLabel = extra.grams != null
+                      ? '${extra.grams!.round()}${ar ? ' جم' : 'g'}'
+                      : null;
+                  final detailParts = <String>[
+                    slotText,
+                    if (gramsLabel != null) gramsLabel,
+                    ar ? '${extra.calories} سعرة' : '${extra.calories} kcal',
+                    ar ? 'ب ${extra.proteinGrams}' : 'P ${extra.proteinGrams}g',
+                    if (extra.carbsGrams > 0)
+                      ar ? 'ك ${extra.carbsGrams}' : 'C ${extra.carbsGrams}g',
+                    if (extra.fatGrams > 0)
+                      ar ? 'د ${extra.fatGrams}' : 'F ${extra.fatGrams}g',
+                  ];
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
@@ -609,9 +714,7 @@ class MealsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                ar
-                                    ? '${extra.proteinGrams} جم بروتين · ${extra.calories} سعرة'
-                                    : '${extra.proteinGrams}g protein · ${extra.calories} kcal',
+                                detailParts.join(' · '),
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: DalinColors.textSecondary,

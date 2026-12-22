@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/seed_data.dart';
+import '../features/food_db/presentation/food_search_screen.dart';
 import '../logic.dart';
 import '../logic/calculator_logic.dart';
 import '../main.dart';
@@ -1497,44 +1498,80 @@ class _DailyScreenState extends State<DailyScreen> {
                   ),
                 ],
               ),
-              if (nextMeal != null) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final meal = nextMeal!;
-                    await updateLog((l) => l.completedMeals[meal.id] = true);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            ar
-                                ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
-                                : 'Logged ${meal.titleText('en')} as done',
-                          ),
-                          action: SnackBarAction(
-                            label: ar ? 'تراجع' : 'Undo',
-                            onPressed: () => updateLog(
-                              (l) => l.completedMeals[meal.id] = false,
-                            ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (nextMeal != null) ...[
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final meal = nextMeal!;
+                          await updateLog(
+                              (l) => l.completedMeals[meal.id] = true);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ar
+                                      ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
+                                      : 'Logged ${meal.titleText('en')} as done',
+                                ),
+                                action: SnackBarAction(
+                                  label: ar ? 'تراجع' : 'Undo',
+                                  onPressed: () => updateLog(
+                                    (l) => l.completedMeals[meal.id] = false,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        icon: const Icon(
+                          LucideIcons.check,
+                          color: DalinColors.lime,
+                          size: 16,
+                        ),
+                        label: Text(
+                          ar
+                              ? 'سجّل ${nextMeal.titleText('ar')}'
+                              : 'Log ${nextMeal.titleText('en')}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => EgyptianFoodSearchScreen(
+                            dateIso: _selectedDate,
                           ),
                         ),
-                      );
-                    }
-                  },
-                  icon: const Icon(
-                    LucideIcons.check,
-                    color: DalinColors.lime,
-                    size: 18,
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: DalinColors.limeSoft,
+                        foregroundColor: DalinColors.lime,
+                        side: BorderSide(
+                          color: DalinColors.lime.withValues(alpha: 0.35),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      icon: const Icon(Icons.search, size: 16),
+                      label: Text(
+                        ar ? 'طعام بالجرام' : 'Food by gram',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
-                  label: Text(
-                    ar
-                        ? 'سجّل ${nextMeal.titleText('ar')}'
-                        : 'Log ${nextMeal.titleText('en')}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ],
           ),
         ),

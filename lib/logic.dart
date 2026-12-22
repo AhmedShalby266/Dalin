@@ -8,21 +8,27 @@
 import 'data/seed_data.dart';
 import 'models.dart';
 
-/// Total estimated protein (g) and calories (kcal) logged from completed meals.
+/// Total estimated macros and calories logged from completed meals & custom foods.
 class LoggedNutrition {
   const LoggedNutrition({
     required this.proteinGrams,
     required this.calories,
+    this.carbsGrams = 0,
+    this.fatGrams = 0,
   });
 
   final int proteinGrams;
   final int calories;
+  final int carbsGrams;
+  final int fatGrams;
 }
 
-/// Sums protein and calories of all completed meals plus custom quick snacks for a given [DailyLog].
+/// Sums protein, carbs, fats, and calories of all completed meals plus custom foods for a given [DailyLog].
 LoggedNutrition dailyLoggedNutrition(DailyLog log) {
   var protein = 0;
   var calories = 0;
+  var carbs = 0;
+  var fat = 0;
   for (final template in mealTemplates) {
     if (log.completedMeals[template.id] == true && template.options.isNotEmpty) {
       final rawIdx = log.selectedOptions[template.id] ?? 0;
@@ -35,8 +41,15 @@ LoggedNutrition dailyLoggedNutrition(DailyLog log) {
   for (final extra in log.customMeals) {
     protein += extra.proteinGrams;
     calories += extra.calories;
+    carbs += extra.carbsGrams;
+    fat += extra.fatGrams;
   }
-  return LoggedNutrition(proteinGrams: protein, calories: calories);
+  return LoggedNutrition(
+    proteinGrams: protein,
+    calories: calories,
+    carbsGrams: carbs,
+    fatGrams: fat,
+  );
 }
 
 class DailyStepsPoint {

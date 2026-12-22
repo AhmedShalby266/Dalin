@@ -779,17 +779,29 @@ class AppState extends ChangeNotifier {
     String dateIso, {
     required String name,
     int proteinGrams = 0,
+    int carbsGrams = 0,
+    int fatGrams = 0,
     int calories = 0,
+    double? grams,
+    String mealSlot = 'snack',
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
+    const validSlots = {'breakfast', 'lunch', 'dinner', 'snack'};
+    final safeSlot = validSlots.contains(mealSlot) ? mealSlot : 'snack';
     await updateDailyLog(journeyId, dateIso, (log) {
       log.customMeals.add(
         CustomMealEntry(
           id: 'cm-${DateTime.now().microsecondsSinceEpoch}',
           name: trimmed,
           proteinGrams: proteinGrams.clamp(0, 300),
-          calories: calories.clamp(0, 4000),
+          carbsGrams: carbsGrams.clamp(0, 600),
+          fatGrams: fatGrams.clamp(0, 300),
+          calories: calories.clamp(0, 5000),
+          grams: (grams != null && grams.isFinite && grams > 0)
+              ? grams.clamp(1.0, 5000.0)
+              : null,
+          mealSlot: safeSlot,
         ),
       );
     });
