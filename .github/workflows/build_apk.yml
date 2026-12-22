@@ -10,6 +10,14 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: dalin-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   build-apk:
     name: Test & Build Release APK
@@ -35,10 +43,16 @@ jobs:
         run: flutter pub get
 
       - name: Run unit & widget tests
-        run: flutter test
+        id: tests
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded 2>&1 | tee test_output.log
 
       - name: Build Android Release APK
-        run: flutter build apk --release
+        id: build
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build_output.log
 
       - name: Upload Dalin APK artifact
         uses: actions/upload-artifact@v4
@@ -47,3 +61,16 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
           if-no-files-found: error
+
+      - name: Report failure log on PR
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG_FILE="test_output.log"
+          if [ -f build_output.log ]; then LOG_FILE="build_output.log"; fi
+          TAIL=$(tail -n 60 "$LOG_FILE" 2>/dev/null || echo "No log file captured")
+          gh pr comment "${{ github.event.pull_request.number }}" --body "### CI Failure Log (\`$LOG_FILE\`)
+          \`\`\`
+          $TAIL
+          \`\`\`"
