@@ -7,8 +7,8 @@ enum DalinStyle { classic, minimal, express }
 
 class ThemePrefs extends ChangeNotifier {
   DalinStyle style = DalinStyle.express;
-  ThemeMode themeMode = ThemeMode.dark; // AMOLED pure black (#000000) default
-  Color accent = const Color(0xFFFF7A45); // Sunset Coral-Orange default
+  ThemeMode themeMode = ThemeMode.light; // Warm Cream Light (#FAF6F0) default
+  Color accent = const Color(0xFFFF6B35); // Sunset Coral-Orange default
   String? backgroundPath;
 
   bool get isDarkMode => themeMode == ThemeMode.dark;
@@ -39,9 +39,9 @@ class ThemePrefs extends ChangeNotifier {
     );
     final rawMode = p.getString('dalin_theme_mode');
     t.themeMode = switch (rawMode) {
-      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
       'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
+      _ => ThemeMode.light,
     };
     final a = p.getInt('streak_accent');
     if (a != null) t.accent = Color(a);

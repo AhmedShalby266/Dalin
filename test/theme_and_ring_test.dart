@@ -1,3 +1,4 @@
+import 'package:dalin/streak/theme_prefs.dart';
 import 'package:dalin/theme/app_theme.dart';
 import 'package:dalin/widgets/animated_calorie_ring.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTheme AMOLED Dark & Warm Light', () {
+    test('ThemePrefs defaults to Warm Light mode', () {
+      final prefs = ThemePrefs();
+      expect(prefs.themeMode, ThemeMode.light);
+    });
+
     test('AMOLED dark mode uses pure #000000 background and warm sunset accent', () {
       final dark = AppTheme.amoledDark(isArabic: true);
       expect(dark.brightness, Brightness.dark);

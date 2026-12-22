@@ -34,21 +34,21 @@ void main() async {
   );
 }
 
-/// Design Tokens: True AMOLED Pure Black (#000000) + Warm Sunset Orange (#FF7A45)
-/// & Vibrant Emerald (#22C58B). Legacy names preserved for backward compatibility
-/// while new and updated screens also read `AppTheme.tokens(context)` for Light/Dark switching.
+/// Design Tokens: Warm Cream Light (#FAF6F0) + Sunset Coral-Orange (#FF6B35)
+/// & Vibrant Emerald (#10B981) as the default identity. Screens also read
+/// `AppTheme.tokens(context)` for instant AMOLED Dark (#000000) switching.
 class DalinColors {
-  static const bg = AppPalette.darkBg; // #000000 Pure AMOLED
-  static const surface = AppPalette.darkSurface; // #0E100F
-  static const surfaceElevated = AppPalette.darkSurfaceElevated; // #171B19
-  static const textPrimary = AppPalette.darkTextPrimary; // #F8F6F2
-  static const textSecondary = AppPalette.darkTextSecondary; // #A5ABA7
-  static const textMuted = AppPalette.darkTextMuted; // #6D7570
-  static const lime = AppPalette.primaryDark; // #FF7A45 Sunset Coral-Orange
-  static const limeSoft = AppPalette.primarySoftDark; // 14% warm tint
-  static const onLime = AppPalette.onPrimaryDark; // #0A0A0A
-  static const emerald = AppPalette.emeraldDark; // #22C58B Vibrant Emerald
-  static const emeraldSoft = AppPalette.emeraldSoftDark;
+  static const bg = AppPalette.lightBg; // #FAF6F0 Warm Cream Beige
+  static const surface = AppPalette.lightSurface; // #FFFFFF Crisp Warm White
+  static const surfaceElevated = AppPalette.lightSurfaceElevated; // #F2EBE0
+  static const textPrimary = AppPalette.lightTextPrimary; // #1C1917 Espresso Ink
+  static const textSecondary = AppPalette.lightTextSecondary; // #57534E
+  static const textMuted = AppPalette.lightTextMuted; // #8C857B
+  static const lime = AppPalette.primaryLight; // #FF6B35 Sunset Coral-Orange
+  static const limeSoft = AppPalette.primarySoftLight; // 10% warm tint
+  static const onLime = AppPalette.onPrimaryLight; // #FFFFFF
+  static const emerald = AppPalette.emeraldLight; // #10B981 Vibrant Emerald
+  static const emeraldSoft = AppPalette.emeraldSoftLight;
   static const amber = AppPalette.amber; // #F59E0B Warm Amber
   static const danger = AppPalette.danger;
   static const dangerSoft = AppPalette.dangerSoft;
@@ -59,17 +59,17 @@ class DalinColors {
   static const mintSoft = emeraldSoft;
   static const blue = AppPalette.emeraldLight;
   static const ink = textPrimary;
-  static const body = Color(0xFFEAE7E1);
+  static const body = textSecondary;
   static const muted = textSecondary;
-  static const border = AppPalette.darkBorder; // #242926
+  static const border = AppPalette.lightBorder; // #E6DDD0
   static const scaffold = bg;
-  static const sky = Color(0xFF38BDF8);
+  static const sky = Color(0xFF0284C7);
   static const glass = surface;
   static const glassBorder = border;
   static const card = surface;
   static const onGold = onLime;
   static const coral = lime;
-  static const coralDark = AppPalette.primaryLight;
+  static const coralDark = Color(0xFFE55320);
   static const green = emerald;
 
   static const gradient = LinearGradient(
