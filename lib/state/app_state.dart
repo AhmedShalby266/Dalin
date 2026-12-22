@@ -32,6 +32,7 @@ class AppState extends ChangeNotifier {
     CalculatorProfile? calculatorProfile,
     FastingConfig? fasting,
     List<ShoppingItem>? shoppingList,
+    List<String>? favoriteFoodIds,
     this.sleepGoalMinutes = 480,
     this.bedtimeHour = 22,
     this.bedtimeMinute = 30,
@@ -43,9 +44,19 @@ class AppState extends ChangeNotifier {
         calculatorProfile = calculatorProfile ?? CalculatorProfile(),
         fasting = fasting ?? FastingConfig(),
         _shoppingList =
-            shoppingList ?? defaultShoppingItems(ar: language == 'ar');
+            shoppingList ?? defaultShoppingItems(ar: language == 'ar'),
+        _favoriteFoodIds = List<String>.from(
+          favoriteFoodIds ?? defaultFavoriteFoodIds,
+        );
 
   static const String storageKey = 'dalin_state_v1';
+  static const List<String> defaultFavoriteFoodIds = [
+    'eg_foul_plain',
+    'eg_baladi_bread',
+    'eg_boiled_egg',
+    'eg_qareesh',
+    'eg_chicken_breast',
+  ];
 
   final List<Journey> _journeys;
   String selectedJourneyId;
@@ -58,6 +69,7 @@ class AppState extends ChangeNotifier {
   final CalculatorProfile calculatorProfile;
   final FastingConfig fasting;
   final List<ShoppingItem> _shoppingList;
+  final List<String> _favoriteFoodIds;
 
   // Sleep & BP tracker preferences.
   int sleepGoalMinutes;
@@ -71,6 +83,10 @@ class AppState extends ChangeNotifier {
 
   List<ShoppingItem> get shoppingList =>
       List<ShoppingItem>.unmodifiable(_shoppingList);
+
+  List<String> get favoriteFoodIds => List<String>.unmodifiable(_favoriteFoodIds);
+
+  bool isFavoriteFood(String foodId) => _favoriteFoodIds.contains(foodId);
 
   Strings get strings => Strings(language);
 
@@ -102,6 +118,10 @@ class AppState extends ChangeNotifier {
                       : Map<String, dynamic>.from(e as Map)))
                   .toList()
               : defaultShoppingItems(ar: lang == 'ar');
+          final rawFavs = data['favoriteFoodIds'] as List?;
+          final favs = rawFavs != null
+              ? rawFavs.map((e) => e.toString()).toList()
+              : null;
           final rawModules = data['healthModules'];
           final modules = HealthModulesConfig.fromJson(
             rawModules is Map<String, dynamic>
@@ -140,6 +160,7 @@ class AppState extends ChangeNotifier {
             calculatorProfile: profile,
             fasting: fastingCfg,
             shoppingList: shopping,
+            favoriteFoodIds: favs,
             sleepGoalMinutes:
                 (data['sleepGoalMinutes'] as num?)?.toInt() ?? 480,
             bedtimeHour: (data['bedtimeHour'] as num?)?.toInt() ?? 22,
@@ -176,6 +197,7 @@ class AppState extends ChangeNotifier {
       'calculatorProfile': calculatorProfile.toJson(),
       'fasting': fasting.toJson(),
       'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
+      'favoriteFoodIds': _favoriteFoodIds,
       'sleepGoalMinutes': sleepGoalMinutes,
       'bedtimeHour': bedtimeHour,
       'bedtimeMinute': bedtimeMinute,
@@ -815,6 +837,71 @@ class AppState extends ChangeNotifier {
     await updateDailyLog(journeyId, dateIso, (log) {
       log.customMeals.removeWhere((e) => e.id == mealId);
     });
+  }
+
+  Future<void> toggleFavoriteFood(String foodId) async {
+    if (_favoriteFoodIds.contains(foodId)) {
+      _favoriteFoodIds.remove(foodId);
+    } else {
+      _favoriteFoodIds.insert(0, foodId);
+    }
+    await _saveAndNotify();
+  }
+
+  String _previousDateIso(String dateIso) {
+    final parsed = DateTime.tryParse(dateIso) ?? DateTime.now();
+    return dateKey(DateTime(parsed.year, parsed.month, parsed.day - 1));
+  }
+
+  int yesterdayCustomMealsCount(String journeyId, String dateIso) {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return 0;
+    final prevKey = _previousDateIso(dateIso);
+    return _journeys[index].dailyLogs[prevKey]?.customMeals.length ?? 0;
+  }
+
+  /// Copies yesterday's logged custom foods into [dateIso], skipping items
+  /// with the same name & grams already present today. Returns number copied.
+  Future<int> copyYesterdayCustomMeals(
+    String journeyId,
+    String dateIso,
+  ) async {
+    final index = _journeys.indexWhere((e) => e.id == journeyId);
+    if (index < 0) return 0;
+    final journey = _journeys[index];
+    final prevKey = _previousDateIso(dateIso);
+    final prevMeals = journey.dailyLogs[prevKey]?.customMeals;
+    if (prevMeals == null || prevMeals.isEmpty) return 0;
+
+    final todayLog = journey.dailyLogs.putIfAbsent(dateIso, () => DailyLog());
+    final existingSigs = todayLog.customMeals
+        .map((m) => '${m.name}|${m.grams?.round() ?? 0}|${m.mealSlot}')
+        .toSet();
+
+    var copied = 0;
+    final baseTs = DateTime.now().microsecondsSinceEpoch;
+    for (final m in prevMeals) {
+      final sig = '${m.name}|${m.grams?.round() ?? 0}|${m.mealSlot}';
+      if (existingSigs.contains(sig)) continue;
+      todayLog.customMeals.add(
+        CustomMealEntry(
+          id: 'cm-${baseTs + copied}',
+          name: m.name,
+          proteinGrams: m.proteinGrams,
+          carbsGrams: m.carbsGrams,
+          fatGrams: m.fatGrams,
+          calories: m.calories,
+          grams: m.grams,
+          mealSlot: m.mealSlot,
+        ),
+      );
+      existingSigs.add(sig);
+      copied++;
+    }
+    if (copied > 0) {
+      await _saveAndNotify();
+    }
+    return copied;
   }
 
   // ---------- export / import (current journey only) ----------

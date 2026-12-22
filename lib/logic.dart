@@ -146,6 +146,101 @@ WeeklyStepsSummary computeWeeklyStepsSummary(
   );
 }
 
+class DailyNutritionPoint {
+  const DailyNutritionPoint({
+    required this.dateIso,
+    required this.weekday,
+    required this.calories,
+    required this.proteinGrams,
+    required this.carbsGrams,
+    required this.fatGrams,
+    required this.isToday,
+    required this.onTarget,
+  });
+
+  final String dateIso;
+  final int weekday; // 1 = Mon .. 7 = Sun
+  final int calories;
+  final int proteinGrams;
+  final int carbsGrams;
+  final int fatGrams;
+  final bool isToday;
+  final bool onTarget;
+}
+
+class WeeklyNutritionSummary {
+  const WeeklyNutritionSummary({
+    required this.days,
+    required this.avgCalories,
+    required this.avgProtein,
+    required this.daysOnTarget,
+    required this.loggedDays,
+    required this.targetCalories,
+  });
+
+  final List<DailyNutritionPoint> days;
+  final int avgCalories;
+  final int avgProtein;
+  final int daysOnTarget;
+  final int loggedDays;
+  final int targetCalories;
+}
+
+/// Computes a 7-day calories and macros summary ending on [now].
+WeeklyNutritionSummary computeWeeklyNutritionSummary(
+  Journey journey, {
+  required int targetCalories,
+  DateTime? now,
+}) {
+  final ref = now ?? DateTime.now();
+  final today = DateTime(ref.year, ref.month, ref.day);
+  final safeTarget = targetCalories > 0 ? targetCalories : 2000;
+  final days = <DailyNutritionPoint>[];
+
+  var totalKcal = 0;
+  var totalProtein = 0;
+  var loggedDays = 0;
+  var daysOnTarget = 0;
+
+  for (var offset = 6; offset >= 0; offset--) {
+    final d = today.subtract(Duration(days: offset));
+    final key = dateKey(d);
+    final log = journey.dailyLogs[key];
+    final nut = log != null
+        ? dailyLoggedNutrition(log)
+        : const LoggedNutrition(proteinGrams: 0, calories: 0);
+    final hasData = nut.calories > 0 || nut.proteinGrams > 0;
+    final onTarget = hasData && nut.calories <= safeTarget + 100;
+    if (hasData) {
+      totalKcal += nut.calories;
+      totalProtein += nut.proteinGrams;
+      loggedDays++;
+      if (onTarget) daysOnTarget++;
+    }
+    days.add(
+      DailyNutritionPoint(
+        dateIso: key,
+        weekday: d.weekday,
+        calories: nut.calories,
+        proteinGrams: nut.proteinGrams,
+        carbsGrams: nut.carbsGrams,
+        fatGrams: nut.fatGrams,
+        isToday: offset == 0,
+        onTarget: onTarget,
+      ),
+    );
+  }
+
+  return WeeklyNutritionSummary(
+    days: days,
+    avgCalories: loggedDays > 0 ? (totalKcal / loggedDays).round() : 0,
+    avgProtein: loggedDays > 0 ? (totalProtein / loggedDays).round() : 0,
+    daysOnTarget: daysOnTarget,
+    loggedDays: loggedDays,
+    targetCalories: safeTarget,
+  );
+}
+
 class FastingProgress {
   const FastingProgress({
     required this.isFasting,

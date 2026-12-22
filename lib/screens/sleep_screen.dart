@@ -185,7 +185,7 @@ class _SleepScreenState extends State<SleepScreen> {
                 const SizedBox(height: 18),
                 Text(
                   ar ? 'سجّل نوم امبارح' : 'Log last night’s sleep',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: DalinColors.textPrimary,
@@ -195,7 +195,7 @@ class _SleepScreenState extends State<SleepScreen> {
                 Center(
                   child: Text(
                     '${formatDurationHm(minutes)} ${ar ? 'ساعة' : 'hrs'}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.lime,
@@ -217,7 +217,7 @@ class _SleepScreenState extends State<SleepScreen> {
                 const SizedBox(height: 8),
                 Text(
                   ar ? 'جودة النوم' : 'Sleep quality',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: DalinColors.textSecondary,
@@ -296,7 +296,7 @@ class _SleepScreenState extends State<SleepScreen> {
         actions: [
           IconButton(
             tooltip: ar ? 'مزامنة من Health Connect' : 'Sync from Health Connect',
-            icon: const Icon(Icons.sync, size: 20, color: DalinColors.lime),
+            icon: Icon(Icons.sync, size: 20, color: DalinColors.lime),
             onPressed: () async {
               final res = await state.syncSleepAndWeightFromHealthConnect(
                 journey.id,
@@ -334,7 +334,7 @@ class _SleepScreenState extends State<SleepScreen> {
             children: [
               Text(
                 ar ? 'النوم' : 'Sleep',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -343,7 +343,7 @@ class _SleepScreenState extends State<SleepScreen> {
               const SizedBox(height: 4),
               Text(
                 ar ? 'آخر 7 ليالي' : 'Last 7 nights',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                 ),
@@ -357,7 +357,7 @@ class _SleepScreenState extends State<SleepScreen> {
                     // Hero duration
                     Text(
                       ar ? 'نوم امبارح' : 'Last logged night',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: DalinColors.textSecondary,
                       ),
@@ -372,7 +372,7 @@ class _SleepScreenState extends State<SleepScreen> {
                         children: [
                           Text(
                             latest == null ? '—:—' : formatDurationHm(heroMinutes),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 52,
                               height: 1.05,
                               fontWeight: FontWeight.w800,
@@ -383,7 +383,7 @@ class _SleepScreenState extends State<SleepScreen> {
                           const SizedBox(width: 10),
                           Text(
                             ar ? 'ساعة' : 'hrs',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               color: DalinColors.textSecondary,
                             ),
@@ -399,7 +399,7 @@ class _SleepScreenState extends State<SleepScreen> {
                         minHeight: 7,
                         backgroundColor: DalinColors.surfaceElevated,
                         valueColor:
-                            const AlwaysStoppedAnimation(DalinColors.lime),
+                            AlwaysStoppedAnimation(DalinColors.lime),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -408,7 +408,7 @@ class _SleepScreenState extends State<SleepScreen> {
                       children: [
                         Text(
                           ar ? 'الهدف $goalHours ساعات' : 'Goal $goalHours hrs',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                             fontFeatures: _tabular,
@@ -418,7 +418,7 @@ class _SleepScreenState extends State<SleepScreen> {
                           latest == null
                               ? (ar ? 'اضغط لتسجيل أول ليلة' : 'Tap to log first night')
                               : _qualityLabel(latest.quality, ar),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                           ),
@@ -507,7 +507,7 @@ class _SleepScreenState extends State<SleepScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.bed_outlined,
                               color: DalinColors.lime,
                               size: 24,
@@ -519,7 +519,7 @@ class _SleepScreenState extends State<SleepScreen> {
                                 children: [
                                   Text(
                                     ar ? 'وقت النوم' : 'Bedtime',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                       color: DalinColors.textPrimary,
@@ -530,7 +530,7 @@ class _SleepScreenState extends State<SleepScreen> {
                                     ar
                                         ? 'المقترح الليلة (اضغط للتعديل)'
                                         : 'Suggested tonight (tap to edit)',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       color: DalinColors.textSecondary,
                                     ),
@@ -540,7 +540,7 @@ class _SleepScreenState extends State<SleepScreen> {
                             ),
                             Text(
                               bedtimeLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: DalinColors.textPrimary,
@@ -551,7 +551,7 @@ class _SleepScreenState extends State<SleepScreen> {
                         ),
                       ),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                   ],
                 ),
               ),
@@ -580,7 +580,7 @@ class _SleepScreenState extends State<SleepScreen> {
               Text(
                 ar ? 'قبل النوم بساعة' : '1 hour before bedtime',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),

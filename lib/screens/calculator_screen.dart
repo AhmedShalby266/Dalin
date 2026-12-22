@@ -283,7 +283,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.ink,
@@ -292,7 +292,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               if (subtitle != null)
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: DalinColors.muted,
                   ),
@@ -329,7 +329,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (selected) ...[
-              const Icon(
+              Icon(
                 LucideIcons.check,
                 size: 15,
                 color: DalinColors.onGold,
@@ -366,7 +366,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: DalinColors.muted,
@@ -379,7 +379,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.number,
           onChanged: (_) => setState(() {}),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: DalinColors.ink,
@@ -391,18 +391,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             suffixText: unit,
-            suffixStyle: const TextStyle(
+            suffixStyle: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: DalinColors.muted,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: DalinColors.glassBorder),
+              borderSide: BorderSide(color: DalinColors.glassBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(
+              borderSide: BorderSide(
                 color: DalinColors.mint,
                 width: 1.5,
               ),
@@ -424,7 +424,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
       child: Text(
         message,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           height: 1.5,
           color: DalinColors.muted,
@@ -454,7 +454,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.muted,
@@ -478,7 +478,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: DalinColors.muted,
               ),
@@ -547,7 +547,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       color: DalinColors.onGold.withAlpha(32),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       LucideIcons.flame,
                       color: DalinColors.onGold,
                       size: 22,
@@ -562,7 +562,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           ar
                               ? 'السعرات المستهدفة يوميًا'
                               : 'Daily Target Calories',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
                             color: DalinColors.onGold,
@@ -587,7 +587,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 children: [
                   Text(
                     '$targetCalories',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 44,
                       height: 1.0,
                       fontWeight: FontWeight.w900,
@@ -636,7 +636,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.heartPulse,
                           color: DalinColors.mintDark,
                           size: 18,
@@ -647,7 +647,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                             ar ? 'الحرق الأساسي (BMR)' : 'BMR',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: DalinColors.muted,
@@ -659,7 +659,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     const SizedBox(height: 8),
                     Text(
                       '${bmrValue.round()}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         color: DalinColors.ink,
@@ -667,7 +667,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                     Text(
                       kcalUnit,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: DalinColors.muted,
                       ),
@@ -685,7 +685,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.utensils,
                           color: DalinColors.mint,
                           size: 18,
@@ -696,7 +696,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                             ar ? 'سعرات الثبات' : 'Maintenance',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: DalinColors.muted,
@@ -708,7 +708,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     const SizedBox(height: 8),
                     Text(
                       '$maintValue',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         color: DalinColors.ink,
@@ -716,7 +716,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                     Text(
                       kcalUnit,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: DalinColors.muted,
                       ),
@@ -781,7 +781,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               value: (bodyFatPct / 100).clamp(0.0, 1.0),
               minHeight: 7,
               backgroundColor: const Color(0xFF1E2126),
-              valueColor: const AlwaysStoppedAnimation(DalinColors.mint),
+              valueColor: AlwaysStoppedAnimation(DalinColors.mint),
             ),
           ),
         ],
@@ -831,7 +831,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               LucideIcons.check,
               color: DalinColors.mintDark,
               size: 20,
@@ -842,7 +842,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 ar
                     ? 'الوزن الحالي يطابق الوزن المستهدف بالفعل.'
                     : 'Your current weight already matches your target weight.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.ink,
@@ -889,7 +889,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       LucideIcons.calendarCheck,
                       color: DalinColors.mint,
                       size: 18,
@@ -898,7 +898,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     Expanded(
                       child: Text(
                         ar ? 'تاريخ الوصول المتوقع' : 'Expected arrival date',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: DalinColors.muted,
                         ),
@@ -906,7 +906,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                     Text(
                       _formatDate(arrival, ar),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: DalinColors.ink,
@@ -917,7 +917,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       LucideIcons.trendingDown,
                       color: DalinColors.mintDark,
                       size: 18,
@@ -926,7 +926,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     Expanded(
                       child: Text(
                         ar ? 'متوسط التغير الأسبوعي' : 'Average weekly change',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: DalinColors.muted,
                         ),
@@ -934,7 +934,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                     Text(
                       '$sign${avgChange.toStringAsFixed(2)} ${ar ? 'كجم/أسبوع' : 'kg/wk'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: DalinColors.mintDark,
@@ -1001,7 +1001,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 Expanded(
                   child: Text(
                     ar ? 'الوزن ($kgUnit)' : 'Weight ($kgUnit)',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.muted,
@@ -1010,7 +1010,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 ),
                 Text(
                   ar ? 'السعرات المستهدفة' : 'Target calories',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     color: DalinColors.muted,
@@ -1019,7 +1019,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ],
             ),
           ),
-          const Divider(color: DalinColors.glassBorder, height: 12),
+          Divider(color: DalinColors.glassBorder, height: 12),
           for (final entry in weightTable.entries)
             _buildTableRow(
               ar: ar,
@@ -1076,7 +1076,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                     child: Text(
                       ar ? 'الأقرب' : 'Closest',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
                         color: DalinColors.onGold,
@@ -1228,7 +1228,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     final cmUnit = ar ? 'سم' : 'cm';
 
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: DalinColors.backdrop),
+      decoration: BoxDecoration(gradient: DalinColors.backdrop),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -1245,7 +1245,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ),
           title: Row(
             children: [
-              const Icon(
+              Icon(
                 LucideIcons.calculator,
                 color: DalinColors.mintDark,
                 size: 20,
@@ -1256,7 +1256,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   ar ? 'حاسبة السعرات والدهون' : 'Calorie & Fat Calculator',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: DalinColors.ink,
@@ -1282,7 +1282,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 ar
                     ? 'ملحوظة: القيم الافتراضية للتجربة وتُعدّل حسب بيانات كل شخص، وجميع النتائج تقديرية.'
                     : 'Note: Default values are for trial and should be adjusted to your own data. All results are estimates.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.5,
                   color: DalinColors.muted,
@@ -1306,7 +1306,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   const SizedBox(height: 14),
                   Text(
                     ar ? 'الجنس' : 'Sex',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.muted,
@@ -1540,7 +1540,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.lime,
@@ -1551,7 +1551,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: DalinColors.textSecondary,
                 ),
@@ -1585,7 +1585,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               value: (metrics.goalPercent / 100).clamp(0.0, 1.0),
               minHeight: 7,
               backgroundColor: DalinColors.surfaceElevated,
-              valueColor: const AlwaysStoppedAnimation(DalinColors.lime),
+              valueColor: AlwaysStoppedAnimation(DalinColors.lime),
             ),
           ),
           const SizedBox(height: 6),
@@ -1593,7 +1593,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ar
                 ? '${metrics.goalPercent}% من الهدف اليومي (${metrics.dailyGoal} خطوة)'
                 : '${metrics.goalPercent}% of daily goal (${metrics.dailyGoal} steps)',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: DalinColors.textSecondary,
             ),
@@ -1622,7 +1622,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ar
                 ? 'لحرق 300 سعرة إضافية تحتاج حوالي $steps300 خطوة بوزنك الحالي.'
                 : 'To burn ~300 extra kcal at your weight, aim for ~$steps300 steps.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.45,
               color: DalinColors.textMuted,

@@ -165,6 +165,59 @@ void main() {
       expect(logged.carbsGrams, 75);
       expect(logged.fatGrams, 2);
     });
+
+    test('computeWeeklyNutritionSummary calculates 7-day averages & days on target', () {
+      final now = DateTime(2026, 12, 22);
+      final journey = Journey(
+        id: 'j-test',
+        name: 'أحمد',
+        startWeight: 90,
+        startDate: '2026-12-01',
+        targetWeight: 80,
+        dailyLogs: {
+          '2026-12-20': DailyLog(
+            customMeals: [
+              CustomMealEntry(
+                id: 'm1',
+                name: 'يوم متزن',
+                proteinGrams: 110,
+                calories: 1900,
+              ),
+            ],
+          ),
+          '2026-12-21': DailyLog(
+            customMeals: [
+              CustomMealEntry(
+                id: 'm2',
+                name: 'يوم أعلى من الهدف',
+                proteinGrams: 90,
+                calories: 2500,
+              ),
+            ],
+          ),
+          '2026-12-22': DailyLog(
+            customMeals: [
+              CustomMealEntry(
+                id: 'm3',
+                name: 'النهارده',
+                proteinGrams: 130,
+                calories: 2050,
+              ),
+            ],
+          ),
+        },
+      );
+      final summary = computeWeeklyNutritionSummary(
+        journey,
+        targetCalories: 2100,
+        now: now,
+      );
+      expect(summary.days.length, 7);
+      expect(summary.loggedDays, 3);
+      expect(summary.daysOnTarget, 2);
+      expect(summary.avgCalories, 2150);
+      expect(summary.avgProtein, 110);
+    });
   });
 
   group('EgyptianFoodSearchScreen widget', () {

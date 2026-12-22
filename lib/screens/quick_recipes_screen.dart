@@ -88,7 +88,7 @@ class QuickRecipesScreen extends StatelessWidget {
                       children: [
                         Text(
                           recipe.titleText(lang),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                             color: DalinColors.textPrimary,
@@ -99,7 +99,7 @@ class QuickRecipesScreen extends StatelessWidget {
                           ar
                               ? '${recipe.minutes} دقيقة · ${recipe.calories} سعرة · ${recipe.proteinGrams} جم بروتين'
                               : '${recipe.minutes} min · ${recipe.calories} kcal · ${recipe.proteinGrams} g protein',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.lime,
                             fontWeight: FontWeight.w600,
@@ -114,7 +114,7 @@ class QuickRecipesScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 ar ? 'المكونات' : 'Ingredients',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.textPrimary,
@@ -127,7 +127,7 @@ class QuickRecipesScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: 5),
                         child: Icon(
                           LucideIcons.check,
@@ -139,7 +139,7 @@ class QuickRecipesScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             height: 1.45,
                             color: DalinColors.body,
@@ -153,7 +153,7 @@ class QuickRecipesScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Text(
                 ar ? 'طريقة التحضير' : 'Steps',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.textPrimary,
@@ -177,7 +177,7 @@ class QuickRecipesScreen extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(
                           '${i + 1}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: DalinColors.lime,
@@ -189,7 +189,7 @@ class QuickRecipesScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           steps[i],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             height: 1.5,
                             color: DalinColors.body,
@@ -280,7 +280,7 @@ class QuickRecipesScreen extends StatelessWidget {
             children: [
               Text(
                 ar ? 'وصفات سريعة' : 'Quick recipes',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -289,7 +289,7 @@ class QuickRecipesScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 ar ? 'عالية البروتين' : 'High protein & budget-friendly',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                 ),
@@ -300,7 +300,7 @@ class QuickRecipesScreen extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   itemCount: quickRecipes.length,
                   separatorBuilder: (_, __) =>
-                      const Divider(color: DalinColors.border, height: 1),
+                      Divider(color: DalinColors.border, height: 1),
                   itemBuilder: (context, i) {
                     final r = quickRecipes[i];
                     return InkWell(
@@ -325,7 +325,7 @@ class QuickRecipesScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     r.titleText(lang),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                       color: DalinColors.textPrimary,
@@ -336,7 +336,7 @@ class QuickRecipesScreen extends StatelessWidget {
                                     ar
                                         ? '${r.minutes} دقيقة · ${r.calories} سعرة'
                                         : '${r.minutes} min · ${r.calories} kcal',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       color: DalinColors.textSecondary,
                                       fontFeatures: _tabular,
@@ -353,7 +353,7 @@ class QuickRecipesScreen extends StatelessWidget {
                                   ar
                                       ? '${r.proteinGrams} جم'
                                       : '${r.proteinGrams} g',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
                                     color: DalinColors.textPrimary,
@@ -362,7 +362,7 @@ class QuickRecipesScreen extends StatelessWidget {
                                 ),
                                 Text(
                                   ar ? 'بروتين' : 'protein',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     color: DalinColors.textSecondary,
                                   ),
@@ -399,7 +399,7 @@ class QuickRecipesScreen extends StatelessWidget {
               Text(
                 ar ? 'مكوناتها عندك في البيت' : 'Simple everyday ingredients',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),

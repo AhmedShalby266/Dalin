@@ -202,7 +202,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.sync,
                           color: DalinColors.lime,
                           size: 22,
@@ -215,7 +215,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                           children: [
                             Text(
                               'Health Connect',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: DalinColors.textPrimary,
@@ -236,7 +236,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                         ),
                       ),
                       if (connected)
-                        const Icon(
+                        Icon(
                           LucideIcons.checkCircle2,
                           color: DalinColors.lime,
                           size: 20,
@@ -248,7 +248,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                     ar
                         ? 'دالين بيقرأ الخطوات + المسافة بالكيلومتر + السعرات النشطة + نوم آخر ليلة + آخر وزن مسجّل من Health Connect عشان أرقامك ونسبة الكيلومترات تبقى مطابقة 100% لـ Samsung Health أو Google Fit.'
                         : 'Dalin reads steps, exact distance (km), active calories, last night’s sleep, and latest weight directly from Health Connect so your numbers match Samsung Health or Google Fit 1:1.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.5,
                       color: DalinColors.textSecondary,
@@ -256,14 +256,14 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                   ),
                   if (todayLog.stepsSource != null) ...[
                     const SizedBox(height: 12),
-                    const Divider(height: 1, color: DalinColors.border),
+                    Divider(height: 1, color: DalinColors.border),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           ar ? 'آخر مصدر لخطوات النهارده' : 'Today’s synced source',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: DalinColors.textSecondary,
                           ),
@@ -273,7 +273,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                             todayLog.stepsSource,
                             ar: ar,
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: DalinColors.lime,
@@ -288,7 +288,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                         children: [
                           Text(
                             ar ? 'المسافة المتزامنة النهارده' : 'Synced distance today',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: DalinColors.textSecondary,
                             ),
@@ -297,7 +297,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                             ar
                                 ? '${todayLog.steps} خطوة · ${todayLog.syncedDistanceKm!.toStringAsFixed(2)} كم'
                                 : '${todayLog.steps} steps · ${todayLog.syncedDistanceKm!.toStringAsFixed(2)} km',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: DalinColors.textPrimary,
@@ -317,7 +317,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                       minimumSize: const Size.fromHeight(50),
                     ),
                     icon: _syncing
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
@@ -382,7 +382,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                     onChanged: (v) => state.setHealthConnectAutoSync(v),
                     title: Text(
                       ar ? 'مزامنة تلقائية عند فتح التطبيق' : 'Auto-sync on app open',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.textPrimary,
@@ -392,18 +392,18 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                       ar
                           ? 'يسحب أحدث خطوات وكيلومترات تلقائياً من Health Connect'
                           : 'Automatically refresh steps & km from Health Connect',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: DalinColors.textSecondary,
                       ),
                     ),
                   ),
-                  const Divider(height: 1, color: DalinColors.border),
+                  Divider(height: 1, color: DalinColors.border),
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.footprints,
                           color: DalinColors.lime,
                           size: 20,
@@ -417,7 +417,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                                 ar
                                     ? 'نسبة الخطوات للكيلومتر'
                                     : 'Steps-to-km ratio',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                   color: DalinColors.textPrimary,
@@ -432,7 +432,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                                     : (ar
                                         ? 'يتعاير تلقائياً بعد أول مزامنة (حالياً محسوب من طولك)'
                                         : 'Auto-calibrates on first sync (currently height-based)'),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: DalinColors.textSecondary,
                                   fontFeatures: _tabular,
@@ -471,7 +471,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                     ar
                         ? 'تطبيقات الخطوات المدعومة'
                         : 'Supported fitness apps',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -486,7 +486,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                         ? 'من Samsung Health: الإعدادات ← Health Connect ← السماح للخطوات والمسافة.'
                         : 'In Samsung Health: Settings → Health Connect → Allow steps & distance.',
                   ),
-                  const Divider(height: 20, color: DalinColors.border),
+                  Divider(height: 20, color: DalinColors.border),
                   _appGuideRow(
                     title: 'Google Fit',
                     installed: hasGoogleFit,
@@ -527,7 +527,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -537,7 +537,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                     const SizedBox(width: 8),
                     Text(
                       ar ? 'مثبّت' : 'Installed',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.lime,
@@ -549,7 +549,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
               const SizedBox(height: 3),
               Text(
                 stepsHint,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.45,
                   color: DalinColors.textSecondary,

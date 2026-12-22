@@ -80,7 +80,7 @@ class ShoppingListScreen extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(
                   ar ? 'أضف صنف جديد' : 'Add shopping item',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: DalinColors.textPrimary,
@@ -166,7 +166,7 @@ class ShoppingListScreen extends StatelessWidget {
             children: [
               Text(
                 ar ? 'قائمة التسوق' : 'Shopping list',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -175,7 +175,7 @@ class ShoppingListScreen extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 weekLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                 ),
@@ -188,7 +188,7 @@ class ShoppingListScreen extends StatelessWidget {
                           ar
                               ? 'القائمة فاضية — أضف أول صنف تحت'
                               : 'Your list is empty — add your first item below',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: DalinColors.textSecondary,
                           ),
@@ -197,7 +197,7 @@ class ShoppingListScreen extends StatelessWidget {
                     : ListView.separated(
                         physics: const BouncingScrollPhysics(),
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => const Divider(
+                        separatorBuilder: (_, __) => Divider(
                           color: DalinColors.border,
                           height: 1,
                         ),
@@ -211,7 +211,7 @@ class ShoppingListScreen extends StatelessWidget {
                               padding:
                                   const EdgeInsetsDirectional.only(end: 16),
                               color: DalinColors.dangerSoft,
-                              child: const Icon(
+                              child: Icon(
                                 LucideIcons.trash2,
                                 color: DalinColors.danger,
                                 size: 20,
@@ -248,7 +248,7 @@ class ShoppingListScreen extends StatelessWidget {
                                       ),
                                       alignment: Alignment.center,
                                       child: item.checked
-                                          ? const Icon(
+                                          ? Icon(
                                               LucideIcons.check,
                                               size: 16,
                                               color: DalinColors.onLime,
@@ -263,7 +263,7 @@ class ShoppingListScreen extends StatelessWidget {
                                         children: [
                                           Text(
                                             item.name,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,
                                               color: DalinColors.textPrimary,
@@ -273,7 +273,7 @@ class ShoppingListScreen extends StatelessWidget {
                                             const SizedBox(height: 3),
                                             Text(
                                               item.quantity,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 13,
                                                 color:
                                                     DalinColors.textSecondary,
@@ -288,7 +288,7 @@ class ShoppingListScreen extends StatelessWidget {
                                       tooltip: ar ? 'حذف' : 'Delete',
                                       onPressed: () =>
                                           state.deleteShoppingItem(item.id),
-                                      icon: const Icon(
+                                      icon: Icon(
                                         LucideIcons.trash2,
                                         size: 17,
                                         color: DalinColors.textMuted,
@@ -327,7 +327,7 @@ class ShoppingListScreen extends StatelessWidget {
                     ? '$checkedCount من ${items.length} اتجابوا'
                     : '$checkedCount of ${items.length} bought',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                   fontFeatures: _tabular,

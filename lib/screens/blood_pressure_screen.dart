@@ -85,7 +85,7 @@ class BloodPressureScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   Text(
                     ar ? 'سجّل قياس ضغط جديد' : 'Log blood pressure reading',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.textPrimary,
@@ -291,7 +291,7 @@ class BloodPressureScreen extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.textPrimary,
@@ -300,7 +300,7 @@ class BloodPressureScreen extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: DalinColors.textSecondary,
                       ),
@@ -310,7 +310,7 @@ class BloodPressureScreen extends StatelessWidget {
               ),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -338,7 +338,7 @@ class BloodPressureScreen extends StatelessWidget {
             children: [
               Text(
                 ar ? 'ضغط الدم' : 'Blood pressure',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -349,7 +349,7 @@ class BloodPressureScreen extends StatelessWidget {
                 ar
                     ? 'متابعة بس، مش تشخيص'
                     : 'Personal tracking only, not medical diagnosis',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                 ),
@@ -361,7 +361,7 @@ class BloodPressureScreen extends StatelessWidget {
                   children: [
                     Text(
                       ar ? 'آخر قياس' : 'Latest reading',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: DalinColors.textSecondary,
                       ),
@@ -375,7 +375,7 @@ class BloodPressureScreen extends StatelessWidget {
                           latest == null
                               ? '—/—'
                               : '${latest.systolic}/${latest.diastolic}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 50,
                             height: 1.05,
                             fontWeight: FontWeight.w800,
@@ -386,7 +386,7 @@ class BloodPressureScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         Text(
                           ar ? 'مم زئبق' : 'mmHg',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             color: DalinColors.textSecondary,
                           ),
@@ -401,7 +401,7 @@ class BloodPressureScreen extends StatelessWidget {
                         minHeight: 7,
                         backgroundColor: DalinColors.surfaceElevated,
                         valueColor:
-                            const AlwaysStoppedAnimation(DalinColors.lime),
+                            AlwaysStoppedAnimation(DalinColors.lime),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -412,7 +412,7 @@ class BloodPressureScreen extends StatelessWidget {
                           latestDt == null
                               ? (ar ? 'لسه مفيش قياسات' : 'No readings yet')
                               : _formatTime(latestDt, ar),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                             fontFeatures: _tabular,
@@ -422,7 +422,7 @@ class BloodPressureScreen extends StatelessWidget {
                           latest == null
                               ? ''
                               : _contextLabel(latest.context, ar),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                           ),
@@ -438,14 +438,14 @@ class BloodPressureScreen extends StatelessWidget {
                           : '${weekEntries.length} readings',
                       value: avgSys == null ? '—' : '$avgSys/$avgDia',
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     metricRow(
                       icon: LucideIcons.calendarCheck,
                       title: ar ? 'قياسات الأسبوع' : 'Days this week',
                       subtitle: ar ? 'من 7 أيام' : 'of 7 days',
                       value: ar ? '$weekDaysCount أيام' : '$weekDaysCount days',
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     metricRow(
                       icon: Icons.alarm_outlined,
                       title: ar ? 'تذكير القياس' : 'Measurement reminder',
@@ -459,12 +459,12 @@ class BloodPressureScreen extends StatelessWidget {
                       ),
                       onTap: () => _configureReminder(context),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     if (entries.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text(
                         ar ? 'آخر القياسات المسجلة' : 'Recent readings',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: DalinColors.textPrimary,
@@ -477,7 +477,7 @@ class BloodPressureScreen extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             '${e.systolic}/${e.diastolic} ${ar ? 'مم زئبق' : 'mmHg'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: DalinColors.textPrimary,
                               fontFeatures: _tabular,
@@ -485,7 +485,7 @@ class BloodPressureScreen extends StatelessWidget {
                           ),
                           subtitle: Text(
                             '${dt != null ? _formatTime(dt, ar) : e.dateTimeIso} · ${_contextLabel(e.context, ar)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: DalinColors.textSecondary,
                             ),
@@ -495,7 +495,7 @@ class BloodPressureScreen extends StatelessWidget {
                               journey.id,
                               e.id,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               LucideIcons.trash2,
                               size: 17,
                               color: DalinColors.textMuted,
@@ -530,7 +530,7 @@ class BloodPressureScreen extends StatelessWidget {
               Text(
                 ar ? 'وإنت قاعد ومرتاح' : 'While seated and rested',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),

@@ -100,7 +100,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 const SizedBox(height: 16),
                 Text(
                   ar ? 'سجّل وزنك النهارده' : 'Log today’s weight',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: DalinColors.textPrimary,
@@ -111,7 +111,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   ar
                       ? 'الوزن بيتحدّث فوراً في رحلتك وحاسبة السعرات'
                       : 'Updates your journey and daily calorie target immediately',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: DalinColors.textSecondary,
                   ),
@@ -264,7 +264,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 const SizedBox(height: 18),
                 Text(
                   ar ? 'أضف مشي بالدقائق' : 'Log walking by minutes',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: DalinColors.textPrimary,
@@ -275,7 +275,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   ar
                       ? 'كل دقيقة مشي نشيط ≈ 100 خطوة تقريباً'
                       : '1 minute of brisk walking ≈ 100 steps',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: DalinColors.textSecondary,
                   ),
@@ -457,7 +457,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         color: DalinColors.textSecondary,
@@ -471,7 +471,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.textPrimary,
@@ -483,7 +483,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),
@@ -495,7 +495,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   value: fraction.clamp(0.0, 1.0),
                   minHeight: 5,
                   backgroundColor: DalinColors.surfaceElevated,
-                  valueColor: const AlwaysStoppedAnimation(DalinColors.lime),
+                  valueColor: AlwaysStoppedAnimation(DalinColors.lime),
                 ),
               ),
             ],
@@ -539,7 +539,7 @@ class _DailyScreenState extends State<DailyScreen> {
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => Text(
                               fallbackInitial,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: DalinColors.lime,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 18,
@@ -548,7 +548,7 @@ class _DailyScreenState extends State<DailyScreen> {
                           )
                         : Text(
                             fallbackInitial,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: DalinColors.lime,
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
@@ -567,7 +567,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     greetingLine,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       height: 1.25,
@@ -583,7 +583,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.calendar,
                             size: 13,
                             color: DalinColors.textSecondary,
@@ -594,7 +594,7 @@ class _DailyScreenState extends State<DailyScreen> {
                               dateLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 color: DalinColors.textSecondary,
                               ),
@@ -666,10 +666,10 @@ class _DailyScreenState extends State<DailyScreen> {
                   minimumSize: const Size(44, 44),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: DalinColors.border),
+                    side: BorderSide(color: DalinColors.border),
                   ),
                 ),
-                icon: const Icon(
+                icon: Icon(
                   LucideIcons.calculator,
                   color: DalinColors.textPrimary,
                   size: 20,
@@ -764,7 +764,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       padding: const EdgeInsetsDirectional.only(start: 8),
                       child: Text(
                         ar ? 'سجل $dateLabel' : 'Viewing $dateLabel',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: DalinColors.textSecondary,
                         ),
@@ -819,7 +819,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 children: [
                   Text(
                     ar ? 'وزنك الحالي' : 'Current weight',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: DalinColors.textSecondary,
@@ -860,7 +860,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     children: [
                       Text(
                         formatWeight(journey.currentWeight),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 44,
                           height: 1.0,
                           fontWeight: FontWeight.w800,
@@ -871,7 +871,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       const SizedBox(width: 6),
                       Text(
                         ar ? 'كجم' : 'kg',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: DalinColors.textSecondary,
@@ -892,14 +892,14 @@ class _DailyScreenState extends State<DailyScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       LucideIcons.plus,
                       size: 15,
                       color: DalinColors.lime,
                     ),
                     label: Text(
                       ar ? 'سجّل وزنك' : 'Log weight',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.lime,
@@ -915,7 +915,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   value: (progress.percent / 100).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: DalinColors.surfaceElevated,
-                  valueColor: const AlwaysStoppedAnimation(DalinColors.lime),
+                  valueColor: AlwaysStoppedAnimation(DalinColors.lime),
                 ),
               ),
               const SizedBox(height: 8),
@@ -926,7 +926,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     ar
                         ? 'الهدف: ${formatWeight(journey.targetWeight)} كجم'
                         : 'Target: ${formatWeight(journey.targetWeight)} kg',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                       fontFeatures: _tabular,
@@ -1000,7 +1000,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       children: [
                         Text(
                           ar ? 'الماء' : s.t('water'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                             color: DalinColors.textSecondary,
@@ -1011,7 +1011,7 @@ class _DailyScreenState extends State<DailyScreen> {
                           ar
                               ? '${log.water} / 8 أكواب'
                               : '${log.water} / 8 cups',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: DalinColors.textPrimary,
@@ -1055,7 +1055,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   minimumSize: const Size(44, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: DalinColors.border),
+                    side: BorderSide(color: DalinColors.border),
                   ),
                 ),
                 icon: Icon(
@@ -1078,7 +1078,7 @@ class _DailyScreenState extends State<DailyScreen> {
                   minimumSize: const Size(48, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: DalinColors.border),
+                    side: BorderSide(color: DalinColors.border),
                   ),
                 ),
                 icon: Icon(
@@ -1204,7 +1204,7 @@ class _DailyScreenState extends State<DailyScreen> {
                               label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: DalinColors.textSecondary,
                               ),
@@ -1231,7 +1231,7 @@ class _DailyScreenState extends State<DailyScreen> {
                         sub,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: DalinColors.textMuted,
                           fontFeatures: _tabular,
@@ -1277,7 +1277,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.calculator,
                             color: DalinColors.lime,
                             size: 18,
@@ -1288,7 +1288,7 @@ class _DailyScreenState extends State<DailyScreen> {
                               ar
                                   ? 'حاسبة السعرات والدهون والخطوات'
                                   : 'Calories, Fat, Duration & Steps',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: DalinColors.textPrimary,
@@ -1305,7 +1305,7 @@ class _DailyScreenState extends State<DailyScreen> {
                           ),
                         ],
                       ),
-                      const Divider(height: 1, color: DalinColors.border),
+                      Divider(height: 1, color: DalinColors.border),
                       IntrinsicHeight(
                         child: Row(
                           children: [
@@ -1317,7 +1317,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                   ? 'أكلت ${logged.calories} سعرة'
                                   : 'Logged ${logged.calories} kcal',
                             ),
-                            const VerticalDivider(
+                            VerticalDivider(
                               width: 1,
                               color: DalinColors.border,
                             ),
@@ -1334,7 +1334,7 @@ class _DailyScreenState extends State<DailyScreen> {
                           ],
                         ),
                       ),
-                      const Divider(height: 1, color: DalinColors.border),
+                      Divider(height: 1, color: DalinColors.border),
                       IntrinsicHeight(
                         child: Row(
                           children: [
@@ -1346,7 +1346,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                   ? 'للهدف ${formatWeight(journey.targetWeight)} كجم'
                                   : 'Goal ${formatWeight(journey.targetWeight)} kg',
                             ),
-                            const VerticalDivider(
+                            VerticalDivider(
                               width: 1,
                               color: DalinColors.border,
                             ),
@@ -1448,7 +1448,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 8),
                               ),
-                              icon: const Icon(
+                              icon: Icon(
                                 LucideIcons.clock,
                                 size: 15,
                                 color: DalinColors.lime,
@@ -1472,7 +1472,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                     const EdgeInsets.symmetric(horizontal: 8),
                               ),
                               icon: _syncingHealth
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 14,
                                       height: 14,
                                       child: CircularProgressIndicator(
@@ -1480,7 +1480,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                         color: DalinColors.lime,
                                       ),
                                     )
-                                  : const Icon(
+                                  : Icon(
                                       DalinIcons.sync,
                                       size: 15,
                                       color: DalinColors.lime,
@@ -1522,7 +1522,7 @@ class _DailyScreenState extends State<DailyScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.utensils,
                     color: DalinColors.lime,
                     size: 19,
@@ -1534,7 +1534,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       children: [
                         Text(
                           ar ? 'وجبات النهارده' : 'Today’s meals',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: DalinColors.textPrimary,
@@ -1545,7 +1545,7 @@ class _DailyScreenState extends State<DailyScreen> {
                           ar
                               ? '${log.mealsDone} من ${mealTemplates.length} وجبات مكتملة'
                               : '${log.mealsDone} of ${mealTemplates.length} meals completed',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: DalinColors.textSecondary,
                             fontFeatures: _tabular,
@@ -1591,7 +1591,7 @@ class _DailyScreenState extends State<DailyScreen> {
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
-                        icon: const Icon(
+                        icon: Icon(
                           LucideIcons.check,
                           color: DalinColors.lime,
                           size: 16,
@@ -1683,7 +1683,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               LucideIcons.clock,
                               color: DalinColors.lime,
                               size: 16,
@@ -1696,7 +1696,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                     : 'Fasting (${fasting.targetHours}:${24 - fasting.targetHours})',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: DalinColors.textSecondary,
@@ -1737,7 +1737,7 @@ class _DailyScreenState extends State<DailyScreen> {
                               : (ar ? 'اضغط لبدء الصيام' : 'Tap to start'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: DalinColors.textMuted,
                             fontFeatures: _tabular,
@@ -1751,7 +1751,7 @@ class _DailyScreenState extends State<DailyScreen> {
                             minHeight: 5,
                             backgroundColor: DalinColors.surfaceElevated,
                             valueColor:
-                                const AlwaysStoppedAnimation(DalinColors.lime),
+                                AlwaysStoppedAnimation(DalinColors.lime),
                           ),
                         ),
                       ],
@@ -1778,7 +1778,7 @@ class _DailyScreenState extends State<DailyScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               LucideIcons.moon,
                               color: DalinColors.lime,
                               size: 16,
@@ -1789,7 +1789,7 @@ class _DailyScreenState extends State<DailyScreen> {
                                 ar ? 'النوم' : 'Sleep',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: DalinColors.textSecondary,
@@ -1810,7 +1810,7 @@ class _DailyScreenState extends State<DailyScreen> {
                               : formatDurationHm(latestSleep.durationMinutes),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                             color: DalinColors.textPrimary,
@@ -1824,7 +1824,7 @@ class _DailyScreenState extends State<DailyScreen> {
                               : (ar ? 'ساعة · آخر 7 ليالي' : 'hrs · 7-day trend'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: DalinColors.textMuted,
                             fontFeatures: _tabular,
@@ -1838,7 +1838,7 @@ class _DailyScreenState extends State<DailyScreen> {
                             minHeight: 5,
                             backgroundColor: DalinColors.surfaceElevated,
                             valueColor:
-                                const AlwaysStoppedAnimation(DalinColors.lime),
+                                AlwaysStoppedAnimation(DalinColors.lime),
                           ),
                         ),
                       ],
@@ -1867,7 +1867,7 @@ class _DailyScreenState extends State<DailyScreen> {
         // ---- 7. Daily Habits ----
         Text(
           ar ? 'عادات النهارده' : s.t('dailyHabits'),
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 18,
             color: DalinColors.textPrimary,

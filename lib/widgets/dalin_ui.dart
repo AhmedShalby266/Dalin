@@ -3,7 +3,7 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 import '../logic.dart';
-import '../main.dart';
+import '../theme/app_theme.dart';
 
 /// Shared typography and formatting helpers used across Dalin screens.
 class DalinFormat {
@@ -66,24 +66,25 @@ class DalinPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w800,
-            color: DalinColors.textPrimary,
+            color: t.textPrimary,
           ),
         ),
         if (subtitle != null && subtitle!.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
             subtitle!,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: DalinColors.textSecondary,
+              color: t.textSecondary,
               fontFeatures: DalinFormat.tabular,
             ),
           ),
@@ -93,7 +94,7 @@ class DalinPageHeader extends StatelessWidget {
   }
 }
 
-/// Minimalist divider-list row with leading lime icon, title/subtitle, and trailing text or widget.
+/// Minimalist divider-list row with leading accent icon, title/subtitle, and trailing text or widget.
 class DalinListRow extends StatelessWidget {
   const DalinListRow({
     super.key,
@@ -116,11 +117,12 @@ class DalinListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 4),
       child: Row(
         children: [
-          Icon(icon, color: DalinColors.lime, size: 22),
+          Icon(icon, color: t.primary, size: 22),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -128,18 +130,18 @@ class DalinListRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: DalinColors.textPrimary,
+                    color: t.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: DalinColors.textSecondary,
+                    color: t.textSecondary,
                     fontFeatures: DalinFormat.tabular,
                   ),
                 ),
@@ -156,9 +158,7 @@ class DalinListRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: accentTrailing
-                    ? DalinColors.lime
-                    : DalinColors.textPrimary,
+                color: accentTrailing ? t.primary : t.textPrimary,
                 fontFeatures: DalinFormat.tabular,
               ),
             ),
@@ -176,7 +176,7 @@ class DalinListRow extends StatelessWidget {
   }
 }
 
-/// Primary lime CTA button with optional quiet caption underneath.
+/// Primary CTA button with optional quiet caption underneath.
 class DalinPrimaryAction extends StatelessWidget {
   const DalinPrimaryAction({
     super.key,
@@ -193,26 +193,27 @@ class DalinPrimaryAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton(
           onPressed: busy ? null : onPressed,
           style: FilledButton.styleFrom(
-            backgroundColor: DalinColors.lime,
-            foregroundColor: DalinColors.onLime,
+            backgroundColor: t.primary,
+            foregroundColor: t.onPrimary,
             minimumSize: const Size.fromHeight(54),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
           ),
           child: busy
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.2,
-                    color: DalinColors.onLime,
+                    color: t.onPrimary,
                   ),
                 )
               : Text(
@@ -228,9 +229,9 @@ class DalinPrimaryAction extends StatelessWidget {
           Text(
             caption!,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: DalinColors.textMuted,
+              color: t.textMuted,
               fontFeatures: DalinFormat.tabular,
             ),
           ),
@@ -246,12 +247,13 @@ class DalinSheetHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return Center(
       child: Container(
         width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: DalinColors.border,
+          color: t.border,
           borderRadius: BorderRadius.circular(99),
         ),
       ),

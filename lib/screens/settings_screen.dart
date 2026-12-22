@@ -59,7 +59,7 @@ Future<bool?> _showConfirmBottomSheet(
             const SizedBox(height: 20),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.textPrimary,
@@ -68,7 +68,7 @@ Future<bool?> _showConfirmBottomSheet(
             const SizedBox(height: 8),
             Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 1.55,
                 color: DalinColors.textSecondary,
@@ -144,7 +144,7 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.textPrimary,
@@ -155,7 +155,7 @@ class SettingsScreen extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: DalinColors.textSecondary,
                       ),
@@ -167,7 +167,7 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   badge,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: DalinColors.textSecondary,
@@ -201,7 +201,7 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: DalinColors.textPrimary,
@@ -210,7 +210,7 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: DalinColors.textSecondary,
                     ),
@@ -230,7 +230,7 @@ class SettingsScreen extends StatelessWidget {
       children: [
         Text(
           ar ? 'الإعدادات' : 'Settings',
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 26,
             color: DalinColors.textPrimary,
@@ -241,7 +241,7 @@ class SettingsScreen extends StatelessWidget {
           ar
               ? 'خصص التطبيق والرحلة والنسخ الاحتياطي براحتك'
               : 'Customize your app, journey, and local backups',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: DalinColors.textSecondary,
           ),
@@ -359,7 +359,7 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
           child: Text(
             ar ? 'المتابعة الصحية الإضافية (اختيارية)' : 'Optional health trackers',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: DalinColors.textPrimary,
@@ -383,7 +383,7 @@ class SettingsScreen extends StatelessWidget {
                 value: modules.sleepEnabled,
                 onChanged: (v) => state.setHealthModule(sleepEnabled: v),
               ),
-              const Divider(height: 1, color: DalinColors.border),
+              Divider(height: 1, color: DalinColors.border),
               moduleSwitch(
                 icon: LucideIcons.heartPulse,
                 title: ar ? 'ضغط الدم' : 'Blood pressure',
@@ -394,7 +394,7 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: (v) =>
                     state.setHealthModule(bloodPressureEnabled: v),
               ),
-              const Divider(height: 1, color: DalinColors.border),
+              Divider(height: 1, color: DalinColors.border),
               moduleSwitch(
                 icon: LucideIcons.clock,
                 title: ar ? 'الصيام المتقطع' : 'Intermittent fasting',
@@ -404,7 +404,7 @@ class SettingsScreen extends StatelessWidget {
                 value: modules.fastingEnabled,
                 onChanged: (v) => state.setHealthModule(fastingEnabled: v),
               ),
-              const Divider(height: 1, color: DalinColors.border),
+              Divider(height: 1, color: DalinColors.border),
               moduleSwitch(
                 icon: LucideIcons.droplet,
                 title: ar ? 'سكر الدم' : 'Blood sugar',
@@ -444,7 +444,7 @@ class SettingsScreen extends StatelessWidget {
                     width: 42,
                     height: 42,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const Icon(
+                    errorBuilder: (context, error, stackTrace) => Icon(
                       LucideIcons.dumbbell,
                       color: DalinColors.lime,
                     ),
@@ -452,7 +452,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 title: Text(
                   ar ? 'عن دالين' : 'About Dalin',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: DalinColors.textPrimary,
@@ -464,7 +464,7 @@ class SettingsScreen extends StatelessWidget {
                     ar
                         ? 'دالين — رفيق رحلة الوزن والتغذية الاقتصادية. بياناتك كلها محفوظة على جهازك ببساطة وخصوصية.'
                         : 'Dalin — your calm weight & budget nutrition companion. Your data stays private on your device.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.45,
                       color: DalinColors.textSecondary,
@@ -472,18 +472,18 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Divider(height: 1, color: DalinColors.border),
+              Divider(height: 1, color: DalinColors.border),
               ListTile(
                 contentPadding:
                     const EdgeInsetsDirectional.fromSTEB(16, 2, 16, 2),
-                leading: const Icon(
+                leading: Icon(
                   LucideIcons.footprints,
                   color: DalinColors.lime,
                   size: 18,
                 ),
                 title: Text(
                   ar ? 'عرض شاشة البداية مرة تانية' : 'View welcome screen',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: DalinColors.textPrimary,
@@ -533,7 +533,7 @@ class JourneysManagerScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             ar ? 'كل رحلاتك' : 'All journeys',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18,
               color: DalinColors.textPrimary,
@@ -544,7 +544,7 @@ class JourneysManagerScreen extends StatelessWidget {
             ar
                 ? 'كل رحلة منفصلة بقياساتها ويومياتها، وبدء رحلة جديدة مش بيمسح اللي فات.'
                 : s.t('newJourneyHint'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: DalinColors.textSecondary,
             ),
@@ -572,7 +572,7 @@ class JourneysManagerScreen extends StatelessWidget {
                     const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
                 title: Text(
                   '${j.name} • ${formatWeight(j.currentWeight)} ${s.t('kg')}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                     color: DalinColors.textPrimary,
@@ -585,7 +585,7 @@ class JourneysManagerScreen extends StatelessWidget {
                     '${j.isCompleted ? s.t('completed') : s.t('active')} • '
                     '${ar ? 'الهدف' : 'Goal'}: ${formatWeight(j.targetWeight)} ${s.t('kg')} • '
                     '${p.percent.toStringAsFixed(0)}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                       fontFeatures: _settingsTabular,
@@ -655,7 +655,7 @@ class JourneysManagerScreen extends StatelessWidget {
                       value: 'delete',
                       child: Text(
                         s.t('deleteJourney'),
-                        style: const TextStyle(color: DalinColors.danger),
+                        style: TextStyle(color: DalinColors.danger),
                       ),
                     ),
                   ],
@@ -678,13 +678,13 @@ class JourneysManagerScreen extends StatelessWidget {
             child: ListTile(
               contentPadding:
                   const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
-              leading: const Icon(
+              leading: Icon(
                 Icons.restart_alt,
                 color: DalinColors.danger,
               ),
               title: Text(
                 ar ? 'إعادة ضبط الرحلة الحالية' : s.t('resetJourney'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: DalinColors.danger,
@@ -896,7 +896,7 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
         children: [
           Text(
             s.t('startNewJourney'),
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 16,
               color: DalinColors.textPrimary,
@@ -971,7 +971,7 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
             child: InputDecorator(
               decoration: InputDecoration(
                 labelText: s.t('startDate'),
-                suffixIcon: const Icon(
+                suffixIcon: Icon(
                   LucideIcons.calendar,
                   size: 18,
                   color: DalinColors.textSecondary,
@@ -1053,7 +1053,7 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
                   );
                 }
               },
-              icon: const Icon(LucideIcons.plus,
+              icon: Icon(LucideIcons.plus,
                   color: DalinColors.lime, size: 18),
               label: Text(s.t('startNewJourney')),
             ),
@@ -1102,7 +1102,7 @@ class _GoogleAccountCard extends StatelessWidget {
                             border: Border.all(color: DalinColors.border),
                           ),
                           alignment: Alignment.center,
-                          child: const Text(
+                          child: Text(
                             'G',
                             style: TextStyle(
                               fontSize: 20,
@@ -1120,7 +1120,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                 children: [
                                   Text(
                                     ar ? 'حساب جوجل' : 'Google account',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                       color: DalinColors.textPrimary,
@@ -1138,7 +1138,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                     ),
                                     child: Text(
                                       ar ? 'اختياري' : 'Optional',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         color: DalinColors.textSecondary,
                                       ),
@@ -1151,7 +1151,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                 ar
                                     ? 'بياناتك شغالة محلياً من غير حساب — وتقدر تربط جوجل لصورتك واسمك بس'
                                     : 'Your data stays local — link Google only if you want your photo & name',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   height: 1.4,
                                   color: DalinColors.textSecondary,
@@ -1186,7 +1186,7 @@ class _GoogleAccountCard extends StatelessWidget {
                               }
                             },
                       child: busy
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -1197,7 +1197,7 @@ class _GoogleAccountCard extends StatelessWidget {
                           : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   LucideIcons.logIn,
                                   size: 17,
                                   color: DalinColors.lime,
@@ -1243,7 +1243,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                             .characters
                                             .first
                                         : 'G',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: DalinColors.lime,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800,
@@ -1257,7 +1257,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                           .characters
                                           .first
                                       : 'G',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: DalinColors.lime,
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
@@ -1279,7 +1279,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                           : (ar ? 'حساب جوجل' : 'Google user'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
                                         color: DalinColors.textPrimary,
@@ -1298,7 +1298,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                     ),
                                     child: Text(
                                       ar ? 'متصل' : 'Connected',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: DalinColors.lime,
@@ -1314,7 +1314,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                   user.email!,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     color: DalinColors.textSecondary,
                                   ),

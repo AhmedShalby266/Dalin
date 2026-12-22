@@ -188,7 +188,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -197,7 +197,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                     ),
@@ -229,7 +229,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             children: [
               Text(
                 ar ? 'الإشعارات' : 'Notifications',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -238,7 +238,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               const SizedBox(height: 4),
               Text(
                 ar ? 'اللي يوصلك بس' : 'Only what helps you stay on track',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                 ),
@@ -255,7 +255,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       value: _water,
                       onChanged: (v) => setState(() => _water = v),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     toggleRow(
                       icon: LucideIcons.utensils,
                       title: ar ? 'تسجيل الوجبات' : 'Meal logging',
@@ -263,7 +263,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       value: _meals,
                       onChanged: (v) => setState(() => _meals = v),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     toggleRow(
                       icon: LucideIcons.moon,
                       title: ar ? 'وقت النوم' : 'Bedtime',
@@ -271,7 +271,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       value: _sleep,
                       onChanged: (v) => setState(() => _sleep = v),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     toggleRow(
                       icon: Icons.emoji_events_outlined,
                       title: ar ? 'الإنجازات' : 'Achievements',
@@ -279,7 +279,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       value: _achievements,
                       onChanged: (v) => setState(() => _achievements = v),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
                       onPressed: () {
@@ -321,7 +321,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ),
                 child: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
@@ -343,7 +343,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ? 'تقدر توقف أي نوع في أي وقت'
                     : 'You can turn off any type at any time',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),

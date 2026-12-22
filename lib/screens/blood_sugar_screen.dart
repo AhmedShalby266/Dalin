@@ -72,7 +72,7 @@ class BloodSugarScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   Text(
                     ar ? 'سجّل قياس سكر جديد' : 'Log blood sugar reading',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.textPrimary,
@@ -217,7 +217,7 @@ class BloodSugarScreen extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -226,7 +226,7 @@ class BloodSugarScreen extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                     ),
@@ -236,7 +236,7 @@ class BloodSugarScreen extends StatelessWidget {
             ),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
                 color: DalinColors.textPrimary,
@@ -263,7 +263,7 @@ class BloodSugarScreen extends StatelessWidget {
             children: [
               Text(
                 ar ? 'سكر الدم' : 'Blood sugar',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -274,7 +274,7 @@ class BloodSugarScreen extends StatelessWidget {
                 ar
                     ? 'متابعة بس، مش تشخيص'
                     : 'Personal tracking only, not medical diagnosis',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                 ),
@@ -286,7 +286,7 @@ class BloodSugarScreen extends StatelessWidget {
                   children: [
                     Text(
                       ar ? 'آخر قياس' : 'Latest reading',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: DalinColors.textSecondary,
                       ),
@@ -298,7 +298,7 @@ class BloodSugarScreen extends StatelessWidget {
                       children: [
                         Text(
                           latest == null ? '—' : '${latest.valueMgDl}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 54,
                             height: 1.05,
                             fontWeight: FontWeight.w800,
@@ -309,7 +309,7 @@ class BloodSugarScreen extends StatelessWidget {
                         const SizedBox(width: 10),
                         Text(
                           ar ? 'مجم/ديسيلتر' : 'mg/dL',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             color: DalinColors.textSecondary,
                           ),
@@ -324,7 +324,7 @@ class BloodSugarScreen extends StatelessWidget {
                         minHeight: 7,
                         backgroundColor: DalinColors.surfaceElevated,
                         valueColor:
-                            const AlwaysStoppedAnimation(DalinColors.lime),
+                            AlwaysStoppedAnimation(DalinColors.lime),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -335,7 +335,7 @@ class BloodSugarScreen extends StatelessWidget {
                           latest == null || latestDt == null
                               ? (ar ? 'لسه مفيش قياسات' : 'No readings yet')
                               : '${_timingLabel(latest.timing, ar)} · ${_formatShortTime(latestDt, ar)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                             fontFeatures: _tabular,
@@ -347,7 +347,7 @@ class BloodSugarScreen extends StatelessWidget {
                               : (dateKey(latestDt) == dateKey(DateTime.now())
                                   ? (ar ? 'النهارده' : 'Today')
                                   : dateKey(latestDt)),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                           ),
@@ -361,7 +361,7 @@ class BloodSugarScreen extends StatelessWidget {
                       subtitle: ar ? 'صايم' : 'Fasting',
                       value: fastingAvg == null ? '—' : '$fastingAvg',
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     metricRow(
                       icon: LucideIcons.utensils,
                       title: ar ? 'بعد الأكل' : 'After meal',
@@ -370,19 +370,19 @@ class BloodSugarScreen extends StatelessWidget {
                           ? '—'
                           : '${latestPostMeal.valueMgDl}',
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     metricRow(
                       icon: LucideIcons.calendarCheck,
                       title: ar ? 'قياسات الأسبوع' : 'Days this week',
                       subtitle: ar ? 'من 7 أيام' : 'of 7 days',
                       value: ar ? '$weekDaysCount أيام' : '$weekDaysCount days',
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     if (entries.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text(
                         ar ? 'آخر القياسات المسجلة' : 'Recent readings',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: DalinColors.textPrimary,
@@ -395,7 +395,7 @@ class BloodSugarScreen extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             '${e.valueMgDl} ${ar ? 'مجم/ديسيلتر' : 'mg/dL'} · ${_timingLabel(e.timing, ar)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: DalinColors.textPrimary,
                               fontFeatures: _tabular,
@@ -403,7 +403,7 @@ class BloodSugarScreen extends StatelessWidget {
                           ),
                           subtitle: Text(
                             '${dt != null ? '${dateKey(dt)} ${_formatShortTime(dt, ar)}' : e.dateTimeIso}${e.note.isNotEmpty ? ' · ${e.note}' : ''}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: DalinColors.textSecondary,
                             ),
@@ -411,7 +411,7 @@ class BloodSugarScreen extends StatelessWidget {
                           trailing: IconButton(
                             onPressed: () =>
                                 state.deleteBloodSugarEntry(journey.id, e.id),
-                            icon: const Icon(
+                            icon: Icon(
                               LucideIcons.trash2,
                               size: 17,
                               color: DalinColors.textMuted,
@@ -446,7 +446,7 @@ class BloodSugarScreen extends StatelessWidget {
               Text(
                 ar ? 'اكتب وقت آخر وجبة' : 'Include your last meal time',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),

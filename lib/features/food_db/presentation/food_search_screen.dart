@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../logic.dart';
-import '../../../main.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/dalin_ui.dart';
 import '../data/egyptian_foods_data.dart';
 import '../data/open_food_facts_client.dart';
 import '../domain/food_item.dart';
 
 /// Interactive Egyptian food database with Arabic-normalized search, category
-/// filters, optional Open Food Facts online lookup, and exact gram calculator.
+/// & favorites filters, optional Open Food Facts online lookup, and exact gram calculator.
 class EgyptianFoodSearchScreen extends StatefulWidget {
   const EgyptianFoodSearchScreen({
     super.key,
@@ -29,6 +29,7 @@ class EgyptianFoodSearchScreen extends StatefulWidget {
 class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   FoodCategory? _selectedCategory;
+  bool _favoritesOnly = false;
   bool _loadingOnline = false;
   bool _onlineSearched = false;
   List<EgyptianFoodItem> _onlineResults = const [];
@@ -74,7 +75,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
     required AppState state,
     required bool ar,
   }) async {
-    final initialGrams = food.servingGrams > 0 ? food.servingGrams.toDouble() : 100.0;
+    final t = AppTheme.tokens(context);
+    final initialGrams =
+        food.servingGrams > 0 ? food.servingGrams.toDouble() : 100.0;
     final gramsCtrl = TextEditingController(text: _fmtGramNumber(initialGrams));
     var currentGrams = initialGrams;
     var selectedSlot = widget.initialMealSlot;
@@ -88,13 +91,14 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: DalinColors.surface,
+      backgroundColor: t.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setSheetState) {
+            final st = AppTheme.tokens(sheetCtx);
             final calc = FoodNutritionCalculator.forGrams(food, currentGrams);
 
             void applyGrams(double next) {
@@ -108,7 +112,7 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
             Widget macroCell({
               required String label,
               required String value,
-              bool accent = false,
+              Color? valueColor,
             }) {
               return Expanded(
                 child: Column(
@@ -120,7 +124,7 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: accent ? DalinColors.lime : DalinColors.textPrimary,
+                        color: valueColor ?? st.textPrimary,
                         fontFeatures: DalinFormat.tabular,
                       ),
                     ),
@@ -129,9 +133,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: DalinColors.textSecondary,
+                        color: st.textSecondary,
                       ),
                     ),
                   ],
@@ -155,10 +159,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                       const SizedBox(height: 16),
                       Text(
                         food.displayName(ar: ar),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
-                          color: DalinColors.textPrimary,
+                          color: st.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -166,9 +170,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                         ar
                             ? 'لكل 100 جم: ${food.caloriesPer100g.round()} سعرة · بروتين ${food.proteinPer100g.toStringAsFixed(1)} · كارب ${food.carbsPer100g.toStringAsFixed(1)} · دهون ${food.fatPer100g.toStringAsFixed(1)}'
                             : 'Per 100 g: ${food.caloriesPer100g.round()} kcal · P ${food.proteinPer100g.toStringAsFixed(1)} · C ${food.carbsPer100g.toStringAsFixed(1)} · F ${food.fatPer100g.toStringAsFixed(1)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: DalinColors.textSecondary,
+                          color: st.textSecondary,
                           fontFeatures: DalinFormat.tabular,
                         ),
                       ),
@@ -177,10 +181,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                       // Meal slot picker
                       Text(
                         ar ? 'توقيت الوجبة' : 'Meal slot',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: DalinColors.textSecondary,
+                          color: st.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -200,13 +204,11 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     color: active
-                                        ? DalinColors.limeSoft
-                                        : DalinColors.surfaceElevated,
+                                        ? st.primarySoft
+                                        : st.surfaceElevated,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: active
-                                          ? DalinColors.lime
-                                          : DalinColors.border,
+                                      color: active ? st.primary : st.border,
                                     ),
                                   ),
                                   child: Text(
@@ -217,8 +219,8 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: active
-                                          ? DalinColors.lime
-                                          : DalinColors.textPrimary,
+                                          ? st.primary
+                                          : st.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -232,10 +234,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                       // Quick portion & gram shortcuts
                       Text(
                         ar ? 'الكمية بالجرام' : 'Weight in grams',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: DalinColors.textSecondary,
+                          color: st.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -244,22 +246,26 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                         runSpacing: 8,
                         children: [
                           ChoiceChip(
-                            selected: (currentGrams - food.servingGrams).abs() < 0.5,
-                            selectedColor: DalinColors.limeSoft,
-                            backgroundColor: DalinColors.surfaceElevated,
+                            selected:
+                                (currentGrams - food.servingGrams).abs() < 0.5,
+                            selectedColor: st.primarySoft,
+                            backgroundColor: st.surfaceElevated,
                             side: BorderSide(
-                              color: (currentGrams - food.servingGrams).abs() < 0.5
-                                  ? DalinColors.lime
-                                  : DalinColors.border,
+                              color:
+                                  (currentGrams - food.servingGrams).abs() < 0.5
+                                      ? st.primary
+                                      : st.border,
                             ),
                             label: Text(
                               food.servingLabel(ar: ar),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: (currentGrams - food.servingGrams).abs() < 0.5
-                                    ? DalinColors.lime
-                                    : DalinColors.textPrimary,
+                                color: (currentGrams - food.servingGrams)
+                                            .abs() <
+                                        0.5
+                                    ? st.primary
+                                    : st.textPrimary,
                               ),
                             ),
                             onSelected: (_) =>
@@ -268,12 +274,12 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                           for (final g in standardPresets)
                             ChoiceChip(
                               selected: (currentGrams - g).abs() < 0.5,
-                              selectedColor: DalinColors.limeSoft,
-                              backgroundColor: DalinColors.surfaceElevated,
+                              selectedColor: st.primarySoft,
+                              backgroundColor: st.surfaceElevated,
                               side: BorderSide(
                                 color: (currentGrams - g).abs() < 0.5
-                                    ? DalinColors.lime
-                                    : DalinColors.border,
+                                    ? st.primary
+                                    : st.border,
                               ),
                               label: Text(
                                 ar ? '$g جم' : '$g g',
@@ -281,8 +287,8 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: (currentGrams - g).abs() < 0.5
-                                      ? DalinColors.lime
-                                      : DalinColors.textPrimary,
+                                      ? st.primary
+                                      : st.textPrimary,
                                   fontFeatures: DalinFormat.tabular,
                                 ),
                               ),
@@ -298,17 +304,17 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                           IconButton(
                             onPressed: () => applyGrams(currentGrams - 25),
                             style: IconButton.styleFrom(
-                              backgroundColor: DalinColors.surfaceElevated,
+                              backgroundColor: st.surfaceElevated,
                               minimumSize: const Size(46, 46),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                side: const BorderSide(color: DalinColors.border),
+                                side: BorderSide(color: st.border),
                               ),
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               LucideIcons.minus,
                               size: 18,
-                              color: DalinColors.textPrimary,
+                              color: st.textPrimary,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -320,10 +326,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
                               ),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: DalinColors.textPrimary,
+                                color: st.textPrimary,
                                 fontFeatures: DalinFormat.tabular,
                               ),
                               decoration: InputDecoration(
@@ -339,7 +345,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                 );
                                 setSheetState(() {
                                   currentGrams =
-                                      (parsed != null && parsed > 0) ? parsed : 0;
+                                      (parsed != null && parsed > 0)
+                                          ? parsed
+                                          : 0;
                                 });
                               },
                             ),
@@ -348,19 +356,19 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                           IconButton(
                             onPressed: () => applyGrams(currentGrams + 25),
                             style: IconButton.styleFrom(
-                              backgroundColor: DalinColors.limeSoft,
+                              backgroundColor: st.primarySoft,
                               minimumSize: const Size(46, 46),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                                 side: BorderSide(
-                                  color: DalinColors.lime.withValues(alpha: 0.4),
+                                  color: st.primary.withValues(alpha: 0.4),
                                 ),
                               ),
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               LucideIcons.plus,
                               size: 18,
-                              color: DalinColors.lime,
+                              color: st.primary,
                             ),
                           ),
                         ],
@@ -374,7 +382,7 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                           horizontal: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: DalinColors.surfaceElevated,
+                          color: st.surfaceElevated,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: IntrinsicHeight(
@@ -383,28 +391,21 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                               macroCell(
                                 label: ar ? 'سعرة' : 'kcal',
                                 value: '${calc.calories}',
-                                accent: true,
+                                valueColor: st.primary,
                               ),
-                              const VerticalDivider(
-                                width: 1,
-                                color: DalinColors.border,
-                              ),
+                              VerticalDivider(width: 1, color: st.border),
                               macroCell(
                                 label: ar ? 'بروتين' : 'Protein',
                                 value: '${calc.proteinGrams}${ar ? ' جم' : 'g'}',
+                                valueColor: st.emerald,
                               ),
-                              const VerticalDivider(
-                                width: 1,
-                                color: DalinColors.border,
-                              ),
+                              VerticalDivider(width: 1, color: st.border),
                               macroCell(
                                 label: ar ? 'كارب' : 'Carbs',
                                 value: '${calc.carbsGrams}${ar ? ' جم' : 'g'}',
+                                valueColor: st.amber,
                               ),
-                              const VerticalDivider(
-                                width: 1,
-                                color: DalinColors.border,
-                              ),
+                              VerticalDivider(width: 1, color: st.border),
                               macroCell(
                                 label: ar ? 'دهون' : 'Fat',
                                 value: '${calc.fatGrams}${ar ? ' جم' : 'g'}',
@@ -474,30 +475,36 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final t = AppTheme.tokens(context);
     final ar = state.language == 'ar';
     final query = _searchCtrl.text;
 
-    final localMatches = FoodNutritionCalculator.search(
+    var localMatches = FoodNutritionCalculator.search(
       egyptianFoodsDatabase,
       query: query,
       category: _selectedCategory,
     );
+    if (_favoritesOnly) {
+      localMatches =
+          localMatches.where((f) => state.isFavoriteFood(f.id)).toList();
+    }
 
     final allShown = <EgyptianFoodItem>[
       ...localMatches,
-      if (_onlineResults.isNotEmpty) ..._onlineResults,
+      if (!_favoritesOnly && _onlineResults.isNotEmpty) ..._onlineResults,
     ];
 
     return Scaffold(
+      backgroundColor: t.bg,
       appBar: AppBar(
-        backgroundColor: DalinColors.bg,
+        backgroundColor: t.bg,
         elevation: 0,
         title: Text(
           ar ? 'الأطعمة المصرية' : 'Egyptian foods',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: DalinColors.textPrimary,
+            color: t.textPrimary,
           ),
         ),
       ),
@@ -529,9 +536,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                     hintText: ar
                         ? 'ابحث: فول، عيش بلدي، كشري، فراخ، جبن قريش...'
                         : 'Search: foul, baladi bread, koshary, chicken...',
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       LucideIcons.utensils,
-                      color: DalinColors.textSecondary,
+                      color: t.textSecondary,
                       size: 18,
                     ),
                     suffixIcon: query.isEmpty
@@ -544,10 +551,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                 _onlineSearched = false;
                               });
                             },
-                            icon: const Icon(
+                            icon: Icon(
                               LucideIcons.trash2,
                               size: 17,
-                              color: DalinColors.textSecondary,
+                              color: t.textSecondary,
                             ),
                           ),
                   ),
@@ -556,7 +563,7 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
             ),
           ),
 
-          // Category chips
+          // Category & Favorites chips
           SizedBox(
             height: 42,
             child: ListView(
@@ -566,54 +573,82 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: ChoiceChip(
-                    selected: _selectedCategory == null,
-                    selectedColor: DalinColors.limeSoft,
-                    backgroundColor: DalinColors.surface,
+                    selected: _favoritesOnly,
+                    selectedColor: t.emeraldSoft,
+                    backgroundColor: t.surface,
                     side: BorderSide(
-                      color: _selectedCategory == null
-                          ? DalinColors.lime
-                          : DalinColors.border,
+                      color: _favoritesOnly ? t.emerald : t.border,
+                    ),
+                    label: Text(
+                      ar
+                          ? 'المفضلة (${state.favoriteFoodIds.length})'
+                          : 'Favorites (${state.favoriteFoodIds.length})',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: _favoritesOnly ? t.emerald : t.textPrimary,
+                      ),
+                    ),
+                    onSelected: (_) => setState(() {
+                      _favoritesOnly = !_favoritesOnly;
+                      if (_favoritesOnly) _selectedCategory = null;
+                    }),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ChoiceChip(
+                    selected: !_favoritesOnly && _selectedCategory == null,
+                    selectedColor: t.primarySoft,
+                    backgroundColor: t.surface,
+                    side: BorderSide(
+                      color: !_favoritesOnly && _selectedCategory == null
+                          ? t.primary
+                          : t.border,
                     ),
                     label: Text(
                       ar ? 'الكل (${egyptianFoodsDatabase.length})' : 'All',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: _selectedCategory == null
-                            ? DalinColors.lime
-                            : DalinColors.textPrimary,
+                        color: !_favoritesOnly && _selectedCategory == null
+                            ? t.primary
+                            : t.textPrimary,
                       ),
                     ),
-                    onSelected: (_) =>
-                        setState(() => _selectedCategory = null),
+                    onSelected: (_) => setState(() {
+                      _favoritesOnly = false;
+                      _selectedCategory = null;
+                    }),
                   ),
                 ),
                 for (final cat in FoodCategory.values)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: ChoiceChip(
-                      selected: _selectedCategory == cat,
-                      selectedColor: DalinColors.limeSoft,
-                      backgroundColor: DalinColors.surface,
+                      selected: !_favoritesOnly && _selectedCategory == cat,
+                      selectedColor: t.primarySoft,
+                      backgroundColor: t.surface,
                       side: BorderSide(
-                        color: _selectedCategory == cat
-                            ? DalinColors.lime
-                            : DalinColors.border,
+                        color: !_favoritesOnly && _selectedCategory == cat
+                            ? t.primary
+                            : t.border,
                       ),
                       label: Text(
                         cat.label(ar: ar),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: _selectedCategory == cat
-                              ? DalinColors.lime
-                              : DalinColors.textPrimary,
+                          color: !_favoritesOnly && _selectedCategory == cat
+                              ? t.primary
+                              : t.textPrimary,
                         ),
                       ),
-                      onSelected: (_) => setState(
-                        () => _selectedCategory =
-                            _selectedCategory == cat ? null : cat,
-                      ),
+                      onSelected: (_) => setState(() {
+                        _favoritesOnly = false;
+                        _selectedCategory =
+                            _selectedCategory == cat ? null : cat;
+                      }),
                     ),
                   ),
               ],
@@ -631,18 +666,18 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                   minimumSize: const Size.fromHeight(42),
                 ),
                 icon: _loadingOnline
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 15,
                         height: 15,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: DalinColors.lime,
+                          color: t.primary,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         LucideIcons.zap,
                         size: 16,
-                        color: DalinColors.lime,
+                        color: t.primary,
                       ),
                 label: Text(
                   ar
@@ -664,24 +699,28 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.utensils,
                             size: 34,
-                            color: DalinColors.textMuted,
+                            color: t.textMuted,
                           ),
                           const SizedBox(height: 10),
                           Text(
                             ar
-                                ? (_onlineSearched
-                                    ? 'مفيش نتائج مطابقة محلياً أو أونلاين'
-                                    : 'مفيش نتيجة محلية — جرّب البحث أونلاين فوق')
-                                : (_onlineSearched
-                                    ? 'No matching foods found offline or online'
-                                    : 'No local match — try online search above'),
+                                ? (_favoritesOnly
+                                    ? 'مفيش أكلات مفضلة لسه — اضغط علامة التثبيت جنب أي أكلة'
+                                    : (_onlineSearched
+                                        ? 'مفيش نتائج مطابقة محلياً أو أونلاين'
+                                        : 'مفيش نتيجة محلية — جرّب البحث أونلاين فوق'))
+                                : (_favoritesOnly
+                                    ? 'No favorite foods yet — tap the pin icon on any food'
+                                    : (_onlineSearched
+                                        ? 'No matching foods found offline or online'
+                                        : 'No local match — try online search above')),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
-                              color: DalinColors.textSecondary,
+                              color: t.textSecondary,
                             ),
                           ),
                         ],
@@ -693,9 +732,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                     padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
                     itemCount: allShown.length,
                     separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: DalinColors.border),
+                        Divider(height: 1, color: t.border),
                     itemBuilder: (context, index) {
                       final item = allShown[index];
+                      final isFav = state.isFavoriteFood(item.id);
                       return InkWell(
                         onTap: () => _openGramSheet(
                           context,
@@ -720,10 +760,10 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                         Flexible(
                                           child: Text(
                                             item.displayName(ar: ar),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w700,
-                                              color: DalinColors.textPrimary,
+                                              color: t.textPrimary,
                                             ),
                                           ),
                                         ),
@@ -735,16 +775,16 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: DalinColors.surfaceElevated,
+                                              color: t.surfaceElevated,
                                               borderRadius:
                                                   BorderRadius.circular(6),
                                             ),
-                                            child: const Text(
+                                            child: Text(
                                               'OFF',
                                               style: TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.w700,
-                                                color: DalinColors.lime,
+                                                color: t.primary,
                                               ),
                                             ),
                                           ),
@@ -756,9 +796,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                       ar
                                           ? '100 جم · ${item.caloriesPer100g.round()} سعرة · ب ${item.proteinPer100g.toStringAsFixed(1)} · ك ${item.carbsPer100g.toStringAsFixed(1)} · د ${item.fatPer100g.toStringAsFixed(1)}'
                                           : '100g · ${item.caloriesPer100g.round()} kcal · P ${item.proteinPer100g.toStringAsFixed(1)} · C ${item.carbsPer100g.toStringAsFixed(1)} · F ${item.fatPer100g.toStringAsFixed(1)}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: DalinColors.textSecondary,
+                                        color: t.textSecondary,
                                         fontFeatures: DalinFormat.tabular,
                                       ),
                                     ),
@@ -767,28 +807,43 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                       ar
                                           ? 'الحصة الشائعة: ${item.servingLabel(ar: true)}'
                                           : 'Typical serving: ${item.servingLabel(ar: false)}',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: DalinColors.textMuted,
+                                        color: t.textMuted,
                                         fontFeatures: DalinFormat.tabular,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              if (!item.isFromOpenFoodFacts) ...[
+                                IconButton(
+                                  onPressed: () =>
+                                      state.toggleFavoriteFood(item.id),
+                                  tooltip: ar
+                                      ? (isFav ? 'إزالة من المفضلة' : 'حفظ في المفضلة')
+                                      : (isFav ? 'Remove favorite' : 'Favorite'),
+                                  icon: Icon(
+                                    isFav
+                                        ? LucideIcons.checkCircle2
+                                        : LucideIcons.circle,
+                                    size: 19,
+                                    color: isFav ? t.emerald : t.textMuted,
+                                  ),
+                                ),
+                              ],
                               Container(
                                 width: 36,
                                 height: 36,
                                 decoration: BoxDecoration(
-                                  color: DalinColors.limeSoft,
+                                  color: t.primarySoft,
                                   borderRadius: BorderRadius.circular(11),
                                 ),
                                 alignment: Alignment.center,
-                                child: const Icon(
+                                child: Icon(
                                   LucideIcons.plus,
                                   size: 18,
-                                  color: DalinColors.lime,
+                                  color: t.primary,
                                 ),
                               ),
                             ],

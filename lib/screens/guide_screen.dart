@@ -56,7 +56,7 @@ class _GuideScreenState extends State<GuideScreen> {
         children: [
           Text(
             s.t('guideTitle'),
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 20,
               color: DalinColors.textPrimary,
@@ -65,7 +65,7 @@ class _GuideScreenState extends State<GuideScreen> {
           const SizedBox(height: 4),
           Text(
             s.t('guideSubtitle'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.5,
               color: DalinColors.textSecondary,
@@ -107,7 +107,7 @@ class _GuideScreenState extends State<GuideScreen> {
                       Expanded(
                         child: Text(
                           item.text(item.title, lang),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
                             color: DalinColors.textPrimary,
@@ -126,7 +126,7 @@ class _GuideScreenState extends State<GuideScreen> {
                         ),
                         child: Text(
                           item.text(item.priceTag, lang),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: DalinColors.lime,
@@ -138,7 +138,7 @@ class _GuideScreenState extends State<GuideScreen> {
                   const SizedBox(height: 8),
                   Text(
                     '${s.t('portion')}: ${item.text(item.portion, lang)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                     ),
@@ -146,7 +146,7 @@ class _GuideScreenState extends State<GuideScreen> {
                   const SizedBox(height: 2),
                   Text(
                     item.text(item.value, lang),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.lime,
@@ -155,7 +155,7 @@ class _GuideScreenState extends State<GuideScreen> {
                   const SizedBox(height: 6),
                   Text(
                     item.text(item.tip, lang),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.45,
                       color: DalinColors.body,

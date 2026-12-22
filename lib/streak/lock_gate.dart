@@ -80,14 +80,14 @@ class _LockGateState extends State<LockGate> {
                     shape: BoxShape.circle,
                     border: Border.all(color: DalinColors.border),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_outline,
                     size: 32,
                     color: DalinColors.lime,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'DALIN',
                   style: TextStyle(
                     fontSize: 20,
@@ -171,7 +171,7 @@ class _LockSectionState extends State<LockSection> {
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
         title: Text(
           ar ? 'قفل التطبيق بالبصمة' : 'Biometric app lock',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
             color: DalinColors.textPrimary,
@@ -181,7 +181,7 @@ class _LockSectionState extends State<LockSection> {
           ar
               ? 'طلب البصمة أو الوجه عند فتح التطبيق لحماية بياناتك'
               : 'Require fingerprint or face unlock on app open',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: DalinColors.textSecondary,
           ),

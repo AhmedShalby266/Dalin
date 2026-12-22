@@ -49,7 +49,7 @@ class MealsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 ar ? 'تصفير حصص النهارده؟' : 'Reset today portions?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.textPrimary,
@@ -60,7 +60,7 @@ class MealsScreen extends StatelessWidget {
                 ar
                     ? 'كل الحصص اللي سجّلتها النهارده هترجع لصفر.'
                     : 'All portions logged for today will return to zero.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.5,
                   color: DalinColors.textSecondary,
@@ -150,7 +150,7 @@ class MealsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   ar ? 'أضف سناك أو وجبة سريعة' : 'Add quick snack or meal',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: DalinColors.textPrimary,
@@ -161,7 +161,7 @@ class MealsScreen extends StatelessWidget {
                   ar
                       ? 'بيتجمع تلقائياً على بروتين وسعرات النهارده'
                       : 'Automatically added to today’s protein & calories',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: DalinColors.textSecondary,
                   ),
@@ -173,12 +173,12 @@ class MealsScreen extends StatelessWidget {
                   children: presets.map((p) {
                     return ActionChip(
                       backgroundColor: DalinColors.surfaceElevated,
-                      side: const BorderSide(color: DalinColors.border),
+                      side: BorderSide(color: DalinColors.border),
                       label: Text(
                         ar
                             ? '${p.$1} · ${p.$2}جم / ${p.$3}س'
                             : '${p.$1} · ${p.$2}g / ${p.$3}k',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: DalinColors.textPrimary,
@@ -323,7 +323,7 @@ class MealsScreen extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: DalinColors.textPrimary,
@@ -334,7 +334,7 @@ class MealsScreen extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: DalinColors.textSecondary,
                     fontFeatures: _tabular,
@@ -365,7 +365,7 @@ class MealsScreen extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: DalinColors.textPrimary,
@@ -374,7 +374,7 @@ class MealsScreen extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     hint,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: DalinColors.textMuted,
                     ),
@@ -385,7 +385,7 @@ class MealsScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.textPrimary,
@@ -410,7 +410,7 @@ class MealsScreen extends StatelessWidget {
                 children: [
                   Text(
                     ar ? 'الوجبات' : 'Meals',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.textPrimary,
@@ -421,7 +421,7 @@ class MealsScreen extends StatelessWidget {
                     ar
                         ? '${logged.calories} سعرة · ب ${logged.proteinGrams}/${macros.proteinMax} جم${logged.carbsGrams > 0 || logged.fatGrams > 0 ? ' · ك ${logged.carbsGrams} · د ${logged.fatGrams}' : ''}'
                         : '${logged.calories} kcal · P ${logged.proteinGrams}/${macros.proteinMax}g${logged.carbsGrams > 0 || logged.fatGrams > 0 ? ' · C ${logged.carbsGrams} · F ${logged.fatGrams}' : ''}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                       fontFeatures: _tabular,
@@ -480,7 +480,7 @@ class MealsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(13),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     LucideIcons.utensils,
                     color: DalinColors.lime,
                     size: 21,
@@ -495,7 +495,7 @@ class MealsScreen extends StatelessWidget {
                         ar
                             ? 'قاعدة الأطعمة المصرية بالجرام'
                             : 'Egyptian food database (by gram)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: DalinColors.textPrimary,
@@ -506,7 +506,7 @@ class MealsScreen extends StatelessWidget {
                         ar
                             ? '${egyptianFoodsDatabase.length} صنف مصري · احسب السعرات والماكروز بدقة'
                             : '${egyptianFoodsDatabase.length} Egyptian foods · exact gram macros',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: DalinColors.textSecondary,
                           fontFeatures: _tabular,
@@ -557,7 +557,7 @@ class MealsScreen extends StatelessWidget {
         // ---- Today's Meals ----
         Text(
           ar ? 'وجبات النهارده' : 'Today’s meals',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: DalinColors.textPrimary,
@@ -641,7 +641,7 @@ class MealsScreen extends StatelessWidget {
                           ar
                               ? 'سناك وأطعمة بالجرام'
                               : 'Snacks & foods by gram',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: DalinColors.textPrimary,
@@ -652,7 +652,7 @@ class MealsScreen extends StatelessWidget {
                           ar
                               ? 'أي أكل خارج الخطة بيتجمع مع بروتين وسعرات اليوم'
                               : 'Counted automatically in today’s macros & calories',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: DalinColors.textSecondary,
                           ),
@@ -673,9 +673,60 @@ class MealsScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              Builder(
+                builder: (context) {
+                  Theme.of(context);
+                  final yCount =
+                      state.yesterdayCustomMealsCount(journey.id, todayKey);
+                  if (yCount <= 0) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final copied = await state.copyYesterdayCustomMeals(
+                          journey.id,
+                          todayKey,
+                        );
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              copied > 0
+                                  ? (ar
+                                      ? 'تم نسخ $copied أكلات من امبارح لوجبات النهارده'
+                                      : 'Copied $copied items from yesterday')
+                                  : (ar
+                                      ? 'أكلات امبارح مضافة بالفعل النهارده'
+                                      : 'Yesterday’s foods are already logged today'),
+                            ),
+                          ),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: DalinColors.emeraldSoft,
+                        foregroundColor: DalinColors.emerald,
+                        side: BorderSide(
+                          color: DalinColors.emerald.withValues(alpha: 0.35),
+                        ),
+                        minimumSize: const Size.fromHeight(42),
+                      ),
+                      icon: const Icon(LucideIcons.copy, size: 15),
+                      label: Text(
+                        ar
+                            ? 'نسخ أكلات امبارح ($yCount)'
+                            : 'Copy yesterday’s foods ($yCount)',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
               if (log.customMeals.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                const Divider(height: 1, color: DalinColors.border),
+                Divider(height: 1, color: DalinColors.border),
                 ...log.customMeals.map((extra) {
                   final slotText = switch (extra.mealSlot) {
                     'breakfast' => ar ? 'فطار' : 'Breakfast',
@@ -706,7 +757,7 @@ class MealsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 extra.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: DalinColors.textPrimary,
@@ -715,7 +766,7 @@ class MealsScreen extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 detailParts.join(' · '),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: DalinColors.textSecondary,
                                   fontFeatures: _tabular,
@@ -730,7 +781,7 @@ class MealsScreen extends StatelessWidget {
                             todayKey,
                             extra.id,
                           ),
-                          icon: const Icon(
+                          icon: Icon(
                             LucideIcons.trash2,
                             size: 16,
                             color: DalinColors.textMuted,
@@ -753,7 +804,7 @@ class MealsScreen extends StatelessWidget {
           children: [
             Text(
               ar ? 'عدّاد الحصص النهارده' : s.t('portionsToday'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
                 color: DalinColors.textPrimary,
@@ -820,7 +871,7 @@ class MealsScreen extends StatelessWidget {
             children: [
               Text(
                 s.t('dailyNeeds'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.textPrimary,
@@ -829,7 +880,7 @@ class MealsScreen extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 s.t('noCalorieObsession'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textSecondary,
                 ),
@@ -841,14 +892,14 @@ class MealsScreen extends StatelessWidget {
                 hint: s.t('proteinHint'),
                 value: macros.proteinLabel,
               ),
-              const Divider(height: 1, color: DalinColors.border),
+              Divider(height: 1, color: DalinColors.border),
               macroRow(
                 icon: LucideIcons.droplets,
                 label: s.t('naturalFat'),
                 hint: s.t('fatHint'),
                 value: macros.fatLabel,
               ),
-              const Divider(height: 1, color: DalinColors.border),
+              Divider(height: 1, color: DalinColors.border),
               macroRow(
                 icon: LucideIcons.wheat,
                 label: s.t('naturalCarb'),

@@ -9,9 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../logic.dart';
+import '../logic/calculator_logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../state/app_state.dart';
+import '../theme/app_theme.dart';
 import '../widgets/widgets.dart';
 import 'achievements_screen.dart';
 import 'blood_pressure_screen.dart';
@@ -83,7 +85,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 20),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: DalinColors.textPrimary,
@@ -92,7 +94,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 6),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                   fontFeatures: _tabular,
@@ -175,7 +177,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.textPrimary,
@@ -186,7 +188,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: DalinColors.textSecondary,
                       ),
@@ -197,7 +199,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(width: 8),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.lime,
@@ -219,7 +221,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         // ---- Screen Title ----
         Text(
           ar ? 'التقدم' : s.t('progress'),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
             color: DalinColors.textPrimary,
@@ -250,7 +252,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
               ),
               if (modules.bloodPressureEnabled) ...[
-                const Divider(height: 1, color: DalinColors.border),
+                Divider(height: 1, color: DalinColors.border),
                 hubRow(
                   icon: LucideIcons.heartPulse,
                   title: ar ? 'ضغط الدم' : 'Blood pressure',
@@ -266,7 +268,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
               ],
               if (modules.bloodSugarEnabled) ...[
-                const Divider(height: 1, color: DalinColors.border),
+                Divider(height: 1, color: DalinColors.border),
                 hubRow(
                   icon: LucideIcons.droplet,
                   title: ar ? 'سكر الدم' : 'Blood sugar',
@@ -312,7 +314,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.footprints,
                             color: DalinColors.lime,
                             size: 17,
@@ -320,7 +322,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           const SizedBox(width: 8),
                           Text(
                             ar ? 'ملخص آخر 7 أيام' : 'Last 7 days',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: DalinColors.textPrimary,
@@ -369,7 +371,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           children: [
                             Text(
                               '${weekly.avgSteps}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                                 color: DalinColors.lime,
@@ -378,7 +380,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                             ),
                             Text(
                               ar ? 'متوسط خطوة/يوم' : 'Avg steps/day',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 color: DalinColors.textSecondary,
                               ),
@@ -392,7 +394,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           children: [
                             Text(
                               '${weekly.avgCompliance}%',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                                 color: DalinColors.textPrimary,
@@ -401,7 +403,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                             ),
                             Text(
                               ar ? 'متوسط الالتزام' : 'Avg adherence',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 color: DalinColors.textSecondary,
                               ),
@@ -415,7 +417,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           children: [
                             Text(
                               '${weekly.avgWaterCups.toStringAsFixed(1)}/8',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                                 color: DalinColors.textPrimary,
@@ -424,7 +426,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                             ),
                             Text(
                               ar ? 'متوسط الماء' : 'Avg water',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 color: DalinColors.textSecondary,
                               ),
@@ -487,6 +489,231 @@ class _ProgressScreenState extends State<ProgressScreen> {
             );
           },
         ),
+        const SizedBox(height: 12),
+
+        // ---- 0c. Weekly Calories & Protein (Last 7 Days) ----
+        Builder(
+          builder: (context) {
+            final t = AppTheme.tokens(context);
+            final profile = state.calculatorProfile;
+            final sex = profile.sex == 'female' ? Sex.female : Sex.male;
+            final calcActivity = switch (journey.activity) {
+              'light' => Activity.light,
+              'high' => Activity.active,
+              _ => Activity.moderate,
+            };
+            final calcGoal = switch (profile.goal) {
+              'loseFast' => Goal.loseFast,
+              'maintain' => Goal.maintain,
+              'gain' => Goal.gain,
+              _ => journey.currentWeight > journey.targetWeight
+                  ? Goal.lose
+                  : (journey.currentWeight < journey.targetWeight
+                      ? Goal.gain
+                      : Goal.maintain),
+            };
+            final targetKcal = dailyCalories(
+              sex: sex,
+              weightKg: journey.currentWeight,
+              heightCm: profile.heightCm,
+              age: profile.age,
+              activity: calcActivity,
+              goal: calcGoal,
+            );
+            final nutrition = computeWeeklyNutritionSummary(
+              journey,
+              targetCalories: targetKcal,
+            );
+            final maxKcal = nutrition.days.fold<int>(
+              targetKcal,
+              (prev, d) => d.calories > prev ? d.calories : prev,
+            );
+            const arShort = ['اتن', 'تلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+            const enShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: t.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: t.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(DalinIcons.calories, size: 17, color: t.primary),
+                          const SizedBox(width: 6),
+                          Text(
+                            ar
+                                ? 'السعرات والبروتين (آخر 7 أيام)'
+                                : 'Calories & protein (7 days)',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: t.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.emeraldSoft,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          ar
+                              ? 'الهدف $targetKcal س'
+                              : 'Goal $targetKcal kcal',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: t.emerald,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${nutrition.avgCalories}',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: t.primary,
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                            Text(
+                              ar ? 'متوسط سعرة/يوم' : 'Avg kcal/day',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: t.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${nutrition.avgProtein} ${ar ? 'جم' : 'g'}',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: t.emerald,
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                            Text(
+                              ar ? 'متوسط البروتين' : 'Avg protein',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: t.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${nutrition.daysOnTarget}/${nutrition.loggedDays > 0 ? nutrition.loggedDays : 7}',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: t.textPrimary,
+                                fontFeatures: _tabular,
+                              ),
+                            ),
+                            Text(
+                              ar ? 'أيام ضمن الهدف' : 'Days on target',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: t.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 92,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: nutrition.days.map((d) {
+                        final frac = maxKcal > 0
+                            ? (d.calories / maxKcal).clamp(0.0, 1.0)
+                            : 0.0;
+                        final barHeight =
+                            d.calories > 0 ? (10 + frac * 54) : 6.0;
+                        final barColor = d.calories == 0
+                            ? t.surfaceElevated
+                            : (d.onTarget ? t.emerald : t.primary);
+                        final label = ar
+                            ? arShort[(d.weekday - 1).clamp(0, 6)]
+                            : enShort[(d.weekday - 1).clamp(0, 6)];
+                        return Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: barHeight,
+                                decoration: BoxDecoration(
+                                  color: d.isToday
+                                      ? barColor
+                                      : barColor.withValues(
+                                          alpha: d.calories > 0 ? 0.65 : 1.0,
+                                        ),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: d.isToday
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: d.isToday
+                                      ? t.textPrimary
+                                      : t.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
         const SizedBox(height: 16),
 
         // ---- 1. Add a weigh-in ----
@@ -502,7 +729,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             children: [
               Text(
                 s.t('addWeight'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                   color: DalinColors.textPrimary,
@@ -535,7 +762,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       child: InputDecorator(
                         decoration: InputDecoration(
                           labelText: s.t('date'),
-                          suffixIcon: const Icon(
+                          suffixIcon: Icon(
                             LucideIcons.calendar,
                             size: 18,
                             color: DalinColors.textSecondary,
@@ -543,7 +770,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         ),
                         child: Text(
                           _date,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: DalinColors.textPrimary,
                             fontFeatures: _tabular,
@@ -688,7 +915,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 children: [
                   Text(
                     s.t('weightChart'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
                       color: DalinColors.textPrimary,
@@ -696,7 +923,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ),
                   Text(
                     '${s.t('targetWeight')}: ${formatWeight(journey.targetWeight)} ${s.t('kg')}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: DalinColors.textSecondary,
@@ -708,7 +935,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 4),
               Text(
                 s.t('chartHint'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                 ),
@@ -720,7 +947,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ? Center(
                         child: Text(
                           s.t('noEntriesYet'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: DalinColors.textSecondary,
                           ),
@@ -742,7 +969,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           children: [
             Text(
               s.t('weightHistory'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
                 color: DalinColors.textPrimary,
@@ -751,7 +978,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             if (entries.isNotEmpty)
               Text(
                 ar ? '${entries.length} قياسات' : '${entries.length} entries',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: DalinColors.textSecondary,
                   fontFeatures: _tabular,
@@ -770,7 +997,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ),
             child: Text(
               s.t('noEntriesYet'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 color: DalinColors.textSecondary,
               ),
@@ -808,7 +1035,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     children: [
                       Text(
                         formatWeight(entry.weight),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: DalinColors.textPrimary,
@@ -817,7 +1044,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ),
                       Text(
                         s.t('kg'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: DalinColors.textMuted,
                         ),
@@ -834,7 +1061,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         children: [
                           Text(
                             entry.date,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: DalinColors.textPrimary,
@@ -873,7 +1100,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       Text(
                         '${s.energyLabel(entry.energy)}'
                         '${entry.waist != null ? ' • ${s.t('waist')}: ${formatWeight(entry.waist!)} ${s.t('cm')}' : ''}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: DalinColors.textSecondary,
                           fontFeatures: _tabular,
@@ -883,7 +1110,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         const SizedBox(height: 4),
                         Text(
                           entry.note,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             height: 1.45,
                             color: DalinColors.textMuted,
@@ -898,7 +1125,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
                     color: DalinColors.textMuted,
                     size: 20,
@@ -946,7 +1173,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         LucideIcons.layoutGrid,
                         color: DalinColors.lime,
                         size: 18,
@@ -954,7 +1181,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       const SizedBox(width: 8),
                       Text(
                         ar ? 'نشاط آخر 12 أسبوع' : 'Last 12 weeks',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: DalinColors.textPrimary,
@@ -969,7 +1196,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ar
                         ? 'كل مربع يوم، وكل ما اللون أفتح يعني التزام أعلى.'
                         : 'Each square is a day; brighter fill means higher adherence.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: DalinColors.textMuted,
                     ),
@@ -1002,7 +1229,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         LucideIcons.footprints,
                         color: DalinColors.lime,
                         size: 20,
@@ -1011,7 +1238,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       Expanded(
                         child: Text(
                           ar ? 'ملخص تقدمك للمشاركة' : 'Shareable summary',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: DalinColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -1025,7 +1252,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           minimumSize: const Size(48, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
-                            side: const BorderSide(color: DalinColors.border),
+                            side: BorderSide(color: DalinColors.border),
                           ),
                         ),
                         onPressed: () async {
@@ -1048,7 +1275,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                             );
                           }
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           LucideIcons.copy,
                           color: DalinColors.lime,
                           size: 20,
@@ -1061,7 +1288,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ar
                         ? 'نزلت ${formatWeight(progress.lost)} كجم • باقي ${formatWeight(progress.remaining)} كجم • سلسلة $streakDays يوم'
                         : 'Lost ${formatWeight(progress.lost)} kg • ${formatWeight(progress.remaining)} kg to go • $streakDays-day streak',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: DalinColors.textSecondary,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -1097,7 +1324,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       gridData: FlGridData(
         show: true,
         drawVerticalLine: false,
-        getDrawingHorizontalLine: (_) => const FlLine(
+        getDrawingHorizontalLine: (_) => FlLine(
           color: DalinColors.border,
           strokeWidth: 1,
         ),
@@ -1122,7 +1349,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: DalinColors.textMuted,
                     fontFeatures: _tabular,
@@ -1138,7 +1365,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             reservedSize: 40,
             getTitlesWidget: (value, _) => Text(
               value.toStringAsFixed(0),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: DalinColors.textMuted,
                 fontFeatures: _tabular,
@@ -1181,7 +1408,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             label: HorizontalLineLabel(
               show: true,
               alignment: Alignment.topRight,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: DalinColors.textSecondary,

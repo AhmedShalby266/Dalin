@@ -87,7 +87,7 @@ class AchievementsScreen extends StatelessWidget {
                       children: [
                         Text(
                           item.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                             color: DalinColors.textPrimary,
@@ -96,7 +96,7 @@ class AchievementsScreen extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           item.subtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                           ),
@@ -106,7 +106,7 @@ class AchievementsScreen extends StatelessWidget {
                   ),
                   Text(
                     item.unlocked ? (ar ? 'تم' : 'Done') : '${item.percent}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.lime,
@@ -122,13 +122,13 @@ class AchievementsScreen extends StatelessWidget {
                   value: (item.percent / 100).clamp(0.0, 1.0),
                   minHeight: 8,
                   backgroundColor: DalinColors.surfaceElevated,
-                  valueColor: const AlwaysStoppedAnimation(DalinColors.lime),
+                  valueColor: AlwaysStoppedAnimation(DalinColors.lime),
                 ),
               ),
               const SizedBox(height: 14),
               Text(
                 item.hint,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.55,
                   color: DalinColors.body,
@@ -183,7 +183,7 @@ class AchievementsScreen extends StatelessWidget {
             children: [
               Text(
                 ar ? 'إنجازاتك' : 'Your achievements',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   color: DalinColors.textPrimary,
@@ -194,7 +194,7 @@ class AchievementsScreen extends StatelessWidget {
                 ar
                     ? '$unlockedCount من ${items.length}'
                     : '$unlockedCount of ${items.length} unlocked',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: DalinColors.textSecondary,
                   fontFeatures: _tabular,
@@ -206,7 +206,7 @@ class AchievementsScreen extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   itemCount: sorted.length,
                   separatorBuilder: (_, __) =>
-                      const Divider(color: DalinColors.border, height: 1),
+                      Divider(color: DalinColors.border, height: 1),
                   itemBuilder: (context, i) {
                     final item = sorted[i];
                     return InkWell(
@@ -233,7 +233,7 @@ class AchievementsScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     item.title,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                       color: DalinColors.textPrimary,
@@ -242,7 +242,7 @@ class AchievementsScreen extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     item.subtitle,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       color: DalinColors.textSecondary,
                                     ),
@@ -303,7 +303,7 @@ class AchievementsScreen extends StatelessWidget {
                         : 'Close to ${nextUp.title} (${nextUp.percent}%)')
                     : (ar ? 'أداء ممتاز — استمر!' : 'Amazing work — keep going!'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: DalinColors.textMuted,
                   fontFeatures: _tabular,

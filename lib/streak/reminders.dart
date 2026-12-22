@@ -123,7 +123,7 @@ class _RemindersSectionState extends State<RemindersSection> {
             contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
             title: Text(
               ar ? 'تذكيرات يومية' : 'Daily reminders',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.textPrimary,
@@ -133,7 +133,7 @@ class _RemindersSectionState extends State<RemindersSection> {
               ar
                   ? 'الوجبات (بمواعيدك المخصصة) • الماء • تسجيل الوزن'
                   : 'Meals (your custom times) • Water • Weight log',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
                 color: DalinColors.textSecondary,
@@ -216,7 +216,7 @@ class _RemindersSectionState extends State<RemindersSection> {
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
               child: Text(
                 _status!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: DalinColors.danger,
                 ),

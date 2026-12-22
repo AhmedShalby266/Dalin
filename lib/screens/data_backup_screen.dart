@@ -134,7 +134,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
                           ? (ar ? 'تم' : 'Done')
                           : (ar ? 'جديد' : 'New'),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     DalinListRow(
                       icon: Icons.download_outlined,
                       title: ar ? 'تصدير JSON' : 'Export JSON',
@@ -143,7 +143,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
                       accentTrailing: true,
                       onTap: () => _exportJson(context),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     DalinListRow(
                       icon: Icons.table_chart_outlined,
                       title: ar ? 'تصدير CSV (Excel)' : 'Export CSV (Excel)',
@@ -152,7 +152,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
                       accentTrailing: true,
                       onTap: () => _exportCsv(context),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     DalinListRow(
                       icon: Icons.verified_user_outlined,
                       title: ar ? 'الخصوصية' : 'Privacy',
@@ -161,7 +161,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
                           : 'Saved locally on your device',
                       trailingText: ar ? 'محلي' : 'Local',
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                     DalinListRow(
                       icon: Icons.sync,
                       title: ar ? 'استعادة نسخة' : 'Restore backup',
@@ -170,7 +170,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
                       accentTrailing: true,
                       onTap: () => _importJson(context),
                     ),
-                    const Divider(color: DalinColors.border, height: 1),
+                    Divider(color: DalinColors.border, height: 1),
                   ],
                 ),
               ),

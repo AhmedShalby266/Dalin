@@ -222,7 +222,7 @@ class _FastingScreenState extends State<FastingScreen> {
                       if (prog.isFasting)
                         Text(
                           '${(prog.percent * 100).round()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: DalinColors.lime,
@@ -237,7 +237,7 @@ class _FastingScreenState extends State<FastingScreen> {
                       prog.isFasting
                           ? formatDurationHms(prog.elapsed)
                           : '${fasting.targetHours}:00:00',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 44,
                         fontWeight: FontWeight.w800,
                         color: DalinColors.textPrimary,
@@ -261,7 +261,7 @@ class _FastingScreenState extends State<FastingScreen> {
                               ? 'اضغط ابدأ بعد آخر وجبة عشان العدّاد يحسب لك بالثانية'
                               : 'Tap start after your last meal to begin tracking'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: DalinColors.textSecondary,
                         fontFeatures: _tabular,
@@ -275,7 +275,7 @@ class _FastingScreenState extends State<FastingScreen> {
                       value: prog.percent,
                       minHeight: 8,
                       backgroundColor: DalinColors.surfaceElevated,
-                      valueColor: const AlwaysStoppedAnimation(DalinColors.lime),
+                      valueColor: AlwaysStoppedAnimation(DalinColors.lime),
                     ),
                   ),
                   if (prog.isFasting) ...[
@@ -283,7 +283,7 @@ class _FastingScreenState extends State<FastingScreen> {
                     Text(
                       _stageText(prog.elapsed, ar),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: DalinColors.textPrimary,
@@ -298,7 +298,7 @@ class _FastingScreenState extends State<FastingScreen> {
                             ar
                                 ? 'بداية الصيام: ${_formatClockTime(prog.startTime!, true)} (تعديل)'
                                 : 'Started: ${_formatClockTime(prog.startTime!, false)} (edit)',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: DalinColors.textSecondary,
                             ),
@@ -361,7 +361,7 @@ class _FastingScreenState extends State<FastingScreen> {
                 children: [
                   Text(
                     ar ? 'آخر جلسات الصيام' : 'Recent fasts',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -373,7 +373,7 @@ class _FastingScreenState extends State<FastingScreen> {
                       ar
                           ? 'لسه مفيش جلسات مكتملة — ابدأ أول صيام ليك النهارده.'
                           : 'No completed fasts yet — start your first fast today.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: DalinColors.textSecondary,
                       ),
@@ -401,7 +401,7 @@ class _FastingScreenState extends State<FastingScreen> {
                                 ar
                                     ? 'صيام ${formatDurationHm(s.durationMinutes)} ساعة (خطة ${s.targetHours}:${24 - s.targetHours})'
                                     : '${formatDurationHm(s.durationMinutes)} hrs (${s.targetHours}:${24 - s.targetHours})',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: DalinColors.textPrimary,
@@ -411,7 +411,7 @@ class _FastingScreenState extends State<FastingScreen> {
                             ),
                             Text(
                               dateText,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: DalinColors.textSecondary,
                                 fontFeatures: _tabular,
