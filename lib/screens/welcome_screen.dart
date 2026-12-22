@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../logic.dart';
-import '../main.dart';
 import '../models.dart';
 import '../state/app_state.dart';
+import '../streak/theme_prefs.dart';
+import '../theme/app_theme.dart';
 import '../widgets/dalin_ui.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -91,125 +93,300 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final t = AppTheme.tokens(context);
     final ar = state.language == 'ar';
 
     return Scaffold(
-      backgroundColor: DalinColors.bg,
+      backgroundColor: t.bg,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(22, 16, 22, 22),
-          child: _step == 0
-              ? _buildIntroStep(state, ar)
-              : _buildQuickSetupStep(context, state, ar),
+          padding: const EdgeInsetsDirectional.fromSTEB(22, 14, 22, 22),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: _step == 0
+                ? KeyedSubtree(
+                    key: const ValueKey('welcome_intro'),
+                    child: _buildIntroStep(context, state, t, ar),
+                  )
+                : KeyedSubtree(
+                    key: const ValueKey('welcome_setup'),
+                    child: _buildQuickSetupStep(context, state, t, ar),
+                  ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildIntroStep(AppState state, bool ar) {
+  Widget _buildIntroStep(
+    BuildContext context,
+    AppState state,
+    DalinThemeTokens t,
+    bool ar,
+  ) {
+    final themePrefs = context.watch<ThemePrefs>();
+    final isDark = themePrefs.themeMode == ThemeMode.dark;
+
+    Widget featureRow({
+      required IconData icon,
+      required Color iconColor,
+      required Color iconBg,
+      required String title,
+      required String subtitle,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, color: iconColor, size: 21),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: t.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: t.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              ar
-                  ? 'Dalin · رفيق رحلة الوزن'
-                  : 'Dalin · Weight Journey Companion',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: DalinColors.textSecondary,
-              ),
-            ),
-            TextButton(
-              onPressed: () => state.toggleLanguage(),
-              style: TextButton.styleFrom(
-                foregroundColor: DalinColors.lime,
-                minimumSize: const Size(48, 40),
-              ),
-              child: Text(
-                ar ? 'English' : 'العربية',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: t.primary,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    DalinIcons.calories,
+                    color: t.onPrimary,
+                    size: 18,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Text(
+                  ar ? 'دالين · Dalin' : 'Dalin',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: t.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () => themePrefs.toggleThemeMode(),
+                  tooltip: ar
+                      ? (isDark ? 'فاتح دافئ' : 'داكن AMOLED')
+                      : (isDark ? 'Warm Light' : 'AMOLED Dark'),
+                  style: IconButton.styleFrom(
+                    backgroundColor: t.surface,
+                    minimumSize: const Size(40, 40),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: t.border),
+                    ),
+                  ),
+                  icon: Icon(
+                    isDark ? DalinIcons.lightMode : DalinIcons.darkMode,
+                    size: 18,
+                    color: t.primary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                TextButton(
+                  onPressed: () => state.toggleLanguage(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: t.primary,
+                    minimumSize: const Size(44, 40),
+                  ),
+                  child: Text(
+                    ar ? 'EN' : 'عربي',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         Expanded(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  ar
-                      ? 'رحلتك محفوظة،\nخطوة بخطوة.'
-                      : 'Your journey saved,\nstep by step.',
-                  style: const TextStyle(
-                    fontSize: 34,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: DalinColors.textPrimary,
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: t.heroGradient,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: t.primary.withValues(alpha: 0.24),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.emeraldSoft,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          ar
+                              ? 'تغذية اقتصادية · بدون حساب إجباري'
+                              : 'Smart nutrition · No forced login',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: t.emerald,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        ar
+                            ? 'رحلتك محفوظة،\nخطوة بخطوة.'
+                            : 'Your journey saved,\nstep by step.',
+                        style: TextStyle(
+                          fontSize: 32,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                          color: t.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        ar
+                            ? 'سعراتك، وجباتك المصرية بالجرام، الماء، الخطوات والصيام المتقطع في مكان واحد هادي، ومحفوظ على جهازك.'
+                            : 'Calories, Egyptian foods by the gram, water, steps, and fasting in one calm local-first app.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.55,
+                          color: t.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  ar
-                      ? 'وجبات وماء ووزن والتزام في شاشة واحدة هادية، بالعربي والإنجليزي، وبياناتك محفوظة على جهازك.'
-                      : 'Meals, water, weight, and adherence in one calm app — in Arabic and English, saved locally on your device.',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.6,
-                    color: DalinColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                DalinListRow(
-                  icon: Icons.verified_user_outlined,
-                  title: ar ? 'خصوصية كاملة' : 'Complete privacy',
+                const SizedBox(height: 16),
+                featureRow(
+                  icon: DalinIcons.foodDb,
+                  iconColor: t.primary,
+                  iconBg: t.primarySoft,
+                  title: ar
+                      ? 'قاعدة أطعمة مصرية بالجرام'
+                      : 'Egyptian foods by the gram',
                   subtitle: ar
-                      ? 'بياناتك على جهازك، وتقدر تبدأ من غير حساب'
-                      : 'Your data stays on your device — start without an account',
+                      ? '59 صنف مصري بدون إنترنت مع حساب السعرات والماكروز'
+                      : '59 offline Egyptian foods with exact gram macros',
                 ),
-                const Divider(color: DalinColors.border, height: 1),
-                DalinListRow(
-                  icon: Icons.translate,
-                  title: ar ? 'عربي وإنجليزي' : 'Arabic & English',
+                Divider(color: t.border, height: 1),
+                featureRow(
+                  icon: DalinIcons.checkCircle,
+                  iconColor: t.emerald,
+                  iconBg: t.emeraldSoft,
+                  title: ar ? 'خصوصية كاملة على جهازك' : 'Complete privacy',
                   subtitle: ar
-                      ? 'تبديل فوري للواجهة واتجاه RTL كامل'
-                      : 'Instant interface switching with full RTL support',
+                      ? 'ابدأ فوراً بدون حساب، مع نسخ احتياطي JSON وقت ما تحب'
+                      : 'Start right away without an account, with JSON backup',
                 ),
-                const Divider(color: DalinColors.border, height: 1),
-                DalinListRow(
-                  icon: LucideIcons.trendingDown,
-                  title: ar ? 'رحلة واضحة' : 'Clear journey',
+                Divider(color: t.border, height: 1),
+                featureRow(
+                  icon: DalinIcons.trendDown,
+                  iconColor: t.amber,
+                  iconBg: t.amberSoft,
+                  title: ar ? 'رحلة وهدف واضح' : 'Clear journey & goal',
                   subtitle: ar
-                      ? 'هدف أسبوعي محسوب ومتابعة يومية هادية'
-                      : 'Calculated weekly progress and calm daily tracking',
+                      ? 'حلقة سعرات يومية، خطوات Health Connect، وصيام متقطع'
+                      : 'Daily calorie ring, Health Connect steps & fasting',
                 ),
-                const Divider(color: DalinColors.border, height: 1),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        DalinPrimaryAction(
-          label: ar ? 'ابدأ رحلتك النهارده' : 'Start your journey today',
-          caption: ar
-              ? 'من غير حساب إجباري، في أقل من دقيقة'
-              : 'No account required — ready in under a minute',
+        const SizedBox(height: 14),
+        FilledButton(
           onPressed: () => setState(() => _step = 1),
+          style: FilledButton.styleFrom(
+            backgroundColor: t.primary,
+            foregroundColor: t.onPrimary,
+            minimumSize: const Size.fromHeight(54),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+          child: Text(
+            ar ? 'ابدأ رحلتك النهارده' : 'Start your journey today',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          ar
+              ? 'إعداد سريع في 20 ثانية · بدون تسجيل دخول'
+              : 'Quick 20-second setup · No sign-in required',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: t.textMuted),
         ),
       ],
     );
   }
 
-  Widget _buildQuickSetupStep(BuildContext context, AppState state, bool ar) {
+  Widget _buildQuickSetupStep(
+    BuildContext context,
+    AppState state,
+    DalinThemeTokens t,
+    bool ar,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -220,30 +397,39 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               onPressed: () => setState(() => _step = 0),
               icon: Icon(
                 ar ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
-                color: DalinColors.textPrimary,
+                color: t.textPrimary,
               ),
             ),
             TextButton(
               onPressed: () => _finish(state),
               child: Text(
                 ar ? 'تخطي الآن' : 'Skip for now',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: DalinColors.textSecondary,
+                  color: t.textSecondary,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        DalinPageHeader(
-          title: ar ? 'اضبط أرقامك في 20 ثانية' : 'Quick 20-second setup',
-          subtitle: ar
+        const SizedBox(height: 10),
+        Text(
+          ar ? 'اضبط أرقامك في 20 ثانية' : 'Quick 20-second setup',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: t.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          ar
               ? 'عشان نحسبلك السعرات والبروتين ومدة النزول على مقاسك'
               : 'So calories, protein, and timeline match your body',
+          style: TextStyle(fontSize: 13, color: t.textSecondary),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 20),
         Expanded(
           child: ListView(
             physics: const BouncingScrollPhysics(),
@@ -301,12 +487,28 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        DalinPrimaryAction(
-          label: ar ? 'احفظ وابدأ' : 'Save & start',
-          caption: ar
+        FilledButton(
+          onPressed: () => _saveQuickSetup(context),
+          style: FilledButton.styleFrom(
+            backgroundColor: t.primary,
+            foregroundColor: t.onPrimary,
+            minimumSize: const Size.fromHeight(54),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+          child: Text(
+            ar ? 'احفظ وابدأ' : 'Save & start',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          ar
               ? 'تقدر تعدّل أي رقم لاحقاً من الإعدادات أو الحاسبة'
               : 'You can edit any number later in Settings or Calculator',
-          onPressed: () => _saveQuickSetup(context),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: t.textMuted),
         ),
       ],
     );
