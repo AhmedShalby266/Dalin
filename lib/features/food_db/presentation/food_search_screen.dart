@@ -530,9 +530,9 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                         ? 'ابحث: فول، عيش بلدي، كشري، فراخ، جبن قريش...'
                         : 'Search: foul, baladi bread, koshary, chicken...',
                     prefixIcon: const Icon(
-                      Icons.search,
+                      LucideIcons.utensils,
                       color: DalinColors.textSecondary,
-                      size: 20,
+                      size: 18,
                     ),
                     suffixIcon: query.isEmpty
                         ? null
@@ -545,8 +545,8 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                               });
                             },
                             icon: const Icon(
-                              Icons.close,
-                              size: 18,
+                              LucideIcons.trash2,
+                              size: 17,
                               color: DalinColors.textSecondary,
                             ),
                           ),
@@ -640,7 +640,7 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                         ),
                       )
                     : const Icon(
-                        Icons.public,
+                        LucideIcons.zap,
                         size: 16,
                         color: DalinColors.lime,
                       ),
@@ -665,8 +665,8 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
-                            Icons.restaurant,
-                            size: 36,
+                            LucideIcons.utensils,
+                            size: 34,
                             color: DalinColors.textMuted,
                           ),
                           const SizedBox(height: 10),

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../main.dart';
 import '../state/app_state.dart';
+import '../theme/app_theme.dart';
 import 'daily_screen.dart';
 import 'meals_screen.dart';
 import 'progress_screen.dart';
@@ -21,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final t = AppTheme.tokens(context);
     final s = state.strings;
     final journey = state.currentJourney;
     final ar = state.language == 'ar';
@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: DalinColors.bg,
+      backgroundColor: t.bg,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -46,10 +46,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-                decoration: const BoxDecoration(
-                  color: DalinColors.bg,
+                decoration: BoxDecoration(
+                  color: t.bg,
                   border: Border(
-                    bottom: BorderSide(color: DalinColors.border),
+                    bottom: BorderSide(color: t.border),
                   ),
                 ),
                 child: SingleChildScrollView(
@@ -58,10 +58,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         '${s.t('journey')}:',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: DalinColors.textSecondary,
+                          color: t.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -77,19 +77,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontWeight: selected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: selected
-                                    ? DalinColors.lime
-                                    : DalinColors.textSecondary,
+                                color: selected ? t.primary : t.textSecondary,
                               ),
                             ),
                             selected: selected,
                             showCheckmark: false,
-                            backgroundColor: DalinColors.surface,
-                            selectedColor: DalinColors.limeSoft,
+                            backgroundColor: t.surface,
+                            selectedColor: t.primarySoft,
                             side: BorderSide(
-                              color: selected
-                                  ? DalinColors.lime
-                                  : DalinColors.border,
+                              color: selected ? t.primary : t.border,
                             ),
                             onSelected: (_) => state.selectJourney(j.id),
                           ),
@@ -109,10 +105,10 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),
         items: [
-          (LucideIcons.home, ar ? 'الرئيسية' : 'Home'),
-          (LucideIcons.barChart3, ar ? 'التقدم' : 'Progress'),
-          (LucideIcons.utensils, ar ? 'الوجبات' : 'Meals'),
-          (LucideIcons.settings, ar ? 'الإعدادات' : 'Settings'),
+          (DalinIcons.home, ar ? 'الرئيسية' : 'Home'),
+          (DalinIcons.progress, ar ? 'التقدم' : 'Progress'),
+          (DalinIcons.meals, ar ? 'الوجبات' : 'Meals'),
+          (DalinIcons.settings, ar ? 'الإعدادات' : 'Settings'),
         ],
       ),
     );
@@ -131,9 +127,9 @@ class _CalmBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<(IconData, String)> items;
 
-  Widget _item(int i) {
+  Widget _item(DalinThemeTokens t, int i) {
     final selected = i == currentIndex;
-    final color = selected ? DalinColors.lime : DalinColors.textMuted;
+    final color = selected ? t.primary : t.textMuted;
     return Expanded(
       child: Semantics(
         button: true,
@@ -154,8 +150,7 @@ class _CalmBottomNav extends StatelessWidget {
                     width: selected ? 48 : 34,
                     height: 30,
                     decoration: BoxDecoration(
-                      color:
-                          selected ? DalinColors.limeSoft : Colors.transparent,
+                      color: selected ? t.primarySoft : Colors.transparent,
                       borderRadius: BorderRadius.circular(99),
                     ),
                     alignment: Alignment.center,
@@ -183,10 +178,11 @@ class _CalmBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return Container(
-      decoration: const BoxDecoration(
-        color: DalinColors.surface,
-        border: Border(top: BorderSide(color: DalinColors.border)),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(top: BorderSide(color: t.border)),
       ),
       child: SafeArea(
         top: false,
@@ -194,7 +190,7 @@ class _CalmBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
             children: [
-              for (var i = 0; i < items.length; i++) _item(i),
+              for (var i = 0; i < items.length; i++) _item(t, i),
             ],
           ),
         ),

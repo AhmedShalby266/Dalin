@@ -6,6 +6,7 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../logic.dart';
 import '../main.dart';
@@ -13,6 +14,8 @@ import '../models.dart';
 import '../services/auth_service.dart';
 import '../state/app_state.dart';
 import '../streak/lock_gate.dart';
+import '../streak/theme_prefs.dart';
+import '../theme/app_theme.dart';
 import 'data_backup_screen.dart';
 import 'health_connect_screen.dart';
 import 'language_screen.dart';
@@ -246,79 +249,108 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 16),
 
         // ---- 1. Primary Sub-screens Hub ----
-        Container(
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            children: [
-              menuRow(
-                icon: LucideIcons.bell,
-                title: ar ? 'الإشعارات' : 'Notifications',
-                subtitle: ar
-                    ? 'تذكير الماء، الوجبات، وقت النوم والإنجازات'
-                    : 'Water, meals, bedtime & achievements',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const NotificationsScreen(),
+        Builder(
+          builder: (context) {
+            final themePrefs = context.watch<ThemePrefs>();
+            final t = AppTheme.tokens(context);
+            final isDark = themePrefs.themeMode != ThemeMode.light;
+            return Container(
+              decoration: BoxDecoration(
+                color: t.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: t.border),
+              ),
+              child: Column(
+                children: [
+                  moduleSwitch(
+                    icon: isDark ? DalinIcons.darkMode : DalinIcons.lightMode,
+                    title: ar ? 'الوضع الداكن AMOLED' : 'AMOLED Dark mode',
+                    subtitle: ar
+                        ? (isDark
+                            ? 'أسود نقي (#000000) موفّر للبطارية'
+                            : 'وضع فاتح دافئ (#FAF6F0)')
+                        : (isDark
+                            ? 'Pure black (#000000) for AMOLED screens'
+                            : 'Warm cream light theme (#FAF6F0)'),
+                    value: isDark,
+                    onChanged: (v) => themePrefs.setThemeMode(
+                      v ? ThemeMode.dark : ThemeMode.light,
+                    ),
                   ),
-                ),
-              ),
-              const Divider(height: 1, color: DalinColors.border),
-              menuRow(
-                icon: Icons.translate,
-                title: 'اللغة · Language',
-                subtitle: ar ? 'العربية (RTL) / English' : 'Arabic (RTL) / English',
-                badge: ar ? 'العربية' : 'English',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const LanguageScreen()),
-                ),
-              ),
-              const Divider(height: 1, color: DalinColors.border),
-              menuRow(
-                icon: Icons.storage_outlined,
-                title: ar ? 'بياناتك' : 'Your data',
-                subtitle: ar
-                    ? 'نسخ احتياطي محلي، تصدير JSON/CSV واستعادة'
-                    : 'Local backup, JSON/CSV export & restore',
-                badge: ar ? 'محلي' : 'Local',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const DataBackupScreen()),
-                ),
-              ),
-              const Divider(height: 1, color: DalinColors.border),
-              menuRow(
-                icon: Icons.sync,
-                title: ar ? 'مزامنة الصحة' : 'Health sync',
-                subtitle: ar
-                    ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
-                    : 'Steps, sleep & weight · Samsung Health & Google Fit',
-                badge: state.healthConnectAutoSync
-                    ? (ar ? 'متصل' : 'Synced')
-                    : null,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const HealthConnectScreen(),
+                  Divider(height: 1, color: t.border),
+                  menuRow(
+                    icon: DalinIcons.bell,
+                    title: ar ? 'الإشعارات' : 'Notifications',
+                    subtitle: ar
+                        ? 'تذكير الماء، الوجبات، وقت النوم والإنجازات'
+                        : 'Water, meals, bedtime & achievements',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const NotificationsScreen(),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const Divider(height: 1, color: DalinColors.border),
-              menuRow(
-                icon: LucideIcons.target,
-                title: ar ? 'رحلتك والأهداف' : 'Journeys & goals',
-                subtitle: ar
-                    ? '${journey.name} · الهدف ${formatWeight(journey.targetWeight)} كجم (${state.journeys.length} رحلة)'
-                    : '${journey.name} · Goal ${formatWeight(journey.targetWeight)} kg (${state.journeys.length})',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const JourneysManagerScreen(),
+                  Divider(height: 1, color: t.border),
+                  menuRow(
+                    icon: DalinIcons.user,
+                    title: 'اللغة · Language',
+                    subtitle: ar
+                        ? 'العربية (RTL) / English'
+                        : 'Arabic (RTL) / English',
+                    badge: ar ? 'العربية' : 'English',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const LanguageScreen(),
+                      ),
+                    ),
                   ),
-                ),
+                  Divider(height: 1, color: t.border),
+                  menuRow(
+                    icon: DalinIcons.shopping,
+                    title: ar ? 'بياناتك' : 'Your data',
+                    subtitle: ar
+                        ? 'نسخ احتياطي محلي، تصدير JSON/CSV واستعادة'
+                        : 'Local backup, JSON/CSV export & restore',
+                    badge: ar ? 'محلي' : 'Local',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DataBackupScreen(),
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: t.border),
+                  menuRow(
+                    icon: DalinIcons.sync,
+                    title: ar ? 'مزامنة الصحة' : 'Health sync',
+                    subtitle: ar
+                        ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
+                        : 'Steps, sleep & weight · Samsung Health & Google Fit',
+                    badge: state.healthConnectAutoSync
+                        ? (ar ? 'متصل' : 'Synced')
+                        : null,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const HealthConnectScreen(),
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: t.border),
+                  menuRow(
+                    icon: DalinIcons.target,
+                    title: ar ? 'رحلتك والأهداف' : 'Journeys & goals',
+                    subtitle: ar
+                        ? '${journey.name} · الهدف ${formatWeight(journey.targetWeight)} كجم (${state.journeys.length} رحلة)'
+                        : '${journey.name} · Goal ${formatWeight(journey.targetWeight)} kg (${state.journeys.length})',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const JourneysManagerScreen(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
         const SizedBox(height: 16),
 

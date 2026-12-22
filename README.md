@@ -80,11 +80,28 @@ flutter build apk --release --split-per-abi
 
 ---
 
+## التصميم ونظام الألوان / Design System (`lib/theme/app_theme.dart`)
+
+| الدور / Role | الوضع الداكن AMOLED Dark | الوضع الفاتح الدافئ Warm Light | الاستخدام |
+| :--- | :---: | :---: | :--- |
+| **الأساسي (Sunset Coral-Orange)** | `#FF7A45` | `#FF6B35` | حلقة السعرات، الأزرار الأساسية، الطاقة |
+| **الأخضر الزمردي (Vibrant Emerald)** | `#22C58B` | `#10B981` | البروتين، تحقيق الأهداف، الماء والصحة |
+| **العنبري الدافئ (Warm Amber)** | `#F59E0B` | `#F59E0B` | الكربوهيدرات الطبيعية والسلاسل |
+| **الخلفية (Background)** | `#000000` (أسود نقي AMOLED) | `#FAF6F0` (بيج/كريمي دافئ) | راحة العين وتوفير بطارية شاشات OLED |
+| **البطاقات (Surface)** | `#0E100F` / حدود `#242926` | `#FFFFFF` / حدود `#E6DDD0` | مساحات واسعة وبطاقات بزوايا ناعمة `20-24px` |
+
+- **أيقونات موحّدة:** مكتبة واحدة فقط (`lucide_icons_flutter`) عبر السجل الموحّد `DalinIcons` في `lib/theme/app_theme.dart`.
+- **حركات سلسة:** حركة دائرية ناعمة لحلقة السعرات وأشرطة الماكروز (`AnimatedCalorieRingCard`) وانتقالات شاشة هادئة (`Fade + Slide`).
+
+---
+
 ## الإلهام مفتوح المصدر والتراخيص / Open-Source Inspirations
 
-تم تصميم وحدة قاعدة الأطعمة بالجرام وتجربة تسجيل الوجبات بأكواد مكتوبة بالكامل من الصفر لدالين مع الاستلهام المعماري من المشاريع مفتوحة المصدر التالية:
+تم كتابة كامل كود دالين من الصفر بدون نسخ حرفي لأي مشروع آخر، مع الاستلهام المعماري والتصميمي من المشاريع مفتوحة المصدر التالية:
 
-- **[FitBook](https://github.com/brandonp2412/FitBook)** (MIT License) — فكرة الخصوصية الكاملة بدون حساب، والتسجيل السريع للوجبات والماكروز بالجرام محلياً.
-- **[Open Food Facts (`smooth-app`)](https://github.com/openfoodfacts/smooth-app)** (Apache-2.0 License) — التكامل الاختياري مع واجهة Open Food Facts v2 لمنتجات السوبرماركت المعبأة.
-- **[Neologger](https://github.com/AyanChoudhary/neologger)** (MIT License) — البساطة والوضوح في تنظيم الوجبات الأربع والماكروز اليومية.
-- **[OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker)** (GPL-3.0 License — إلهام معماري فقط بدون نسخ أي كود) — فصل الميزات بأسلوب Feature-first (`domain / data / presentation`).
+- **[InFit (`Premkumar2910A/infit`)](https://github.com/Premkumar2910A/infit)** — إلهام تصميمي للوضع الداكن النقي AMOLED والألوان الدافئة المتوازنة (بدون نسخ كود).
+- **[Calories App (`NotVNT/Calories-App`)](https://github.com/NotVNT/Calories-App)** (MIT License) — إلهام معماري لتكامل Health Connect وتنظيم المزايا النظيف.
+- **[FitBook (`brandonp2412/FitBook`)](https://github.com/brandonp2412/FitBook)** (MIT License) — فكرة الخصوصية الكاملة بدون حساب والتسجيل السريع للوجبات بالجرام محلياً.
+- **[Open Food Facts (`openfoodfacts/smooth-app`)](https://github.com/openfoodfacts/smooth-app)** (Apache-2.0 License) — التكامل الاختياري مع واجهة Open Food Facts v2 لمنتجات السوبرماركت.
+- **[CalorieGoal-App (`Cisco0xf/CalorieGoal-App`)](https://github.com/Cisco0xf/CalorieGoal-App)** (MIT License) — وضوح تتبع الهدف اليومي لحظياً.
+- **[OpenNutriTracker (`simonoppowa/OpenNutriTracker`)](https://github.com/simonoppowa/OpenNutriTracker)** و**[FoodTracker (`FoodTrackerPoliBa/FoodTracker`)](https://github.com/FoodTrackerPoliBa/FoodTracker)** (GPL-3.0 License — إلهام معماري وواجهات فقط بدون نسخ أي كود).

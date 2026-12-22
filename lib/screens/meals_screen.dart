@@ -481,9 +481,9 @@ class MealsScreen extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
-                    Icons.search,
+                    LucideIcons.utensils,
                     color: DalinColors.lime,
-                    size: 22,
+                    size: 21,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -530,7 +530,7 @@ class MealsScreen extends StatelessWidget {
         Row(
           children: [
             toolCard(
-              icon: Icons.restaurant_menu_outlined,
+              icon: LucideIcons.salad,
               title: ar ? 'وصفات سريعة' : 'Quick recipes',
               subtitle: ar
                   ? '${quickRecipes.length} وصفات عالية البروتين'
@@ -541,7 +541,7 @@ class MealsScreen extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             toolCard(
-              icon: Icons.shopping_cart_outlined,
+              icon: LucideIcons.layoutGrid,
               title: ar ? 'قائمة التسوق' : 'Shopping list',
               subtitle: ar
                   ? '$shopChecked من ${shopItems.length} اتجابوا'
