@@ -173,7 +173,6 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
               subtitle: ar
                   ? 'الخطوات، المسافة، النوم والوزن من Samsung Health وGoogle Fit'
                   : 'Steps, exact km, sleep & weight from Samsung Health & Google Fit',
-              ar: ar,
             ),
             const SizedBox(height: 16),
 

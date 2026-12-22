@@ -437,13 +437,13 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     required String label,
     required String value,
     required String sub,
-    Color valueColor = DalinColors.ink,
+    Color? valueColor,
   }) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E2126),
+          color: DalinColors.surfaceElevated,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: DalinColors.glassBorder),
         ),
@@ -469,7 +469,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
-                color: valueColor,
+                color: valueColor ?? DalinColors.ink,
               ),
             ),
             const SizedBox(height: 2),

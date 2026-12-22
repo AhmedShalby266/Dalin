@@ -361,7 +361,7 @@ class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: _SmoothPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: _SmoothPageTransitionsBuilder(),
           TargetPlatform.linux: _SmoothPageTransitionsBuilder(),
           TargetPlatform.macOS: _SmoothPageTransitionsBuilder(),
           TargetPlatform.windows: _SmoothPageTransitionsBuilder(),

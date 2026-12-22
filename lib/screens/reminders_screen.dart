@@ -281,7 +281,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         : 'Next: ${candidates.first.$2} $when';
   }
 
-  Widget _iconBox(IconData icon, {Color color = DalinColors.lime}) => Container(
+  Widget _iconBox(IconData icon, {Color? color}) => Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
@@ -289,7 +289,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: DalinColors.border),
         ),
-        child: Icon(icon, color: color, size: 20),
+        child: Icon(icon, color: color ?? DalinColors.lime, size: 20),
       );
 
   Widget _switch(bool value, ValueChanged<bool> onChanged, String label) =>

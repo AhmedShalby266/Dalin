@@ -128,7 +128,6 @@ class _FastingScreenState extends State<FastingScreen> {
               subtitle: ar
                   ? 'خطة ${fasting.targetHours}:${24 - fasting.targetHours} · متابعة هادية بدون ضغط'
                   : '${fasting.targetHours}:${24 - fasting.targetHours} plan · calm fasting timer',
-              ar: ar,
             ),
             const SizedBox(height: 16),
 
