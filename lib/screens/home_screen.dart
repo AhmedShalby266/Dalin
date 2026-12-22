@@ -149,14 +149,25 @@ class _CalmBottomNav extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(items[i].$1, color: color, size: 22),
-                  const SizedBox(height: 4),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: selected ? 48 : 34,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color:
+                          selected ? DalinColors.limeSoft : Colors.transparent,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(items[i].$1, color: color, size: 21),
+                  ),
+                  const SizedBox(height: 3),
                   Text(
                     items[i].$2,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: color,
                     ),

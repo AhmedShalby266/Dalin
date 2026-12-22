@@ -765,9 +765,18 @@ class _DailyScreenState extends State<DailyScreen> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [
+                DalinColors.lime.withValues(alpha: 0.08),
+                DalinColors.surface,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: DalinColors.lime.withValues(alpha: 0.24),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1338,17 +1347,25 @@ class _DailyScreenState extends State<DailyScreen> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: FilledButton(
+                        child: OutlinedButton(
                           onPressed: () => state.adjustDailySteps(
                             journey.id,
                             _selectedDate,
                             1000,
                           ),
-                          style: FilledButton.styleFrom(
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: DalinColors.limeSoft,
+                            foregroundColor: DalinColors.lime,
+                            side: BorderSide(
+                              color: DalinColors.lime.withValues(alpha: 0.35),
+                            ),
                             minimumSize: const Size(0, 42),
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                           ),
-                          child: const Text('+1000'),
+                          child: const Text(
+                            '+1000',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ],
@@ -1522,8 +1539,9 @@ class _DailyScreenState extends State<DailyScreen> {
           ),
         ),
 
-        // ---- 5b. Optional Intermittent Fasting Card ----
-        if (state.healthModules.fastingEnabled) ...[
+        // ---- 5b & 6. Compact Optional Trackers Row (Fasting + Sleep) ----
+        if (state.healthModules.fastingEnabled ||
+            state.healthModules.sleepEnabled) ...[
           const SizedBox(height: 12),
           Builder(
             builder: (context) {
@@ -1536,180 +1554,213 @@ class _DailyScreenState extends State<DailyScreen> {
                 return '$h12:$mm $p';
               }
 
-              return InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const FastingScreen()),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: DalinColors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: prog.isFasting
-                          ? DalinColors.lime.withValues(alpha: 0.4)
-                          : DalinColors.border,
-                    ),
+              final sleepFraction = latestSleep == null
+                  ? 0.0
+                  : (latestSleep.durationMinutes /
+                          (state.sleepGoalMinutes > 0
+                              ? state.sleepGoalMinutes
+                              : 480))
+                      .clamp(0.0, 1.0);
+
+              Widget compactFastingCard() {
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const FastingScreen()),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: DalinColors.limeSoft,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: DalinColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: prog.isFasting
+                            ? DalinColors.lime.withValues(alpha: 0.4)
+                            : DalinColors.border,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
                               LucideIcons.clock,
                               color: DalinColors.lime,
-                              size: 20,
+                              size: 16,
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ar
-                                      ? 'الصيام المتقطع (${fasting.targetHours}:${24 - fasting.targetHours})'
-                                      : 'Intermittent fasting (${fasting.targetHours}:${24 - fasting.targetHours})',
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: DalinColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  prog.isFasting
-                                      ? (prog.goalReached
-                                          ? (ar
-                                              ? 'تم هدف الصيام · ${formatDurationHm(prog.elapsed.inMinutes)} ساعة'
-                                              : 'Fast goal reached · ${formatDurationHm(prog.elapsed.inMinutes)} hrs')
-                                          : (ar
-                                              ? 'عدّى ${formatDurationHm(prog.elapsed.inMinutes)} · الإفطار ${fmtClock(prog.targetEndTime!)}'
-                                              : '${formatDurationHm(prog.elapsed.inMinutes)} elapsed · Break at ${fmtClock(prog.targetEndTime!)}'))
-                                      : (ar
-                                          ? 'جاهز تبدأ صيامك بعد آخر وجبة؟'
-                                          : 'Ready to start your fast?'),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: DalinColors.textSecondary,
-                                    fontFeatures: _tabular,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (!prog.isFasting)
-                            FilledButton(
-                              onPressed: () => state.startFasting(),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(0, 36),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                ar
+                                    ? 'الصيام (${fasting.targetHours}:${24 - fasting.targetHours})'
+                                    : 'Fasting (${fasting.targetHours}:${24 - fasting.targetHours})',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: DalinColors.textSecondary,
                                 ),
                               ),
-                              child: Text(ar ? 'ابدأ' : 'Start'),
-                            )
-                          else
-                            Icon(chevron, size: 18, color: DalinColors.textMuted),
-                        ],
-                      ),
-                      if (prog.isFasting) ...[
-                        const SizedBox(height: 12),
+                            ),
+                            Icon(
+                              chevron,
+                              size: 15,
+                              color: DalinColors.textMuted,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          prog.isFasting
+                              ? formatDurationHm(prog.elapsed.inMinutes)
+                              : (ar ? 'جاهز' : 'Ready'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: prog.isFasting
+                                ? DalinColors.lime
+                                : DalinColors.textPrimary,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          prog.isFasting
+                              ? (prog.goalReached
+                                  ? (ar ? 'تم هدف الصيام' : 'Goal reached')
+                                  : (ar
+                                      ? 'الإفطار ${fmtClock(prog.targetEndTime!)}'
+                                      : 'Break ${fmtClock(prog.targetEndTime!)}'))
+                              : (ar ? 'اضغط لبدء الصيام' : 'Tap to start'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: DalinColors.textMuted,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(99),
                           child: LinearProgressIndicator(
                             value: prog.percent,
-                            minHeight: 6,
+                            minHeight: 5,
                             backgroundColor: DalinColors.surfaceElevated,
                             valueColor:
                                 const AlwaysStoppedAnimation(DalinColors.lime),
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                );
+              }
 
-        // ---- 6. Optional Sleep Card ----
-        if (state.healthModules.sleepEnabled) ...[
-          const SizedBox(height: 12),
-          InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SleepScreen()),
-            ),
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: DalinColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: DalinColors.border),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: DalinColors.limeSoft,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      LucideIcons.moon,
-                      color: DalinColors.lime,
-                      size: 20,
-                    ),
+              Widget compactSleepCard() {
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SleepScreen()),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: DalinColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: DalinColors.border),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          ar ? 'النوم' : 'Sleep',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: DalinColors.textPrimary,
-                          ),
+                        Row(
+                          children: [
+                            const Icon(
+                              LucideIcons.moon,
+                              color: DalinColors.lime,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                ar ? 'النوم' : 'Sleep',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: DalinColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              chevron,
+                              size: 15,
+                              color: DalinColors.textMuted,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 10),
                         Text(
                           latestSleep == null
-                              ? (ar
-                                  ? 'سجّل ساعات نوم امبارح وتابع آخر 7 ليالي'
-                                  : 'Log last night’s sleep & track 7-day trend')
-                              : (ar
-                                  ? 'آخر ليلة: ${formatDurationHm(latestSleep.durationMinutes)} ساعة'
-                                  : 'Last night: ${formatDurationHm(latestSleep.durationMinutes)} hrs'),
+                              ? '—'
+                              : formatDurationHm(latestSleep.durationMinutes),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 12,
-                            color: DalinColors.textSecondary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: DalinColors.textPrimary,
                             fontFeatures: _tabular,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          latestSleep == null
+                              ? (ar ? 'سجّل نوم امبارح' : 'Log last night')
+                              : (ar ? 'ساعة · آخر 7 ليالي' : 'hrs · 7-day trend'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: DalinColors.textMuted,
+                            fontFeatures: _tabular,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: LinearProgressIndicator(
+                            value: sleepFraction,
+                            minHeight: 5,
+                            backgroundColor: DalinColors.surfaceElevated,
+                            valueColor:
+                                const AlwaysStoppedAnimation(DalinColors.lime),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(chevron, size: 18, color: DalinColors.textMuted),
-                ],
-              ),
-            ),
+                );
+              }
+
+              final showFast = state.healthModules.fastingEnabled;
+              final showSleep = state.healthModules.sleepEnabled;
+              if (showFast && showSleep) {
+                return Row(
+                  children: [
+                    Expanded(child: compactFastingCard()),
+                    const SizedBox(width: 12),
+                    Expanded(child: compactSleepCard()),
+                  ],
+                );
+              }
+              return showFast ? compactFastingCard() : compactSleepCard();
+            },
           ),
         ],
         const SizedBox(height: 20),
