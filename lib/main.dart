@@ -35,7 +35,7 @@ void main() async {
 }
 
 /// Reactive Design Tokens bridged to `AppPalette` so every screen across Dalin
-/// switches seamlessly between Warm Cream Light (#FAF6F0) and AMOLED Dark (#000000).
+/// switches seamlessly between Warm Beige Light (#FAF7F2) and AMOLED Dark (#000000).
 class DalinColors {
   static bool _isDark = false;
 
@@ -51,6 +51,12 @@ class DalinColors {
   static Color get surfaceElevated => _isDark
       ? AppPalette.darkSurfaceElevated
       : AppPalette.lightSurfaceElevated;
+  static Color get inputFill =>
+      _isDark ? AppPalette.darkInputFill : AppPalette.lightInputFill;
+  static Color get inputBorder =>
+      _isDark ? AppPalette.darkInputBorder : AppPalette.lightInputBorder;
+  static Color get focusBorder =>
+      _isDark ? AppPalette.emeraldDark : AppPalette.emeraldFocus;
   static Color get textPrimary =>
       _isDark ? AppPalette.darkTextPrimary : AppPalette.lightTextPrimary;
   static Color get textSecondary =>
@@ -67,18 +73,22 @@ class DalinColors {
       _isDark ? AppPalette.emeraldDark : AppPalette.emeraldLight;
   static Color get emeraldSoft =>
       _isDark ? AppPalette.emeraldSoftDark : AppPalette.emeraldSoftLight;
+  static Color get onEmerald =>
+      _isDark ? AppPalette.onPrimaryDark : AppPalette.onPrimaryLight;
   static const Color amber = AppPalette.amber;
   static const Color danger = AppPalette.danger;
   static const Color dangerSoft = AppPalette.dangerSoft;
 
   // Legacy aliases kept for full backward compatibility.
   static Color get mint => emerald;
-  static const Color mintDark = AppPalette.emeraldLight;
+  static Color get mintDark =>
+      _isDark ? AppPalette.emeraldDark : AppPalette.emeraldLight;
   static Color get mintSoft => emeraldSoft;
-  static const Color blue = AppPalette.emeraldLight;
+  static Color get blue =>
+      _isDark ? AppPalette.snackBarActionDark : AppPalette.snackBarActionLight;
   static Color get ink => textPrimary;
   static Color get body => textSecondary;
-  static Color get muted => textSecondary;
+  static Color get muted => textMuted;
   static Color get border =>
       _isDark ? AppPalette.darkBorder : AppPalette.lightBorder;
   static Color get scaffold => bg;
@@ -87,13 +97,13 @@ class DalinColors {
   static Color get glass => surface;
   static Color get glassBorder => border;
   static Color get card => surface;
-  static Color get onGold => onLime;
+  static Color get onGold => onEmerald;
   static Color get coral => lime;
   static const Color coralDark = Color(0xFFE55320);
   static Color get green => emerald;
 
   static const gradient = LinearGradient(
-    colors: [AppPalette.primaryLight, AppPalette.primaryDark],
+    colors: [AppPalette.emeraldLight, Color(0xFF065F46)],
     begin: AlignmentDirectional.topStart,
     end: AlignmentDirectional.bottomEnd,
   );
@@ -103,7 +113,7 @@ class DalinColors {
     end: Alignment.bottomCenter,
   );
   static LinearGradient get backdrop => LinearGradient(
-        colors: [bg, surface],
+        colors: [bg, bg],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       );

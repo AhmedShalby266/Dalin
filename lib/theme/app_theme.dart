@@ -1,54 +1,71 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Dalin Design System & Visual Identity.
+/// Dalin Design System & Visual Identity (WCAG AA >= 4.5:1).
 ///
-/// Core 4-color palette (HEX):
-/// 1. Sunset Coral-Orange: `#FF6B35` (Dark AMOLED variant: `#FF7A45`) — energy, calories, primary CTA
-/// 2. Vibrant Emerald:     `#10B981` (Dark AMOLED variant: `#22C58B`) — protein, goals, hydration, success
-/// 3. Warm Amber:          `#F59E0B` — natural carbs, streaks, highlights
-/// 4. Surface Neutrals:
-///    - AMOLED Pure Dark:  `#000000` bg, `#0E100F` surface, `#171B19` elevated, `#242926` border
-///    - Warm Cream Light:  `#FAF6F0` bg, `#FFFFFF` surface, `#F2EBE0` elevated, `#E6DDD0` border
+/// Core Palette (HEX):
+/// 1. Calm Emerald Primary: `#047857` (selected CTA/icons), `#059669` (focus ring),
+///    `#ECFDF5` (icon surface); AMOLED Dark variant: `#22C58B`
+/// 2. Warm Sunset Accent:   `#FF6B35` (Dark AMOLED variant: `#FF7A45`) — calorie ring & highlights
+/// 3. Warm Amber:           `#D97706` / `#F59E0B` — carbs & streaks
+/// 4. Accessible SnackBar Action Blue: `#1D4ED8` (Light on `#F3EDE4`) / `#60A5FA` (Dark on `#1F2937`)
+/// 5. Surface Neutrals:
+///    - Warm Cream Light: `#FAF7F2` bg, `#FFFFFF` card, `#E5DED3` card border,
+///      `#F3F4F6` input fill, `#D1D5DB` input/unselected border,
+///      `#111827` headings/values, `#374151` labels, `#6B7280` units/hints
+///    - AMOLED Pure Dark: `#000000` bg, `#0E100F` surface, `#171B19` elevated, `#242926` border
 class AppPalette {
   const AppPalette._();
 
   // ---- Brand & Semantic Core (HEX) ----
-  static const Color primaryLight = Color(0xFFFF6B35); // Sunset Coral-Orange
+  static const Color primaryLight = Color(0xFFFF6B35); // Sunset Coral-Orange (accent)
   static const Color primaryDark = Color(0xFFFF7A45); // Vivid Sunset Orange on AMOLED
   static const Color primarySoftDark = Color(0x24FF7A45);
   static const Color primarySoftLight = Color(0x1AFF6B35);
 
-  static const Color emeraldLight = Color(0xFF10B981); // Vibrant Emerald
+  static const Color emeraldLight = Color(0xFF047857); // WCAG AA Emerald (5.48:1 with white)
+  static const Color emeraldFocus = Color(0xFF059669); // Active input focus border
   static const Color emeraldDark = Color(0xFF22C58B); // Luminous Emerald on AMOLED
   static const Color emeraldSoftDark = Color(0x2122C58B);
-  static const Color emeraldSoftLight = Color(0x1A10B981);
+  static const Color emeraldSoftLight = Color(0xFFECFDF5); // Soft emerald icon surface
 
   static const Color amber = Color(0xFFF59E0B); // Warm Amber (carbs & streaks)
   static const Color amberSoftDark = Color(0x21F59E0B);
   static const Color amberSoftLight = Color(0x1AF59E0B);
 
-  static const Color danger = Color(0xFFEF4444);
-  static const Color dangerSoft = Color(0x1FEF4444);
+  static const Color danger = Color(0xFFDC2626);
+  static const Color dangerSoft = Color(0x1FDC2626);
+
+  // ---- Accessible SnackBar Surfaces & Action Blue (WCAG AA >= 4.5:1) ----
+  static const Color snackBarBgLight = Color(0xFFF3EDE4); // Warm light beige
+  static const Color snackBarTextLight = Color(0xFF111827); // 15.24:1 on #F3EDE4
+  static const Color snackBarActionLight = Color(0xFF1D4ED8); // 5.76:1 bold blue on #F3EDE4
+  static const Color snackBarBgDark = Color(0xFF1F2937); // Dark slate
+  static const Color snackBarTextDark = Color(0xFFF9FAFB); // 14.05:1 on #1F2937
+  static const Color snackBarActionDark = Color(0xFF60A5FA); // 5.77:1 light blue on #1F2937
 
   // ---- Pure AMOLED Dark Surfaces ----
   static const Color darkBg = Color(0xFF000000); // True #000000 AMOLED Black
   static const Color darkSurface = Color(0xFF0E100F);
   static const Color darkSurfaceElevated = Color(0xFF171B19);
   static const Color darkBorder = Color(0xFF242926);
+  static const Color darkInputFill = Color(0xFF171B19);
+  static const Color darkInputBorder = Color(0xFF2D3531);
   static const Color darkTextPrimary = Color(0xFFF8F6F2);
-  static const Color darkTextSecondary = Color(0xFFA5ABA7);
-  static const Color darkTextMuted = Color(0xFF6D7570);
+  static const Color darkTextSecondary = Color(0xFFD1D5DB);
+  static const Color darkTextMuted = Color(0xFF9CA3AF);
   static const Color onPrimaryDark = Color(0xFF0A0A0A);
 
-  // ---- Warm Sand / Cream Light Surfaces ----
-  static const Color lightBg = Color(0xFFFAF6F0); // Warm Cream Beige
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceElevated = Color(0xFFF2EBE0);
-  static const Color lightBorder = Color(0xFFE6DDD0);
-  static const Color lightTextPrimary = Color(0xFF1C1917);
-  static const Color lightTextSecondary = Color(0xFF57534E);
-  static const Color lightTextMuted = Color(0xFF8C857B);
+  // ---- Warm Beige Light Surfaces (WCAG AA) ----
+  static const Color lightBg = Color(0xFFFAF7F2); // Warm Light Beige
+  static const Color lightSurface = Color(0xFFFFFFFF); // Pure White Cards
+  static const Color lightSurfaceElevated = Color(0xFFF3EDE4); // Warm Elevated Beige
+  static const Color lightBorder = Color(0xFFE5DED3); // Warm Card Border
+  static const Color lightInputFill = Color(0xFFF3F4F6); // Crisp Input Fill
+  static const Color lightInputBorder = Color(0xFFD1D5DB); // Input & Unselected Button Border
+  static const Color lightTextPrimary = Color(0xFF111827); // Headings, Back Icon, Input Values
+  static const Color lightTextSecondary = Color(0xFF374151); // Labels, Unselected Button Text
+  static const Color lightTextMuted = Color(0xFF6B7280); // Units (سم، كجم، سنة) & Hints
   static const Color onPrimaryLight = Color(0xFFFFFFFF);
 }
 
@@ -107,6 +124,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     required this.surface,
     required this.surfaceElevated,
     required this.border,
+    required this.inputFill,
+    required this.inputBorder,
+    required this.focusBorder,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
@@ -115,10 +135,14 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     required this.onPrimary,
     required this.emerald,
     required this.emeraldSoft,
+    required this.onEmerald,
     required this.amber,
     required this.amberSoft,
     required this.danger,
     required this.dangerSoft,
+    required this.snackBarBg,
+    required this.snackBarText,
+    required this.snackBarAction,
   });
 
   final bool isDark;
@@ -126,6 +150,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
   final Color surface;
   final Color surfaceElevated;
   final Color border;
+  final Color inputFill;
+  final Color inputBorder;
+  final Color focusBorder;
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
@@ -134,10 +161,14 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
   final Color onPrimary;
   final Color emerald;
   final Color emeraldSoft;
+  final Color onEmerald;
   final Color amber;
   final Color amberSoft;
   final Color danger;
   final Color dangerSoft;
+  final Color snackBarBg;
+  final Color snackBarText;
+  final Color snackBarAction;
 
   LinearGradient get heroGradient => LinearGradient(
         begin: AlignmentDirectional.topStart,
@@ -149,9 +180,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
                 emerald.withValues(alpha: 0.08),
               ]
             : [
-                primary.withValues(alpha: 0.12),
+                primary.withValues(alpha: 0.10),
                 surface,
-                emerald.withValues(alpha: 0.07),
+                emeraldSoft,
               ],
       );
 
@@ -161,6 +192,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     surface: AppPalette.darkSurface,
     surfaceElevated: AppPalette.darkSurfaceElevated,
     border: AppPalette.darkBorder,
+    inputFill: AppPalette.darkInputFill,
+    inputBorder: AppPalette.darkInputBorder,
+    focusBorder: AppPalette.emeraldDark,
     textPrimary: AppPalette.darkTextPrimary,
     textSecondary: AppPalette.darkTextSecondary,
     textMuted: AppPalette.darkTextMuted,
@@ -169,10 +203,14 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     onPrimary: AppPalette.onPrimaryDark,
     emerald: AppPalette.emeraldDark,
     emeraldSoft: AppPalette.emeraldSoftDark,
+    onEmerald: AppPalette.onPrimaryDark,
     amber: AppPalette.amber,
     amberSoft: AppPalette.amberSoftDark,
     danger: AppPalette.danger,
     dangerSoft: AppPalette.dangerSoft,
+    snackBarBg: AppPalette.snackBarBgDark,
+    snackBarText: AppPalette.snackBarTextDark,
+    snackBarAction: AppPalette.snackBarActionDark,
   );
 
   static const warmLight = DalinThemeTokens(
@@ -181,6 +219,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     surface: AppPalette.lightSurface,
     surfaceElevated: AppPalette.lightSurfaceElevated,
     border: AppPalette.lightBorder,
+    inputFill: AppPalette.lightInputFill,
+    inputBorder: AppPalette.lightInputBorder,
+    focusBorder: AppPalette.emeraldFocus,
     textPrimary: AppPalette.lightTextPrimary,
     textSecondary: AppPalette.lightTextSecondary,
     textMuted: AppPalette.lightTextMuted,
@@ -189,10 +230,14 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     onPrimary: AppPalette.onPrimaryLight,
     emerald: AppPalette.emeraldLight,
     emeraldSoft: AppPalette.emeraldSoftLight,
+    onEmerald: AppPalette.onPrimaryLight,
     amber: AppPalette.amber,
     amberSoft: AppPalette.amberSoftLight,
     danger: AppPalette.danger,
     dangerSoft: AppPalette.dangerSoft,
+    snackBarBg: AppPalette.snackBarBgLight,
+    snackBarText: AppPalette.snackBarTextLight,
+    snackBarAction: AppPalette.snackBarActionLight,
   );
 
   @override
@@ -202,6 +247,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     Color? surface,
     Color? surfaceElevated,
     Color? border,
+    Color? inputFill,
+    Color? inputBorder,
+    Color? focusBorder,
     Color? textPrimary,
     Color? textSecondary,
     Color? textMuted,
@@ -210,10 +258,14 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     Color? onPrimary,
     Color? emerald,
     Color? emeraldSoft,
+    Color? onEmerald,
     Color? amber,
     Color? amberSoft,
     Color? danger,
     Color? dangerSoft,
+    Color? snackBarBg,
+    Color? snackBarText,
+    Color? snackBarAction,
   }) {
     return DalinThemeTokens(
       isDark: isDark ?? this.isDark,
@@ -221,6 +273,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
       surface: surface ?? this.surface,
       surfaceElevated: surfaceElevated ?? this.surfaceElevated,
       border: border ?? this.border,
+      inputFill: inputFill ?? this.inputFill,
+      inputBorder: inputBorder ?? this.inputBorder,
+      focusBorder: focusBorder ?? this.focusBorder,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
@@ -229,10 +284,14 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
       onPrimary: onPrimary ?? this.onPrimary,
       emerald: emerald ?? this.emerald,
       emeraldSoft: emeraldSoft ?? this.emeraldSoft,
+      onEmerald: onEmerald ?? this.onEmerald,
       amber: amber ?? this.amber,
       amberSoft: amberSoft ?? this.amberSoft,
       danger: danger ?? this.danger,
       dangerSoft: dangerSoft ?? this.dangerSoft,
+      snackBarBg: snackBarBg ?? this.snackBarBg,
+      snackBarText: snackBarText ?? this.snackBarText,
+      snackBarAction: snackBarAction ?? this.snackBarAction,
     );
   }
 
@@ -246,6 +305,9 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
       surfaceElevated:
           Color.lerp(surfaceElevated, other.surfaceElevated, t) ?? surfaceElevated,
       border: Color.lerp(border, other.border, t) ?? border,
+      inputFill: Color.lerp(inputFill, other.inputFill, t) ?? inputFill,
+      inputBorder: Color.lerp(inputBorder, other.inputBorder, t) ?? inputBorder,
+      focusBorder: Color.lerp(focusBorder, other.focusBorder, t) ?? focusBorder,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
       textSecondary:
           Color.lerp(textSecondary, other.textSecondary, t) ?? textSecondary,
@@ -255,10 +317,16 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t) ?? onPrimary,
       emerald: Color.lerp(emerald, other.emerald, t) ?? emerald,
       emeraldSoft: Color.lerp(emeraldSoft, other.emeraldSoft, t) ?? emeraldSoft,
+      onEmerald: Color.lerp(onEmerald, other.onEmerald, t) ?? onEmerald,
       amber: Color.lerp(amber, other.amber, t) ?? amber,
       amberSoft: Color.lerp(amberSoft, other.amberSoft, t) ?? amberSoft,
       danger: Color.lerp(danger, other.danger, t) ?? danger,
       dangerSoft: Color.lerp(dangerSoft, other.dangerSoft, t) ?? dangerSoft,
+      snackBarBg: Color.lerp(snackBarBg, other.snackBarBg, t) ?? snackBarBg,
+      snackBarText:
+          Color.lerp(snackBarText, other.snackBarText, t) ?? snackBarText,
+      snackBarAction:
+          Color.lerp(snackBarAction, other.snackBarAction, t) ?? snackBarAction,
     );
   }
 }
@@ -410,35 +478,44 @@ class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: t.focusBorder,
+        selectionHandleColor: t.emerald,
+        selectionColor: t.focusBorder.withValues(alpha: 0.22),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: t.surfaceElevated,
+        backgroundColor: t.snackBarBg,
         contentTextStyle: TextStyle(
-          color: t.textPrimary,
+          color: t.snackBarText,
           fontSize: 14,
+          fontWeight: FontWeight.w500,
           height: 1.4,
+          fontFamily: isArabic ? 'Cairo' : null,
         ),
-        actionTextColor: t.primary,
+        actionTextColor: t.snackBarAction,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: t.border),
+          side: BorderSide(
+            color: t.isDark ? const Color(0xFF374151) : t.border,
+          ),
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: t.surface,
-        selectedItemColor: t.primary,
+        selectedItemColor: t.emerald,
         unselectedItemColor: t.textMuted,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
         elevation: 0,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: t.surface,
-        selectedColor: t.primarySoft,
-        side: BorderSide(color: t.border),
+        selectedColor: t.emeraldSoft,
+        side: BorderSide(color: t.inputBorder),
         labelStyle: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: t.textPrimary,
+          color: t.textSecondary,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(999),
@@ -449,7 +526,7 @@ class AppTheme {
           (states) =>
               states.contains(WidgetState.selected) ? t.emerald : null,
         ),
-        checkColor: WidgetStatePropertyAll(t.onPrimary),
+        checkColor: WidgetStatePropertyAll(t.onEmerald),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
         ),
@@ -457,12 +534,12 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? t.onPrimary
+              ? t.onEmerald
               : t.textSecondary,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? t.primary
+              ? t.emerald
               : t.surfaceElevated,
         ),
         trackOutlineColor: WidgetStatePropertyAll(t.border),
@@ -489,11 +566,16 @@ class AppTheme {
           height: 1.55,
           color: t.textSecondary,
         ),
+        labelLarge: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: t.textPrimary,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: t.primary,
-          foregroundColor: t.onPrimary,
+          backgroundColor: t.emerald,
+          foregroundColor: t.onEmerald,
           minimumSize: const Size(48, 50),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape: RoundedRectangleBorder(
@@ -507,10 +589,11 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: t.textPrimary,
+          foregroundColor: t.textSecondary,
+          backgroundColor: t.surface,
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          side: BorderSide(color: t.border),
+          side: BorderSide(color: t.inputBorder),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -522,17 +605,17 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: t.primary,
+          foregroundColor: t.emerald,
           minimumSize: const Size(48, 44),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
-            fontSize: 14,
+            fontSize: 15,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: t.surfaceElevated,
+        fillColor: t.inputFill,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 14,
@@ -540,22 +623,28 @@ class AppTheme {
         labelStyle: TextStyle(
           color: t.textSecondary,
           fontSize: 14,
+          fontWeight: FontWeight.w600,
         ),
         hintStyle: TextStyle(
           color: t.textMuted,
           fontSize: 14,
         ),
+        suffixStyle: TextStyle(
+          color: t.textMuted,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: t.border),
+          borderSide: BorderSide(color: t.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: t.border),
+          borderSide: BorderSide(color: t.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: t.primary, width: 1.6),
+          borderSide: BorderSide(color: t.focusBorder, width: 2.0),
         ),
       ),
     );

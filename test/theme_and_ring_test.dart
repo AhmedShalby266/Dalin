@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('AppTheme AMOLED Dark & Warm Light', () {
+  group('AppTheme AMOLED Dark & Warm Light (WCAG AA)', () {
     test('ThemePrefs defaults to Warm Light mode and DalinColors switches reactively', () {
       final prefs = ThemePrefs();
       expect(prefs.themeMode, ThemeMode.light);
@@ -16,31 +16,49 @@ void main() {
       expect(DalinColors.surface, const Color(0xFF0E100F));
 
       DalinColors.apply(isDark: false);
-      expect(DalinColors.bg, const Color(0xFFFAF6F0));
+      expect(DalinColors.bg, const Color(0xFFFAF7F2));
       expect(DalinColors.surface, const Color(0xFFFFFFFF));
+      expect(DalinColors.border, const Color(0xFFE5DED3));
+      expect(DalinColors.inputFill, const Color(0xFFF3F4F6));
+      expect(DalinColors.inputBorder, const Color(0xFFD1D5DB));
+      expect(DalinColors.focusBorder, const Color(0xFF059669));
+      expect(DalinColors.emerald, const Color(0xFF047857));
+      expect(DalinColors.emeraldSoft, const Color(0xFFECFDF5));
+      expect(DalinColors.textPrimary, const Color(0xFF111827));
+      expect(DalinColors.textSecondary, const Color(0xFF374151));
+      expect(DalinColors.textMuted, const Color(0xFF6B7280));
     });
 
-    test('AMOLED dark mode uses pure #000000 background and warm sunset accent', () {
+    test('AMOLED dark mode uses pure #000000 background and accessible dark SnackBar', () {
       final dark = AppTheme.amoledDark(isArabic: true);
       expect(dark.brightness, Brightness.dark);
       expect(dark.scaffoldBackgroundColor, const Color(0xFF000000));
       expect(dark.colorScheme.primary, const Color(0xFFFF7A45));
       expect(dark.colorScheme.secondary, const Color(0xFF22C58B));
+      expect(dark.snackBarTheme.backgroundColor, const Color(0xFF1F2937));
+      expect(dark.snackBarTheme.actionTextColor, const Color(0xFF60A5FA));
       final ext = dark.extension<DalinThemeTokens>();
       expect(ext, isNotNull);
       expect(ext!.bg, const Color(0xFF000000));
       expect(ext.isDark, isTrue);
     });
 
-    test('Warm light mode uses #FAF6F0 warm cream background and #FF6B35 accent', () {
-      final light = AppTheme.warmLight(isArabic: false);
+    test('Warm light mode uses #FAF7F2 beige, #047857 emerald, and #F3EDE4/#1D4ED8 SnackBar', () {
+      final light = AppTheme.warmLight(isArabic: true);
       expect(light.brightness, Brightness.light);
-      expect(light.scaffoldBackgroundColor, const Color(0xFFFAF6F0));
-      expect(light.colorScheme.primary, const Color(0xFFFF6B35));
-      expect(light.colorScheme.secondary, const Color(0xFF10B981));
+      expect(light.scaffoldBackgroundColor, const Color(0xFFFAF7F2));
+      expect(light.colorScheme.secondary, const Color(0xFF047857));
+      expect(light.inputDecorationTheme.fillColor, const Color(0xFFF3F4F6));
+      expect(light.snackBarTheme.backgroundColor, const Color(0xFFF3EDE4));
+      expect(light.snackBarTheme.actionTextColor, const Color(0xFF1D4ED8));
+      expect(light.snackBarTheme.contentTextStyle?.color, const Color(0xFF111827));
       final ext = light.extension<DalinThemeTokens>();
       expect(ext, isNotNull);
-      expect(ext!.bg, const Color(0xFFFAF6F0));
+      expect(ext!.bg, const Color(0xFFFAF7F2));
+      expect(ext.surface, const Color(0xFFFFFFFF));
+      expect(ext.border, const Color(0xFFE5DED3));
+      expect(ext.emeraldSoft, const Color(0xFFECFDF5));
+      expect(ext.focusBorder, const Color(0xFF059669));
       expect(ext.isDark, isFalse);
     });
   });
