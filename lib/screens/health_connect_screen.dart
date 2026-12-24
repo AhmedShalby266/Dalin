@@ -139,8 +139,10 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
         state.dailyLog(state.currentJourney.id, dateKey(DateTime.now()));
     final calibrated = state.calculatorProfile.calibratedStrideMeters;
 
+    final isIOS = HealthConnectService.instance.isIOS;
+    final platformBrand = isIOS ? 'Apple Health' : 'Health Connect';
     final statusTitle = _loading
-        ? (ar ? 'جاري فحص Health Connect...' : 'Checking Health Connect...')
+        ? (ar ? 'جاري فحص $platformBrand...' : 'Checking $platformBrand...')
         : switch (status?.availability) {
             HealthConnectAvailability.available =>
               (status?.hasPermissions ?? false)
@@ -149,11 +151,11 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
             HealthConnectAvailability.updateRequired =>
               ar ? 'محتاج تثبيت Health Connect' : 'Health Connect app required',
             HealthConnectAvailability.unsupportedPlatform => ar
-                ? 'متاح على أجهزة أندرويد فقط'
-                : 'Available on Android devices only',
+                ? 'متاح على أجهزة أندرويد وآيفون فقط'
+                : 'Available on Android & iOS devices only',
             _ => ar
-                ? 'Health Connect غير مدعوم على الجهاز'
-                : 'Health Connect unavailable',
+                ? '$platformBrand غير مفعّل على النسخة دي حالياً'
+                : '$platformBrand unavailable on this build',
           };
 
     final connected =
@@ -176,9 +178,13 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
           children: [
             DalinPageHeader(
               title: ar ? 'مزامنة الصحة' : 'Health sync',
-              subtitle: ar
-                  ? 'الخطوات، المسافة، النوم والوزن من Samsung Health وGoogle Fit'
-                  : 'Steps, exact km, sleep & weight from Samsung Health & Google Fit',
+              subtitle: isIOS
+                  ? (ar
+                      ? 'الخطوات، المسافة، النوم والوزن من تطبيق صحة آبل (Apple Health)'
+                      : 'Steps, exact km, sleep & weight from Apple Health')
+                  : (ar
+                      ? 'الخطوات، المسافة، النوم والوزن من Samsung Health وGoogle Fit'
+                      : 'Steps, exact km, sleep & weight from Samsung Health & Google Fit'),
             ),
             const SizedBox(height: 16),
 
@@ -219,7 +225,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Health Connect',
+                              platformBrand,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
@@ -250,9 +256,13 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    ar
-                        ? 'دالين بيقرأ الخطوات + المسافة بالكيلومتر + السعرات النشطة + نوم آخر ليلة + آخر وزن مسجّل من Health Connect عشان أرقامك ونسبة الكيلومترات تبقى مطابقة 100% لـ Samsung Health أو Google Fit.'
-                        : 'Dalin reads steps, exact distance (km), active calories, last night’s sleep, and latest weight directly from Health Connect so your numbers match Samsung Health or Google Fit 1:1.',
+                    isIOS
+                        ? (ar
+                            ? 'دالين بيقرأ الخطوات + المسافة بالكيلومتر + السعرات النشطة + نوم آخر ليلة + آخر وزن مسجّل من Apple Health عشان أرقامك تبقى مطابقة 100% للآيفون وApple Watch.'
+                            : 'Dalin reads steps, exact distance (km), active calories, last night’s sleep, and latest weight directly from Apple Health so your numbers match iPhone & Apple Watch 1:1.')
+                        : (ar
+                            ? 'دالين بيقرأ الخطوات + المسافة بالكيلومتر + السعرات النشطة + نوم آخر ليلة + آخر وزن مسجّل من Health Connect عشان أرقامك ونسبة الكيلومترات تبقى مطابقة 100% لـ Samsung Health أو Google Fit.'
+                            : 'Dalin reads steps, exact distance (km), active calories, last night’s sleep, and latest weight directly from Health Connect so your numbers match Samsung Health or Google Fit 1:1.'),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.5,

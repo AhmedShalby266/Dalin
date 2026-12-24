@@ -90,7 +90,10 @@ class HealthConnectService {
   static const MethodChannel _channel =
       MethodChannel('com.dalin.nutrition/health_connect');
 
-  bool get isSupportedPlatform => !kIsWeb && Platform.isAndroid;
+  bool get isIOS => !kIsWeb && Platform.isIOS;
+
+  bool get isSupportedPlatform =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   Future<HealthConnectStatus> getStatus() async {
     if (!isSupportedPlatform) {
@@ -275,6 +278,7 @@ class HealthConnectService {
 
   static String friendlySourceLabel(String? source, {required bool ar}) {
     return switch (source) {
+      'apple_health' => ar ? 'صحة آبل (Apple Health)' : 'Apple Health',
       'samsung_health' => 'Samsung Health',
       'google_fit' => 'Google Fit',
       'samsung_and_fit' => 'Samsung Health · Google Fit',

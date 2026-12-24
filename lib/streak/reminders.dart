@@ -3,6 +3,9 @@
 /// Phase 5: local reminders (meals/water/weight).
 /// Default scheduling is INEXACT (no exact-alarm permission needed).
 /// Exact alarms are a Play-restricted permission and are NOT requested.
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -29,12 +32,29 @@ class Reminders {
     await _plugin.initialize(
       const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
       ),
     );
     _ready = true;
   }
 
   static Future<bool> requestPermission() async {
+    if (!kIsWeb && Platform.isIOS) {
+      await init();
+      final granted = await _plugin
+          .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>()
+          ?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+      return granted ?? false;
+    }
     final status = await Permission.notification.request();
     return status.isGranted;
   }
@@ -71,6 +91,11 @@ class Reminders {
           'Dalin reminders',
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

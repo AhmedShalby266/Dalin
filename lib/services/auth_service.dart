@@ -60,9 +60,14 @@ class AuthService extends ChangeNotifier {
         await init();
       }
       if (!_initialized) {
+        final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
         return ar
-            ? 'تعذّر تهيئة Firebase. تأكد من وجود google-services.json وتفعيل إضافة google-services في Gradle.'
-            : 'Firebase failed to initialize. Check google-services.json and Gradle setup.';
+            ? (isIOS
+                ? 'تعذّر تهيئة Firebase على iOS. تأكد من إضافة ملف GoogleService-Info.plist في Xcode.'
+                : 'تعذّر تهيئة Firebase. تأكد من وجود google-services.json وتفعيل إضافة google-services في Gradle.')
+            : (isIOS
+                ? 'Firebase failed to initialize on iOS. Check GoogleService-Info.plist in Xcode.'
+                : 'Firebase failed to initialize. Check google-services.json and Gradle setup.');
       }
 
       final googleUser = await _googleSignIn.signIn();
