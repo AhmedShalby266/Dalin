@@ -78,24 +78,27 @@ jobs:
         run: |
           set -o pipefail
           cp build/app/outputs/flutter-apk/app-release.apk dalin-app-release.apk
-          TAG="latest-apk"
-          TITLE="Dalin Android APK (Latest)"
+          TAG="latest"
+          TITLE="Dalin — Latest Release (Android APK + iOS IPA)"
           BRANCH="${{ github.head_ref || github.ref_name }}"
           COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          NOTES=$(printf 'أحدث نسخة APK جاهزة للتثبيت المباشر من تطبيق دالين (بدون فك ضغط).\n\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **Build:** %s/%s/actions/runs/%s\n' \
+          NOTES=$(printf 'أحدث نسختين جاهزتين من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (تثبيت مباشر بدون فك ضغط)\n- **iOS:** `dalin-ios-unsigned.ipa` (غير موقّع — للتثبيت عبر Sideloadly / AltStore / SideStore أو إعادة التوقيع عبر Xcode)\n\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **Android Build:** %s/%s/actions/runs/%s\n' \
             "$BRANCH" "${COMMIT_SHA:0:7}" "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}")
 
           {
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" dalin-app-release.apk --clobber
-              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
-            else
-              gh release create "$TAG" dalin-app-release.apk \
-                --title "$TITLE" \
-                --notes "$NOTES" \
-                --target "$COMMIT_SHA" \
-                --latest
-            fi
+            for attempt in 1 2 3; do
+              if gh release view "$TAG" >/dev/null 2>&1; then
+                gh release upload "$TAG" dalin-app-release.apk --clobber && \
+                gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest && break
+              else
+                gh release create "$TAG" dalin-app-release.apk \
+                  --title "$TITLE" \
+                  --notes "$NOTES" \
+                  --target "$COMMIT_SHA" \
+                  --latest && break
+              fi
+              sleep 5
+            done
           } 2>&1 | tee release_output.log
 
       - name: Report failure log on PR

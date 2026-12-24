@@ -131,24 +131,27 @@ jobs:
         run: |
           set -o pipefail
           cp build/dalin-ios-unsigned.ipa dalin-ios-unsigned.ipa
-          TAG="latest-ios"
-          TITLE="Dalin iOS IPA (Unsigned — Latest)"
+          TAG="latest"
+          TITLE="Dalin — Latest Release (Android APK + iOS IPA)"
           BRANCH="${{ github.head_ref || github.ref_name }}"
           COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          NOTES=$(printf 'أحدث نسخة iOS بصيغة `.ipa` غير موقّعة من تطبيق دالين (للتثبيت على الآيفون عبر AltStore / SideStore / Sideloadly أو إعادة التوقيع عبر Xcode).\n\n- **Bundle ID:** `com.dalin.nutrition`\n- **Minimum iOS:** `15.0`\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **Build:** %s/%s/actions/runs/%s\n' \
+          NOTES=$(printf 'أحدث نسختين جاهزتين من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (تثبيت مباشر بدون فك ضغط)\n- **iOS:** `dalin-ios-unsigned.ipa` (غير موقّع — للتثبيت عبر Sideloadly / AltStore / SideStore أو إعادة التوقيع عبر Xcode)\n\n- **Bundle ID:** `com.dalin.nutrition` · **Minimum iOS:** `15.0`\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **iOS Build:** %s/%s/actions/runs/%s\n' \
             "$BRANCH" "${COMMIT_SHA:0:7}" "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}")
 
           {
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" dalin-ios-unsigned.ipa --clobber
-              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
-            else
-              gh release create "$TAG" dalin-ios-unsigned.ipa \
-                --title "$TITLE" \
-                --notes "$NOTES" \
-                --target "$COMMIT_SHA" \
-                --prerelease
-            fi
+            for attempt in 1 2 3; do
+              if gh release view "$TAG" >/dev/null 2>&1; then
+                gh release upload "$TAG" dalin-ios-unsigned.ipa --clobber && \
+                gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest && break
+              else
+                gh release create "$TAG" dalin-ios-unsigned.ipa \
+                  --title "$TITLE" \
+                  --notes "$NOTES" \
+                  --target "$COMMIT_SHA" \
+                  --latest && break
+              fi
+              sleep 5
+            done
           } 2>&1 | tee ios_release.log
 
       - name: Report iOS CI failure log on PR
