@@ -119,10 +119,15 @@ class _FastingScreenState extends State<FastingScreen> {
 
     return Scaffold(
       backgroundColor: DalinColors.bg,
+      appBar: AppBar(
+        backgroundColor: DalinColors.bg,
+        elevation: 0,
+      ),
       body: SafeArea(
+        top: false,
         child: ListView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 28),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 28),
           children: [
             DalinPageHeader(
               title: ar ? 'الصيام المتقطع' : 'Intermittent fasting',

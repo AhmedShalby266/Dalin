@@ -236,8 +236,8 @@ class MealsScreen extends StatelessWidget {
                   onPressed: () async {
                     final name = nameCtrl.text.trim();
                     if (name.isEmpty) return;
-                    final p = int.tryParse(proteinCtrl.text.trim()) ?? 0;
-                    final k = int.tryParse(kcalCtrl.text.trim()) ?? 0;
+                    final p = parseLocalizedInt(proteinCtrl.text) ?? 0;
+                    final k = parseLocalizedInt(kcalCtrl.text) ?? 0;
                     await state.addCustomMeal(
                       journeyId,
                       todayKey,

@@ -340,9 +340,7 @@ class _EgyptianFoodSearchScreenState extends State<EgyptianFoodSearchScreen> {
                                 ),
                               ),
                               onChanged: (raw) {
-                                final parsed = double.tryParse(
-                                  raw.trim().replaceAll(',', '.'),
-                                );
+                                final parsed = parseLocalizedDouble(raw);
                                 setSheetState(() {
                                   currentGrams =
                                       (parsed != null && parsed > 0)

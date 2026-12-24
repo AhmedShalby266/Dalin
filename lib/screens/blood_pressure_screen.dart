@@ -149,8 +149,8 @@ class BloodPressureScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   FilledButton(
                     onPressed: () async {
-                      final sys = int.tryParse(sysCtrl.text.trim());
-                      final dia = int.tryParse(diaCtrl.text.trim());
+                      final sys = parseLocalizedInt(sysCtrl.text);
+                      final dia = parseLocalizedInt(diaCtrl.text);
                       if (sys == null ||
                           dia == null ||
                           sys < 60 ||

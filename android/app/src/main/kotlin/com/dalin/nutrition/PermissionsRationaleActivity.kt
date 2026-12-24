@@ -24,7 +24,7 @@ class PermissionsRationaleActivity : Activity() {
         fun dp(value: Int): Int = (value * density).toInt()
 
         val root = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#0D0F0E"))
+            setBackgroundColor(Color.parseColor("#0A1A1F"))
             isFillViewport = true
         }
 
@@ -39,7 +39,7 @@ class PermissionsRationaleActivity : Activity() {
 
         val title = TextView(this).apply {
             text = "خصوصية بيانات الخطوات في دالين"
-            setTextColor(Color.parseColor("#F3F5F4"))
+            setTextColor(Color.parseColor("#F2F7F7"))
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             gravity = Gravity.START
@@ -52,7 +52,7 @@ class PermissionsRationaleActivity : Activity() {
                 "• جميع بياناتك تُحفظ محلياً على جهازك فقط.\n" +
                 "• لا يتم إرسال أو بيع أو مشاركة بياناتك الصحية مع أي طرف ثالث.\n" +
                 "• يمكنك إلغاء الصلاحية في أي وقت من إعدادات Health Connect."
-            setTextColor(Color.parseColor("#A5B0AA"))
+            setTextColor(Color.parseColor("#9FC0C4"))
             textSize = 15f
             setLineSpacing(dp(4).toFloat(), 1.0f)
             setPadding(0, dp(16), 0, dp(20))
@@ -65,20 +65,20 @@ class PermissionsRationaleActivity : Activity() {
                 "• All data stays stored locally on your device.\n" +
                 "• Your health data is never sold or shared with third parties.\n" +
                 "• You can revoke permissions anytime in Health Connect settings."
-            setTextColor(Color.parseColor("#78837E"))
+            setTextColor(Color.parseColor("#9FC0C4"))
             textSize = 13f
             setLineSpacing(dp(3).toFloat(), 1.0f)
             setPadding(0, 0, 0, dp(28))
         }
 
         val closeBg = GradientDrawable().apply {
-            setColor(Color.parseColor("#C4F553"))
-            cornerRadius = dp(14).toFloat()
+            setColor(Color.parseColor("#7CC84A"))
+            cornerRadius = dp(16).toFloat()
         }
 
         val closeButton = Button(this).apply {
             text = "حسناً · OK"
-            setTextColor(Color.parseColor("#0D0F0E"))
+            setTextColor(Color.parseColor("#0A1A1F"))
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)
             background = closeBg

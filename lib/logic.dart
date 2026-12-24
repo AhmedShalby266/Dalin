@@ -8,6 +8,49 @@
 import 'data/seed_data.dart';
 import 'models.dart';
 
+/// Converts Arabic-Indic (`٠-٩`), Eastern Arabic (`۰-۹`), and Arabic/comma
+/// decimal separators (`٫`, `,`) into ASCII digits & `.` before parsing.
+String normalizeLocalizedDigits(String raw) {
+  const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+  const easternArabic = '۰۱۲۳۴۵۶۷۸۹';
+  final buffer = StringBuffer();
+  for (final rune in raw.trim().runes) {
+    final ch = String.fromCharCode(rune);
+    final idxAr = arabicIndic.indexOf(ch);
+    if (idxAr != -1) {
+      buffer.write(idxAr);
+      continue;
+    }
+    final idxFa = easternArabic.indexOf(ch);
+    if (idxFa != -1) {
+      buffer.write(idxFa);
+      continue;
+    }
+    if (ch == '٫' || ch == ',') {
+      buffer.write('.');
+      continue;
+    }
+    buffer.write(ch);
+  }
+  return buffer.toString();
+}
+
+/// Parses a finite `double` supporting both Western and Arabic numerals.
+double? parseLocalizedDouble(String raw) {
+  final normalized = normalizeLocalizedDigits(raw);
+  if (normalized.isEmpty) return null;
+  final parsed = double.tryParse(normalized);
+  if (parsed == null || !parsed.isFinite) return null;
+  return parsed;
+}
+
+/// Parses an `int` supporting both Western and Arabic numerals.
+int? parseLocalizedInt(String raw) {
+  final normalized = normalizeLocalizedDigits(raw);
+  if (normalized.isEmpty) return null;
+  return int.tryParse(normalized);
+}
+
 /// Total estimated macros and calories logged from completed meals & custom foods.
 class LoggedNutrition {
   const LoggedNutrition({

@@ -24,10 +24,9 @@ class WeightEntry {
   final String note;
 
   factory WeightEntry.fromJson(Map<String, dynamic> json) => WeightEntry(
-        date: json['date'] as String,
-        weight: (json['weight'] as num).toDouble(),
-        waist:
-            json['waist'] == null ? null : (json['waist'] as num).toDouble(),
+        date: json['date']?.toString() ?? '',
+        weight: (json['weight'] as num?)?.toDouble() ?? 0,
+        waist: (json['waist'] as num?)?.toDouble(),
         energy: json['energy'] as String? ?? 'excellent',
         note: json['note'] as String? ?? '',
       );
@@ -266,7 +265,7 @@ class SleepEntry {
   final String quality;
 
   factory SleepEntry.fromJson(Map<String, dynamic> json) => SleepEntry(
-        date: json['date'] as String,
+        date: json['date']?.toString() ?? '',
         durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 420,
         bedtimeHour: (json['bedtimeHour'] as num?)?.toInt() ?? 22,
         bedtimeMinute: (json['bedtimeMinute'] as num?)?.toInt() ?? 30,
@@ -454,8 +453,9 @@ class FastingConfig {
       targetHours: ((json['targetHours'] as num?)?.toInt() ?? 16).clamp(12, 24),
       activeStartIso: json['activeStartIso'] as String?,
       history: rawHist
+          .whereType<Map>()
           .map((e) => FastingSession.fromJson(
-              e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e as Map)))
+              e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e)))
           .toList(),
     );
   }
@@ -603,37 +603,42 @@ class Journey {
       });
     }
     return Journey(
-      id: json['id'] as String,
+      id: json['id']?.toString() ??
+          'journey-${DateTime.now().millisecondsSinceEpoch}',
       name: json['name'] as String? ?? '',
-      startWeight: (json['startWeight'] as num).toDouble(),
-      startDate: json['startDate'] as String,
-      targetWeight: (json['targetWeight'] as num).toDouble(),
+      startWeight: (json['startWeight'] as num?)?.toDouble() ?? 80,
+      startDate: json['startDate']?.toString() ?? '',
+      targetWeight: (json['targetWeight'] as num?)?.toDouble() ?? 70,
       activity: json['activity'] as String? ?? 'moderate',
       status: json['status'] as String? ?? 'active',
       weightEntries: (json['weightEntries'] as List? ?? [])
+          .whereType<Map>()
           .map((e) => WeightEntry.fromJson(
               e is Map<String, dynamic>
                   ? e
-                  : Map<String, dynamic>.from(e as Map)))
+                  : Map<String, dynamic>.from(e)))
           .toList(),
       dailyLogs: logs,
       sleepEntries: (json['sleepEntries'] as List? ?? [])
+          .whereType<Map>()
           .map((e) => SleepEntry.fromJson(
               e is Map<String, dynamic>
                   ? e
-                  : Map<String, dynamic>.from(e as Map)))
+                  : Map<String, dynamic>.from(e)))
           .toList(),
       bloodPressureEntries: (json['bloodPressureEntries'] as List? ?? [])
+          .whereType<Map>()
           .map((e) => BloodPressureEntry.fromJson(
               e is Map<String, dynamic>
                   ? e
-                  : Map<String, dynamic>.from(e as Map)))
+                  : Map<String, dynamic>.from(e)))
           .toList(),
       bloodSugarEntries: (json['bloodSugarEntries'] as List? ?? [])
+          .whereType<Map>()
           .map((e) => BloodSugarEntry.fromJson(
               e is Map<String, dynamic>
                   ? e
-                  : Map<String, dynamic>.from(e as Map)))
+                  : Map<String, dynamic>.from(e)))
           .toList(),
     );
   }

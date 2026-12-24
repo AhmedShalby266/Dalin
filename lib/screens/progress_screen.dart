@@ -857,21 +857,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: FilledButton(
                   onPressed: () async {
                     final weight =
-                        double.tryParse(_weightController.text.trim());
-                    if (weight == null ||
-                        !weight.isFinite ||
-                        weight < 40 ||
-                        weight > 250) {
+                        parseLocalizedDouble(_weightController.text);
+                    if (weight == null || weight < 40 || weight > 250) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(s.t('invalidNumber'))),
                       );
                       return;
                     }
-                    final rawWaist =
-                        double.tryParse(_waistController.text.trim());
-                    final waist = (rawWaist != null && rawWaist.isFinite)
-                        ? rawWaist
-                        : null;
+                    final waist = parseLocalizedDouble(_waistController.text);
                     await state.addWeightEntry(
                       journey.id,
                       WeightEntry(

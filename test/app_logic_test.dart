@@ -1,4 +1,5 @@
 import 'package:dalin/logic.dart';
+import 'package:dalin/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -128,6 +129,45 @@ void main() {
       expect(formatDurationHm(400), '6:40');
       expect(formatDurationHm(480), '8:00');
       expect(formatDurationHm(0), '0:00');
+    });
+  });
+
+  group('localized Arabic numeral parsing', () {
+    test('parses Western, Arabic-Indic, Persian digits, and Arabic decimal separators', () {
+      expect(parseLocalizedDouble('82.5'), 82.5);
+      expect(parseLocalizedDouble('82,5'), 82.5);
+      expect(parseLocalizedDouble('٨٢٫٥'), 82.5);
+      expect(parseLocalizedDouble('۸۲.۵'), 82.5);
+      expect(parseLocalizedDouble('  ١٥٠  '), 150.0);
+      expect(parseLocalizedDouble('abc'), isNull);
+      expect(parseLocalizedInt('١٢٠'), 120);
+      expect(parseLocalizedInt('۸۰'), 80);
+      expect(parseLocalizedInt(''), isNull);
+    });
+
+    test('JSON models tolerate missing or malformed fields without crashing', () {
+      final w = WeightEntry.fromJson(<String, dynamic>{});
+      expect(w.date, '');
+      expect(w.weight, 0);
+
+      final s = SleepEntry.fromJson(<String, dynamic>{});
+      expect(s.durationMinutes, 420);
+
+      final fc = FastingConfig.fromJson(<String, dynamic>{
+        'targetHours': 16,
+        'history': ['corrupt-item', {'startIso': '2026-01-01T20:00:00', 'endIso': '2026-01-02T12:00:00'}],
+      });
+      expect(fc.history.length, 1);
+
+      final j = Journey.fromJson(<String, dynamic>{
+        'name': 'Partial Backup',
+        'weightEntries': ['bad', {'date': '2026-07-15', 'weight': 85}],
+      });
+      expect(j.name, 'Partial Backup');
+      expect(j.startWeight, 80);
+      expect(j.targetWeight, 70);
+      expect(j.weightEntries.length, 1);
+      expect(j.weightEntries.first.weight, 85);
     });
   });
 }

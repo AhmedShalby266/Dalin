@@ -873,7 +873,7 @@ class _JourneySettingsFormState extends State<_JourneySettingsForm> {
             width: double.infinity,
             child: FilledButton(
               onPressed: () async {
-                final target = double.tryParse(_targetController.text.trim());
+                final target = parseLocalizedDouble(_targetController.text);
                 if (target == null ||
                     !target.isFinite ||
                     target < 40 ||
@@ -1065,8 +1065,8 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
               onPressed: () async {
                 final name = _nameController.text.trim();
                 final startWeight =
-                    double.tryParse(_startWeightController.text.trim());
-                final target = double.tryParse(_targetController.text.trim());
+                    parseLocalizedDouble(_startWeightController.text);
+                final target = parseLocalizedDouble(_targetController.text);
                 if (name.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(s.t('enterName'))),

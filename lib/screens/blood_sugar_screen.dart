@@ -119,7 +119,7 @@ class BloodSugarScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   FilledButton(
                     onPressed: () async {
-                      final val = int.tryParse(valCtrl.text.trim());
+                      final val = parseLocalizedInt(valCtrl.text);
                       if (val == null || val < 30 || val > 600) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(

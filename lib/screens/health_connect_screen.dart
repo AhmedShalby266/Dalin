@@ -164,10 +164,15 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
 
     return Scaffold(
       backgroundColor: DalinColors.bg,
+      appBar: AppBar(
+        backgroundColor: DalinColors.bg,
+        elevation: 0,
+      ),
       body: SafeArea(
+        top: false,
         child: ListView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
           children: [
             DalinPageHeader(
               title: ar ? 'مزامنة الصحة' : 'Health sync',

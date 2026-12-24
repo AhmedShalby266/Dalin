@@ -61,9 +61,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final state = AppStateScope.of(context);
     final j = state.currentJourney;
     final name = _nameCtrl.text.trim();
-    final curW = double.tryParse(_currentWeightCtrl.text.trim());
-    final targetW = double.tryParse(_targetWeightCtrl.text.trim());
-    final height = double.tryParse(_heightCtrl.text.trim());
+    final curW = parseLocalizedDouble(_currentWeightCtrl.text);
+    final targetW = parseLocalizedDouble(_targetWeightCtrl.text);
+    final height = parseLocalizedDouble(_heightCtrl.text);
 
     await state.updateJourneySettings(
       journeyId: j.id,

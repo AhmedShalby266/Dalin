@@ -135,9 +135,7 @@ class _DailyScreenState extends State<DailyScreen> {
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () async {
-                    final parsed = double.tryParse(
-                      ctrl.text.trim().replaceAll(',', '.'),
-                    );
+                    final parsed = parseLocalizedDouble(ctrl.text);
                     if (parsed == null || parsed < 30 || parsed > 300) return;
                     final rounded = double.parse(parsed.toStringAsFixed(1));
                     await state.addWeightEntry(
@@ -318,7 +316,7 @@ class _DailyScreenState extends State<DailyScreen> {
                     const SizedBox(width: 10),
                     FilledButton(
                       onPressed: () async {
-                        final mins = int.tryParse(customCtrl.text.trim()) ?? 0;
+                        final mins = parseLocalizedInt(customCtrl.text) ?? 0;
                         if (mins <= 0) return;
                         await onAddSteps(stepsFromWalkingMinutes(mins));
                         if (sheetCtx.mounted) Navigator.pop(sheetCtx);
