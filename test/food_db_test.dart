@@ -3,7 +3,6 @@ import 'package:dalin/features/food_db/data/egyptian_foods_data.dart';
 import 'package:dalin/features/food_db/domain/food_item.dart';
 import 'package:dalin/features/food_db/presentation/food_search_screen.dart';
 import 'package:dalin/logic.dart';
-import 'package:dalin/main.dart';
 import 'package:dalin/models.dart';
 import 'package:dalin/state/app_state.dart';
 import 'package:flutter/material.dart';

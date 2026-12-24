@@ -361,7 +361,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: highlighted
-                ? DalinColors.lime.withOpacity(0.45)
+                ? DalinColors.lime.withValues(alpha: 0.45)
                 : DalinColors.border,
           ),
         ),

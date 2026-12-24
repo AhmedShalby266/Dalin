@@ -507,12 +507,12 @@ class MealCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: isDone
-            ? DalinColors.surface.withOpacity(0.62)
+            ? DalinColors.surface.withValues(alpha: 0.62)
             : DalinColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDone
-              ? DalinColors.border.withOpacity(0.6)
+              ? DalinColors.border.withValues(alpha: 0.6)
               : DalinColors.border,
         ),
       ),
@@ -964,12 +964,12 @@ class HabitTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: value
-            ? DalinColors.surface.withOpacity(0.62)
+            ? DalinColors.surface.withValues(alpha: 0.62)
             : DalinColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: value
-              ? DalinColors.border.withOpacity(0.6)
+              ? DalinColors.border.withValues(alpha: 0.6)
               : DalinColors.border,
         ),
       ),

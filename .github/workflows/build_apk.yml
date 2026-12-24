@@ -107,7 +107,11 @@ jobs:
           if [ -f test_output.log ]; then LOG_FILE="test_output.log"; fi
           if [ -f build_output.log ]; then LOG_FILE="build_output.log"; fi
           if [ -f release_output.log ]; then LOG_FILE="release_output.log"; fi
-          TAIL=$(tail -n 60 "$LOG_FILE" 2>/dev/null || echo "No log file captured")
+          if [ "$LOG_FILE" = "analyze_output.log" ]; then
+            TAIL=$(grep -E "error •|warning •" "$LOG_FILE" | head -n 60 || tail -n 60 "$LOG_FILE")
+          else
+            TAIL=$(tail -n 60 "$LOG_FILE" 2>/dev/null || echo "No log file captured")
+          fi
           gh pr comment "${{ github.event.pull_request.number }}" --body "### CI Failure Log (\`$LOG_FILE\`)
           \`\`\`
           $TAIL
