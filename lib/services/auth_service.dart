@@ -12,12 +12,11 @@ class AuthService extends ChangeNotifier {
 
   static final AuthService instance = AuthService._();
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: const ['email', 'profile'],
-  );
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
   StreamSubscription<User?>? _authSub;
   bool _initialized = false;
+  bool _googleInitialized = false;
   bool _busy = false;
   String? _initError;
 
@@ -48,6 +47,12 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Future<void> _ensureGoogleInitialized() async {
+    if (_googleInitialized) return;
+    await _googleSignIn.initialize();
+    _googleInitialized = true;
+  }
+
   /// Signs in with Google and links to Firebase Auth.
   /// Returns null on success or user cancellation, or a user-facing error message.
   Future<String?> signInWithGoogle({required bool ar}) async {
@@ -70,26 +75,32 @@ class AuthService extends ChangeNotifier {
                 : 'Firebase failed to initialize. Check google-services.json and Gradle setup.');
       }
 
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        // User cancelled the sign-in dialog.
-        return null;
-      }
+      await _ensureGoogleInitialized();
+      final googleUser = await _googleSignIn.authenticate();
+      final googleAuth = googleUser.authentication;
+      final authz = await googleUser.authorizationClient
+          .authorizationForScopes(const ['email', 'profile']);
 
-      final googleAuth = await googleUser.authentication;
-      if (googleAuth.idToken == null && googleAuth.accessToken == null) {
+      if (googleAuth.idToken == null && authz?.accessToken == null) {
         return ar
             ? 'لم يتم استلام رمز التحقق من جوجل. تأكد من تفعيل Google في Firebase Authentication.'
             : 'Missing Google auth token. Ensure Google Sign-In is enabled in Firebase Authentication.';
       }
 
       final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
+        accessToken: authz?.accessToken,
         idToken: googleAuth.idToken,
       );
 
       await FirebaseAuth.instance.signInWithCredential(credential);
       return null;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      return ar
+          ? 'تعذّر تسجيل الدخول بحساب جوجل (${e.code.name}).'
+          : 'Google sign-in failed (${e.code.name}).';
     } on PlatformException catch (e) {
       final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
       if (msg.contains('10') || msg.contains('developer_error')) {
@@ -125,9 +136,11 @@ class AuthService extends ChangeNotifier {
     _busy = true;
     notifyListeners();
     try {
-      try {
-        await _googleSignIn.signOut();
-      } catch (_) {}
+      if (_googleInitialized) {
+        try {
+          await _googleSignIn.signOut();
+        } catch (_) {}
+      }
       if (_initialized) {
         await FirebaseAuth.instance.signOut();
       }
