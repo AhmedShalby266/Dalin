@@ -72,7 +72,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      if (result == null || result.isEmpty) return;
+      if (result.isEmpty) return;
       String? text;
       try {
         final picked = result.first;
