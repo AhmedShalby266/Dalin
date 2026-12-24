@@ -6,11 +6,13 @@
 /// no READ_STEPS permission are declared — see PHASE8 docs.
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../main.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dalin_ui.dart';
+import 'theme_prefs.dart';
 
 class LockGate extends StatefulWidget {
   const LockGate({super.key, required this.child});
@@ -61,13 +63,26 @@ class _LockGateState extends State<LockGate> {
   Widget build(BuildContext context) {
     if (!_checked) return const SizedBox.shrink();
     if (!_locked) return widget.child;
+
+    final themePrefs = context.watch<ThemePrefs>();
+    final platformDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final isDark = switch (themePrefs.themeMode) {
+      ThemeMode.dark => true,
+      ThemeMode.light => false,
+      ThemeMode.system => platformDark,
+    };
+    DalinColors.apply(isDark: isDark);
+    final tokens =
+        isDark ? DalinThemeTokens.amoledDark : DalinThemeTokens.warmLight;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: DalinColors.bg,
-      ),
+      theme: AppTheme.warmLight(isArabic: true),
+      darkTheme: AppTheme.amoledDark(isArabic: true),
+      themeMode: themePrefs.themeMode,
       home: Scaffold(
-        backgroundColor: DalinColors.bg,
+        backgroundColor: tokens.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -75,27 +90,30 @@ class _LockGateState extends State<LockGate> {
               children: [
                 const Spacer(),
                 Container(
-                  width: 72,
-                  height: 72,
+                  width: 78,
+                  height: 78,
                   decoration: BoxDecoration(
-                    color: DalinColors.surface,
+                    color: tokens.surfaceElevated,
                     shape: BoxShape.circle,
-                    border: Border.all(color: DalinColors.border),
+                    border: Border.all(
+                      color: tokens.border,
+                      width: isDark ? 1.5 : 1.0,
+                    ),
                   ),
                   child: Icon(
-                    Icons.lock_outline,
-                    size: 32,
-                    color: DalinColors.lime,
+                    Icons.fingerprint_rounded,
+                    size: 38,
+                    color: tokens.emerald,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   'DALIN',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: DalinColors.textPrimary,
+                    color: tokens.textPrimary,
                   ),
                 ),
                 const Spacer(),
@@ -104,11 +122,11 @@ class _LockGateState extends State<LockGate> {
                   child: FilledButton(
                     onPressed: _unlock,
                     style: FilledButton.styleFrom(
-                      backgroundColor: DalinColors.lime,
-                      foregroundColor: DalinColors.onLime,
-                      minimumSize: const Size.fromHeight(48),
+                      backgroundColor: tokens.emerald,
+                      foregroundColor: tokens.onEmerald,
+                      minimumSize: const Size.fromHeight(50),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: const Text(
@@ -126,7 +144,7 @@ class _LockGateState extends State<LockGate> {
                   child: TextButton(
                     onPressed: () => setState(() => _locked = false),
                     style: TextButton.styleFrom(
-                      foregroundColor: DalinColors.textSecondary,
+                      foregroundColor: tokens.textSecondary,
                       minimumSize: const Size.fromHeight(48),
                     ),
                     child: const Text(

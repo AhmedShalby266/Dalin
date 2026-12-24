@@ -56,6 +56,7 @@ void main() {
       final light = AppTheme.warmLight(isArabic: true);
       expect(light.brightness, Brightness.light);
       expect(light.scaffoldBackgroundColor, const Color(0xFFFAF7F2));
+      expect(light.colorScheme.primary, const Color(0xFF047857));
       expect(light.colorScheme.secondary, const Color(0xFF047857));
       expect(light.inputDecorationTheme.fillColor, const Color(0xFFF3F4F6));
       expect(light.snackBarTheme.backgroundColor, const Color(0xFFF3EDE4));
@@ -68,6 +69,7 @@ void main() {
       expect(ext.border, const Color(0xFFE5DED3));
       expect(ext.emeraldSoft, const Color(0xFFECFDF5));
       expect(ext.focusBorder, const Color(0xFF059669));
+      expect(ext.amber, const Color(0xFFB45309));
       expect(ext.isDark, isFalse);
     });
 
@@ -96,24 +98,30 @@ void main() {
   });
 
   group('AnimatedCalorieRingCard widget', () {
-    testWidgets('renders consumed, remaining calories, and 3 macro targets in AMOLED Dark',
+    testWidgets('renders consumed, remaining calories, and 3 macro targets in Deep Teal Dark on 320px width without overflow',
         (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.amoledDark(isArabic: true),
-          home: const Scaffold(
-            body: Directionality(
-              textDirection: TextDirection.rtl,
-              child: AnimatedCalorieRingCard(
-                consumedCalories: 1350,
-                targetCalories: 2150,
-                proteinGrams: 92,
-                proteinTarget: 120,
-                carbsGrams: 110,
-                carbsTarget: 200,
-                fatGrams: 38,
-                fatTarget: 60,
-                ar: true,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 320,
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: AnimatedCalorieRingCard(
+                    consumedCalories: 1350,
+                    targetCalories: 2150,
+                    proteinGrams: 120,
+                    proteinTarget: 120,
+                    carbsGrams: 185,
+                    carbsTarget: 200,
+                    fatGrams: 55,
+                    fatTarget: 60,
+                    ar: true,
+                    onAddFood: () {},
+                  ),
+                ),
               ),
             ),
           ),
@@ -121,6 +129,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(tester.takeException(), isNull);
       expect(find.text('1350'), findsOneWidget);
       expect(find.text('800'), findsOneWidget); // remaining 2150 - 1350
       expect(find.text('سعرة متبقية'), findsOneWidget);

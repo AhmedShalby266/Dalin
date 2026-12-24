@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import 'dalin_ui.dart';
 
 /// Smoothly animated circular calorie & macros ring card that adapts to both
-/// AMOLED Pure Dark (#000000) and Warm Cream Light (#FAF6F0) themes.
+/// Deep Teal Dark (#0A1A1F) and Warm Beige Light (#FAF7F2) themes.
 class AnimatedCalorieRingCard extends StatelessWidget {
   const AnimatedCalorieRingCard({
     super.key,
@@ -42,6 +42,8 @@ class AnimatedCalorieRingCard extends StatelessWidget {
     final over = consumedCalories > safeTarget
         ? consumedCalories - safeTarget
         : 0;
+    final fatColor =
+        t.isDark ? AppPalette.snackBarActionDark : AppPalette.calorieAccentLight;
 
     Widget macroBar({
       required String label,
@@ -57,21 +59,33 @@ class AnimatedCalorieRingCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: t.textSecondary,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: t.textSecondary,
+                    ),
                   ),
                 ),
-                Text(
-                  '$value/${target}${ar ? ' جم' : 'g'}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: t.textPrimary,
-                    fontFeatures: DalinFormat.tabular,
+                const SizedBox(width: 4),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Text(
+                      '$value/$target${ar ? ' جم' : 'g'}',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary,
+                        fontFeatures: DalinFormat.tabular,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -102,7 +116,8 @@ class AnimatedCalorieRingCard extends StatelessWidget {
         gradient: t.heroGradient,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: t.primary.withValues(alpha: t.isDark ? 0.30 : 0.22),
+          color: t.border,
+          width: t.isDark ? 1.5 : 1.0,
         ),
       ),
       child: Column(
@@ -168,12 +183,16 @@ class AnimatedCalorieRingCard extends StatelessWidget {
                       children: [
                         Icon(DalinIcons.calories, size: 16, color: t.primary),
                         const SizedBox(width: 6),
-                        Text(
-                          ar ? 'السعرات اليومية' : 'Daily calories',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: t.textSecondary,
+                        Flexible(
+                          child: Text(
+                            ar ? 'السعرات اليومية' : 'Daily calories',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: t.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -193,12 +212,16 @@ class AnimatedCalorieRingCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          '/ $safeTarget ${ar ? 'سعرة' : 'kcal'}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: t.textMuted,
-                            fontFeatures: DalinFormat.tabular,
+                        Flexible(
+                          child: Text(
+                            '/ $safeTarget ${ar ? 'سعرة' : 'kcal'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: t.textMuted,
+                              fontFeatures: DalinFormat.tabular,
+                            ),
                           ),
                         ),
                       ],
@@ -222,6 +245,8 @@ class AnimatedCalorieRingCard extends StatelessWidget {
                         icon: const Icon(DalinIcons.add, size: 15),
                         label: Text(
                           ar ? 'أضف طعام بالجرام' : 'Log food by gram',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -254,7 +279,7 @@ class AnimatedCalorieRingCard extends StatelessWidget {
                 label: ar ? 'دهون' : 'Fat',
                 value: fatGrams,
                 target: fatTarget,
-                color: t.primary,
+                color: fatColor,
               ),
             ],
           ),

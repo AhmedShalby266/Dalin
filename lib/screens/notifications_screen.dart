@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../main.dart';
 import '../state/app_state.dart';
 import '../streak/reminders.dart';
+import '../widgets/dalin_ui.dart';
 import 'reminders_screen.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -176,40 +177,51 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       required bool value,
       required ValueChanged<bool> onChanged,
     }) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Row(
-          children: [
-            Icon(icon, color: DalinColors.lime, size: 22),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: DalinColors.textPrimary,
+      return InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: _loaded ? () => onChanged(!value) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 2),
+          child: Row(
+            children: [
+              DalinCircleIcon(icon: icon, size: 46, iconSize: 21),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: DalinColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: DalinColors.textSecondary,
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: DalinColors.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Switch(
-              value: value,
-              onChanged: _loaded ? onChanged : null,
-            ),
-          ],
+              const SizedBox(width: 10),
+              Opacity(
+                opacity: _loaded ? 1.0 : 0.45,
+                child: IgnorePointer(
+                  ignoring: !_loaded,
+                  child: DalinPillSwitch(
+                    value: value,
+                    onChanged: onChanged,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

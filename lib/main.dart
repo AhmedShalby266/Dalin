@@ -21,6 +21,7 @@ void main() async {
   await AuthService.instance.init();
   final state = await AppState.load();
   final themePrefs = await ThemePrefs.load();
+  DalinColors.apply(isDark: themePrefs.themeMode == ThemeMode.dark);
   await HiveMirror.initAndMirror();
   await Reminders.init();
   runApp(
@@ -35,7 +36,7 @@ void main() async {
 }
 
 /// Reactive Design Tokens bridged to `AppPalette` so every screen across Dalin
-/// switches seamlessly between Warm Beige Light (#FAF7F2) and AMOLED Dark (#000000).
+/// switches seamlessly between Warm Beige Light (#FAF7F2) and Deep Teal Dark (#0A1A1F).
 class DalinColors {
   static bool _isDark = false;
 

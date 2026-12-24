@@ -615,8 +615,8 @@ class _DailyScreenState extends State<DailyScreen> {
                 return IconButton(
                   onPressed: () => themePrefs.toggleThemeMode(),
                   tooltip: ar
-                      ? (isDark ? 'الوضع الفاتح الدافئ' : 'الوضع الداكن AMOLED')
-                      : (isDark ? 'Warm Light mode' : 'AMOLED Dark mode'),
+                      ? (isDark ? 'الوضع الفاتح الدافئ' : 'الوضع الداكن Deep Teal')
+                      : (isDark ? 'Warm Light mode' : 'Deep Teal Dark mode'),
                   style: IconButton.styleFrom(
                     backgroundColor: t.surface,
                     minimumSize: const Size(44, 44),

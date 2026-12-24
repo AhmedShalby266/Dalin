@@ -227,8 +227,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 IconButton(
                   onPressed: () => themePrefs.toggleThemeMode(),
                   tooltip: ar
-                      ? (isDark ? 'فاتح دافئ' : 'داكن AMOLED')
-                      : (isDark ? 'Warm Light' : 'AMOLED Dark'),
+                      ? (isDark ? 'فاتح دافئ' : 'داكن Deep Teal')
+                      : (isDark ? 'Warm Light' : 'Deep Teal Dark'),
                   style: IconButton.styleFrom(
                     backgroundColor: t.surface,
                     minimumSize: const Size(40, 40),

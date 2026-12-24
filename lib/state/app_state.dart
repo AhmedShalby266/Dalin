@@ -907,13 +907,17 @@ class AppState extends ChangeNotifier {
   // ---------- export / import (current journey only) ----------
 
   String exportJourneyJson(String journeyId) {
-    final j = _journeys.firstWhere((e) => e.id == journeyId);
+    final j = _journeys.firstWhere(
+      (e) => e.id == journeyId,
+      orElse: () => currentJourney,
+    );
     return const JsonEncoder.withIndent('  ').convert({
       'app': 'dalin',
       'version': 3,
       'exportedAt': DateTime.now().toIso8601String(),
       'journey': j.toJson(),
       'shoppingList': _shoppingList.map((e) => e.toJson()).toList(),
+      'favoriteFoodIds': _favoriteFoodIds,
       'calculatorProfile': calculatorProfile.toJson(),
       'healthModules': healthModules.toJson(),
       'fasting': fasting.toJson(),
@@ -928,7 +932,10 @@ class AppState extends ChangeNotifier {
   }
 
   String exportJourneyCsv(String journeyId) {
-    final j = _journeys.firstWhere((e) => e.id == journeyId);
+    final j = _journeys.firstWhere(
+      (e) => e.id == journeyId,
+      orElse: () => currentJourney,
+    );
     final buffer = StringBuffer();
     buffer.writeln('date,weight_kg,waist_cm,energy,note');
     final entries = List<WeightEntry>.from(j.weightEntries)
@@ -945,11 +952,18 @@ class AppState extends ChangeNotifier {
   /// Returns false when the JSON is not a valid Dalin backup.
   Future<bool> importJourneyJson(String journeyId, String rawJson) async {
     try {
-      final data = jsonDecode(rawJson) as Map<String, dynamic>;
+      final decoded = jsonDecode(rawJson);
+      if (decoded is! Map) return false;
+      final data = Map<String, dynamic>.from(decoded);
       final rawJourney = data['journey'] ?? data;
-      final imported = Journey.fromJson(rawJourney is Map<String, dynamic>
-          ? rawJourney
-          : Map<String, dynamic>.from(rawJourney as Map));
+      if (rawJourney is! Map) return false;
+      final journeyMap = Map<String, dynamic>.from(rawJourney);
+      final looksLikeJourney = journeyMap.containsKey('name') ||
+          journeyMap.containsKey('dailyLogs') ||
+          journeyMap.containsKey('weightEntries');
+      if (!looksLikeJourney) return false;
+
+      final imported = Journey.fromJson(journeyMap);
       final index = _journeys.indexWhere((j) => j.id == journeyId);
       if (index < 0) return false;
       // Keep the current journey id so the UI selection stays valid.
@@ -975,6 +989,13 @@ class AppState extends ChangeNotifier {
                 e is Map<String, dynamic>
                     ? e
                     : Map<String, dynamic>.from(e as Map))),
+          );
+      }
+      if (data['favoriteFoodIds'] is List) {
+        _favoriteFoodIds
+          ..clear()
+          ..addAll(
+            (data['favoriteFoodIds'] as List).map((e) => e.toString()),
           );
       }
       if (data['calculatorProfile'] is Map) {

@@ -32,15 +32,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+          gradle-home-cache-cleanup: true
 
       - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2
@@ -50,6 +45,11 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Static analysis (flutter analyze)
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos 2>&1 | tee analyze_output.log
 
       - name: Run unit & widget tests
         id: tests
@@ -103,7 +103,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          LOG_FILE="test_output.log"
+          LOG_FILE="analyze_output.log"
+          if [ -f test_output.log ]; then LOG_FILE="test_output.log"; fi
           if [ -f build_output.log ]; then LOG_FILE="build_output.log"; fi
           if [ -f release_output.log ]; then LOG_FILE="release_output.log"; fi
           TAIL=$(tail -n 60 "$LOG_FILE" 2>/dev/null || echo "No log file captured")

@@ -369,35 +369,75 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
 
             // ---- Auto-sync & Ratio Calibration ----
             Container(
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: DalinColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: DalinColors.border),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: DalinColors.border,
+                  width: DalinColors.isDark ? 1.5 : 1.0,
+                ),
               ),
               child: Column(
                 children: [
-                  SwitchListTile(
-                    value: state.healthConnectAutoSync,
-                    onChanged: (v) => state.setHealthConnectAutoSync(v),
-                    title: Text(
-                      ar ? 'مزامنة تلقائية عند فتح التطبيق' : 'Auto-sync on app open',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: DalinColors.textPrimary,
+                  InkWell(
+                    onTap: () => state
+                        .setHealthConnectAutoSync(!state.healthConnectAutoSync),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
                       ),
-                    ),
-                    subtitle: Text(
-                      ar
-                          ? 'يسحب أحدث خطوات وكيلومترات تلقائياً من Health Connect'
-                          : 'Automatically refresh steps & km from Health Connect',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: DalinColors.textSecondary,
+                      child: Row(
+                        children: [
+                          const DalinCircleIcon(
+                            icon: LucideIcons.zap,
+                            size: 44,
+                            iconSize: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ar
+                                      ? 'مزامنة تلقائية عند فتح التطبيق'
+                                      : 'Auto-sync on app open',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: DalinColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  ar
+                                      ? 'يسحب أحدث خطوات وكيلومترات تلقائياً من Health Connect'
+                                      : 'Automatically refresh steps & km from Health Connect',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: DalinColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          DalinPillSwitch(
+                            value: state.healthConnectAutoSync,
+                            onChanged: (v) => state.setHealthConnectAutoSync(v),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  Divider(height: 1, color: DalinColors.border),
+                  Divider(
+                    height: 1,
+                    indent: 18,
+                    endIndent: 18,
+                    color: DalinColors.border,
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(

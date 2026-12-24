@@ -47,10 +47,16 @@ class ActivityGrid extends StatelessWidget {
 
   Color _color(int? s) {
     if (s == null || s == 0) return DalinColors.surfaceElevated;
-    if (s < 35) return const Color(0xFF233012);
-    if (s < 65) return const Color(0xFF476914);
-    if (s < 90) return const Color(0xFF7FB31D);
-    return DalinColors.lime;
+    if (DalinColors.isDark) {
+      if (s < 35) return const Color(0xFF163B32);
+      if (s < 65) return const Color(0xFF2E6B3E);
+      if (s < 90) return const Color(0xFF559E45);
+      return DalinColors.emerald;
+    }
+    if (s < 35) return const Color(0xFFD1FAE5);
+    if (s < 65) return const Color(0xFF6EE7B7);
+    if (s < 90) return const Color(0xFF10B981);
+    return DalinColors.emerald;
   }
 
   @override

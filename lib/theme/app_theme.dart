@@ -19,11 +19,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 class AppPalette {
   const AppPalette._();
 
-  // ---- Brand & Semantic Core (HEX) ----
-  static const Color primaryLight = Color(0xFFFF6B35); // Sunset Coral-Orange (accent)
-  static const Color primaryDark = Color(0xFF7CC84A); // Deep Teal Leaf Green accent
+  // ---- Brand & Semantic Core (HEX, WCAG AA >= 4.5:1) ----
+  static const Color primaryLight = Color(0xFF047857); // Calm WCAG AA Emerald (5.48:1)
+  static const Color primaryDark = Color(0xFF7CC84A); // Deep Teal Leaf Green (7.34:1)
   static const Color primarySoftDark = Color(0x2E7CC84A);
-  static const Color primarySoftLight = Color(0x1AFF6B35);
+  static const Color primarySoftLight = Color(0xFFECFDF5);
 
   static const Color emeraldLight = Color(0xFF047857); // WCAG AA Emerald (5.48:1 with white)
   static const Color emeraldFocus = Color(0xFF059669); // Active input focus border
@@ -31,10 +31,12 @@ class AppPalette {
   static const Color emeraldSoftDark = Color(0x2E7CC84A);
   static const Color emeraldSoftLight = Color(0xFFECFDF5); // Soft emerald icon surface
 
-  static const Color gold = Color(0xFFF5B82E); // Settings header gear & highlights
-  static const Color amber = Color(0xFFF5B82E); // Warm Gold / Amber (carbs & streaks)
+  static const Color calorieAccentLight = Color(0xFFC2410C); // Warm terracotta (5.18:1)
+  static const Color gold = Color(0xFFF5B82E); // Settings header gear & dark highlights
+  static const Color amberLight = Color(0xFFB45309); // WCAG AA Warm Amber on light (5.02:1)
+  static const Color amber = Color(0xFFF5B82E); // Warm Gold / Amber on dark (8.53:1)
   static const Color amberSoftDark = Color(0x24F5B82E);
-  static const Color amberSoftLight = Color(0x1AF5B82E);
+  static const Color amberSoftLight = Color(0xFFFEF3C7);
 
   static const Color danger = Color(0xFFDC2626);
   static const Color dangerSoft = Color(0x1FDC2626);
@@ -237,7 +239,7 @@ class DalinThemeTokens extends ThemeExtension<DalinThemeTokens> {
     emerald: AppPalette.emeraldLight,
     emeraldSoft: AppPalette.emeraldSoftLight,
     onEmerald: AppPalette.onPrimaryLight,
-    amber: AppPalette.amber,
+    amber: AppPalette.amberLight,
     amberSoft: AppPalette.amberSoftLight,
     danger: AppPalette.danger,
     dangerSoft: AppPalette.dangerSoft,
