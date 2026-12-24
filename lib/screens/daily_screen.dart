@@ -338,6 +338,7 @@ class _DailyScreenState extends State<DailyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final s = state.strings;
     final journey = state.currentJourney;

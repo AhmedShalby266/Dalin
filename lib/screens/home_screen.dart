@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../main.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import 'daily_screen.dart';
@@ -19,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final t = AppTheme.tokens(context);
     final s = state.strings;

@@ -25,6 +25,7 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Container(
       margin: margin ?? const EdgeInsets.only(bottom: 12),
       padding: padding,
@@ -61,6 +62,7 @@ class ActivityGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     if (scores.isEmpty) return const SizedBox.shrink();
     final weeks = (scores.length / 7).ceil();
     return Directionality(
@@ -107,6 +109,7 @@ class StreakBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
@@ -160,6 +163,7 @@ class MiniRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return SizedBox(
       width: size,
       height: size,
@@ -224,6 +228,7 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return GlassWeightRing(
       percent: percent,
       size: size,
@@ -277,6 +282,7 @@ class PortionCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
@@ -397,6 +403,7 @@ class WaterCups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return GlassCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -498,6 +505,7 @@ class MealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final lang = strings.lang;
     final safeIndex = selectedIndex % template.options.length;
     final option = template.options[safeIndex];
@@ -959,6 +967,7 @@ class HabitTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       margin: const EdgeInsets.only(bottom: 10),
@@ -1072,6 +1081,7 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
       child: Column(

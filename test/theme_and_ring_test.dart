@@ -1,4 +1,7 @@
+import 'package:dalin/data/seed_data.dart';
 import 'package:dalin/main.dart';
+import 'package:dalin/screens/meals_screen.dart';
+import 'package:dalin/state/app_state.dart';
 import 'package:dalin/streak/theme_prefs.dart';
 import 'package:dalin/theme/app_theme.dart';
 import 'package:dalin/widgets/animated_calorie_ring.dart';
@@ -162,6 +165,65 @@ void main() {
 
       expect(find.text('+300'), findsOneWidget);
       expect(find.text('over goal'), findsOneWidget);
+    });
+  });
+
+  group('Live Light <-> Dark switching in IndexedStack', () {
+    testWidgets('const MealsScreen rebuilds immediately with new colors on theme toggle',
+        (tester) async {
+      final journey = defaultAhmedJourney();
+      final appState = AppState(
+        journeys: [journey],
+        selectedJourneyId: journey.id,
+        language: 'ar',
+        onboardingCompleted: true,
+      );
+      final mode = ValueNotifier<ThemeMode>(ThemeMode.light);
+
+      await tester.pumpWidget(
+        AppStateScope(
+          state: appState,
+          child: ValueListenableBuilder<ThemeMode>(
+            valueListenable: mode,
+            builder: (context, themeMode, _) {
+              DalinColors.apply(isDark: themeMode == ThemeMode.dark);
+              return MaterialApp(
+                theme: AppTheme.warmLight(isArabic: true),
+                darkTheme: AppTheme.amoledDark(isArabic: true),
+                themeMode: themeMode,
+                themeAnimationDuration: Duration.zero,
+                home: const Scaffold(
+                  body: IndexedStack(
+                    index: 0,
+                    children: [MealsScreen()],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Light mode: Meals heading should be Warm Light #111827
+      final lightTitle = tester.widget<Text>(find.text('الوجبات'));
+      expect(lightTitle.style?.color, const Color(0xFF111827));
+
+      // Switch to Deep Teal Dark mode
+      mode.value = ThemeMode.dark;
+      await tester.pumpAndSettle();
+
+      final darkTitle = tester.widget<Text>(find.text('الوجبات'));
+      expect(darkTitle.style?.color, const Color(0xFFF2F7F7));
+
+      // Switch back to Warm Light mode
+      mode.value = ThemeMode.light;
+      await tester.pumpAndSettle();
+
+      final restoredTitle = tester.widget<Text>(find.text('الوجبات'));
+      expect(restoredTitle.style?.color, const Color(0xFF111827));
+
+      mode.dispose();
     });
   });
 }

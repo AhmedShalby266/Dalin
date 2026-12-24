@@ -28,6 +28,7 @@ class _GuideScreenState extends State<GuideScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final s = state.strings;
     final lang = state.language;

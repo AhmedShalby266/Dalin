@@ -148,6 +148,7 @@ class AchievementsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
     final items = computeAchievements(state.currentJourney, ar: ar);

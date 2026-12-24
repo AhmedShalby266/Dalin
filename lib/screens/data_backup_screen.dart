@@ -103,6 +103,7 @@ class _DataBackupScreenState extends State<DataBackupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
     final hasBackup = state.lastBackupIso != null;

@@ -1120,6 +1120,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = AppStateScope.of(context).language == 'ar';
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 

@@ -17,6 +17,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final selectedLang = _draftLang ?? state.language;
     final ar = selectedLang == 'ar';

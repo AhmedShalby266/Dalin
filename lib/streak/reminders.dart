@@ -108,6 +108,7 @@ class _RemindersSectionState extends State<RemindersSection> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
       margin: const EdgeInsets.only(top: 16),

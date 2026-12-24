@@ -104,6 +104,7 @@ class _FastingScreenState extends State<FastingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
     final fasting = state.fasting;

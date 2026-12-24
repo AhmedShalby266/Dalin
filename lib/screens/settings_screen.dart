@@ -107,6 +107,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final t = AppTheme.tokens(context);
     final ar = state.language == 'ar';
@@ -550,6 +551,7 @@ class JourneysManagerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final s = state.strings;
     final ar = state.language == 'ar';
@@ -804,6 +806,7 @@ class _JourneySettingsFormState extends State<_JourneySettingsForm> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final s = state.strings;
     return Container(
@@ -920,6 +923,7 @@ class _NewJourneyFormState extends State<_NewJourneyForm> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final s = state.strings;
     return Container(
@@ -1108,6 +1112,7 @@ class _GoogleAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
     final auth = AuthService.instance;

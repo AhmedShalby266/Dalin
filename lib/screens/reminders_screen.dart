@@ -487,6 +487,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
     final journey = state.currentJourney;
@@ -967,6 +968,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = widget.ar;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -1241,6 +1243,7 @@ class _DigitalTimePickerSheetState extends State<_DigitalTimePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = widget.ar;
     final preview = _formatTime12(_hour24, _minute, ar);
 

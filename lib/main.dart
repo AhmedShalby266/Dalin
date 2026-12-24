@@ -3,6 +3,7 @@
 // DALIN-HOME-V6: calm neutral tokens, lime accent (2026-12-19).
 // DALIN-CALC-V3: shipped complete with calculator + Lucide icons (2026-12-17).
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -42,6 +43,13 @@ class DalinColors {
 
   static void apply({required bool isDark}) {
     _isDark = isDark;
+  }
+
+  /// Subscribes the calling widget's [BuildContext] to [Theme.of] and syncs
+  /// `DalinColors` with the active brightness so Light ↔ Dark switches rebuild
+  /// every tab and widget immediately (even `const` pages inside `IndexedStack`).
+  static void sync(BuildContext context) {
+    _isDark = Theme.of(context).brightness == Brightness.dark;
   }
 
   static bool get isDark => _isDark;
@@ -137,6 +145,22 @@ class DalinApp extends StatelessWidget {
     };
     DalinColors.apply(isDark: effectiveDark);
 
+    final overlayStyle = effectiveDark
+        ? const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: AppPalette.darkSurface,
+            systemNavigationBarIconBrightness: Brightness.light,
+          )
+        : const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+            systemNavigationBarColor: AppPalette.lightSurface,
+            systemNavigationBarIconBrightness: Brightness.dark,
+          );
+
     return MaterialApp(
       title: 'Dalin',
       debugShowCheckedModeBanner: false,
@@ -156,6 +180,14 @@ class DalinApp extends StatelessWidget {
         cardRadius: themePrefs.cardRadius,
       ),
       themeMode: themePrefs.themeMode,
+      themeAnimationDuration: Duration.zero,
+      builder: (context, child) {
+        DalinColors.sync(context);
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlayStyle,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: state.onboardingCompleted
           ? const HomeScreen()
           : const WelcomeScreen(),
