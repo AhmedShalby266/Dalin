@@ -9,6 +9,8 @@ import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../main.dart';
+import '../theme/app_theme.dart';
+import '../widgets/dalin_ui.dart';
 
 class LockGate extends StatefulWidget {
   const LockGate({super.key, required this.child});
@@ -160,38 +162,73 @@ class _LockSectionState extends State<LockSection> {
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final t = AppTheme.tokens(context);
     return Container(
-      margin: const EdgeInsets.only(top: 16),
+      margin: const EdgeInsets.only(top: 12),
       decoration: BoxDecoration(
-        color: DalinColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: DalinColors.border),
+        color: t.surface,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: t.border,
+          width: t.isDark ? 1.5 : 1.0,
+        ),
       ),
-      child: SwitchListTile(
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
-        title: Text(
-          ar ? 'قفل التطبيق بالبصمة' : 'Biometric app lock',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: DalinColors.textPrimary,
-          ),
-        ),
-        subtitle: Text(
-          ar
-              ? 'طلب البصمة أو الوجه عند فتح التطبيق لحماية بياناتك'
-              : 'Require fingerprint or face unlock on app open',
-          style: TextStyle(
-            fontSize: 13,
-            color: DalinColors.textSecondary,
-          ),
-        ),
-        value: _enabled,
-        onChanged: (v) async {
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () async {
+          final next = !_enabled;
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('streak_lock', v);
-          if (mounted) setState(() => _enabled = v);
+          await prefs.setBool('streak_lock', next);
+          if (mounted) setState(() => _enabled = next);
         },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Row(
+            children: [
+              const DalinCircleIcon(
+                icon: Icons.fingerprint_rounded,
+                size: 48,
+                iconSize: 24,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ar ? 'قفل التطبيق بالبصمة' : 'App lock',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      ar
+                          ? 'طلب البصمة أو الوجه عند فتح التطبيق لحماية بياناتك'
+                          : 'Require fingerprint or face unlock when opening Dalin',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: t.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              DalinPillSwitch(
+                value: _enabled,
+                onChanged: (v) async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setBool('streak_lock', v);
+                  if (mounted) setState(() => _enabled = v);
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

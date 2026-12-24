@@ -2,18 +2,24 @@ import 'package:dalin/main.dart';
 import 'package:dalin/streak/theme_prefs.dart';
 import 'package:dalin/theme/app_theme.dart';
 import 'package:dalin/widgets/animated_calorie_ring.dart';
+import 'package:dalin/widgets/dalin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('AppTheme AMOLED Dark & Warm Light (WCAG AA)', () {
+  group('AppTheme Deep Teal Dark & Warm Light (WCAG AA)', () {
     test('ThemePrefs defaults to Warm Light mode and DalinColors switches reactively', () {
       final prefs = ThemePrefs();
       expect(prefs.themeMode, ThemeMode.light);
 
       DalinColors.apply(isDark: true);
-      expect(DalinColors.bg, const Color(0xFF000000));
-      expect(DalinColors.surface, const Color(0xFF0E100F));
+      expect(DalinColors.bg, const Color(0xFF0A1A1F));
+      expect(DalinColors.surface, const Color(0xFF0D2A31));
+      expect(DalinColors.surfaceElevated, const Color(0xFF10292F));
+      expect(DalinColors.border, const Color(0xFF2C4B52));
+      expect(DalinColors.textPrimary, const Color(0xFFF2F7F7));
+      expect(DalinColors.textSecondary, const Color(0xFF9FC0C4));
+      expect(DalinColors.emerald, const Color(0xFF7CC84A));
 
       DalinColors.apply(isDark: false);
       expect(DalinColors.bg, const Color(0xFFFAF7F2));
@@ -29,17 +35,20 @@ void main() {
       expect(DalinColors.textMuted, const Color(0xFF6B7280));
     });
 
-    test('AMOLED dark mode uses pure #000000 background and accessible dark SnackBar', () {
+    test('Deep Teal dark mode uses #0A1A1F bg, #0D2A31 cards, #7CC84A accent, #F5B82E gold', () {
       final dark = AppTheme.amoledDark(isArabic: true);
       expect(dark.brightness, Brightness.dark);
-      expect(dark.scaffoldBackgroundColor, const Color(0xFF000000));
-      expect(dark.colorScheme.primary, const Color(0xFFFF7A45));
-      expect(dark.colorScheme.secondary, const Color(0xFF22C58B));
-      expect(dark.snackBarTheme.backgroundColor, const Color(0xFF1F2937));
+      expect(dark.scaffoldBackgroundColor, const Color(0xFF0A1A1F));
+      expect(dark.colorScheme.primary, const Color(0xFF7CC84A));
+      expect(dark.colorScheme.secondary, const Color(0xFF7CC84A));
+      expect(dark.colorScheme.tertiary, const Color(0xFFF5B82E));
+      expect(dark.snackBarTheme.backgroundColor, const Color(0xFF10292F));
       expect(dark.snackBarTheme.actionTextColor, const Color(0xFF60A5FA));
       final ext = dark.extension<DalinThemeTokens>();
       expect(ext, isNotNull);
-      expect(ext!.bg, const Color(0xFF000000));
+      expect(ext!.bg, const Color(0xFF0A1A1F));
+      expect(ext.surface, const Color(0xFF0D2A31));
+      expect(ext.border, const Color(0xFF2C4B52));
       expect(ext.isDark, isTrue);
     });
 
@@ -60,6 +69,29 @@ void main() {
       expect(ext.emeraldSoft, const Color(0xFFECFDF5));
       expect(ext.focusBorder, const Color(0xFF059669));
       expect(ext.isDark, isFalse);
+    });
+
+    testWidgets('DalinPillSwitch toggles state cleanly on tap', (tester) async {
+      var value = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.amoledDark(isArabic: true),
+          home: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: Center(
+                child: DalinPillSwitch(
+                  value: value,
+                  onChanged: (v) => setState(() => value = v),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(value, isFalse);
+      await tester.tap(find.byType(DalinPillSwitch));
+      await tester.pumpAndSettle();
+      expect(value, isTrue);
     });
   });
 

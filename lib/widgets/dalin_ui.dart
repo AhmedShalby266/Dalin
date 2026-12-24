@@ -260,3 +260,150 @@ class DalinSheetHandle extends StatelessWidget {
     );
   }
 }
+
+/// Circular icon badge styled after the Deep Teal Settings design (#10292F dark / #ECFDF5 light).
+class DalinCircleIcon extends StatelessWidget {
+  const DalinCircleIcon({
+    super.key,
+    required this.icon,
+    this.size = 48,
+    this.iconSize = 22,
+    this.iconColor,
+    this.backgroundColor,
+  });
+
+  final IconData icon;
+  final double size;
+  final double iconSize;
+  final Color? iconColor;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
+    final bg = backgroundColor ??
+        (t.isDark ? AppPalette.darkSurfaceElevated : AppPalette.emeraldSoftLight);
+    final fg = iconColor ??
+        (t.isDark ? AppPalette.darkTextPrimary : AppPalette.emeraldLight);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, color: fg, size: iconSize),
+    );
+  }
+}
+
+/// Smooth pill toggle matching the Deep Teal reference (#7CC84A on, #0D2A31 + #4D6A70 off).
+class DalinPillSwitch extends StatelessWidget {
+  const DalinPillSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
+    final trackOn = t.emerald;
+    final trackOff =
+        t.isDark ? AppPalette.darkToggleOffTrack : AppPalette.lightInputFill;
+    final borderOff =
+        t.isDark ? AppPalette.darkToggleOffBorder : AppPalette.lightInputBorder;
+    final knobOff =
+        t.isDark ? AppPalette.darkToggleKnobOff : AppPalette.lightTextMuted;
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      child: GestureDetector(
+        onTap: () => onChanged(!value),
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            width: 56,
+            height: 34,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: value ? trackOn : trackOff,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: value ? trackOn : borderOff,
+                width: 2.0,
+              ),
+            ),
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              alignment: value
+                  ? AlignmentDirectional.centerEnd
+                  : AlignmentDirectional.centerStart,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: value ? Colors.white : knobOff,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Connected green indicator dot with a soft halo (#7CC84A in dark / #047857 in light).
+class DalinStatusDot extends StatelessWidget {
+  const DalinStatusDot({
+    super.key,
+    required this.label,
+  });
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: t.emerald,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: t.emerald.withValues(alpha: 0.25),
+                spreadRadius: 3.5,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: t.emerald,
+          ),
+        ),
+      ],
+    );
+  }
+}
+

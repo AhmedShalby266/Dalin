@@ -4,34 +4,37 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// Dalin Design System & Visual Identity (WCAG AA >= 4.5:1).
 ///
 /// Core Palette (HEX):
-/// 1. Calm Emerald Primary: `#047857` (selected CTA/icons), `#059669` (focus ring),
-///    `#ECFDF5` (icon surface); AMOLED Dark variant: `#22C58B`
-/// 2. Warm Sunset Accent:   `#FF6B35` (Dark AMOLED variant: `#FF7A45`) — calorie ring & highlights
-/// 3. Warm Amber:           `#D97706` / `#F59E0B` — carbs & streaks
-/// 4. Accessible SnackBar Action Blue: `#1D4ED8` (Light on `#F3EDE4`) / `#60A5FA` (Dark on `#1F2937`)
+/// 1. Calm Emerald / Leaf Accent:
+///    - Warm Light: `#047857` (selected CTA/icons), `#059669` (focus), `#ECFDF5` (icon surface)
+///    - Deep Teal Dark: `#7CC84A` (Connected dot, active toggle, selected CTA), `#F5B82E` (Gold gear)
+/// 2. Warm Sunset Accent:   `#FF6B35` (Dark variant: `#FF7A45`) — calorie ring & highlights
+/// 3. Warm Gold / Amber:    `#F5B82E` (Settings header gear & streaks)
+/// 4. Accessible SnackBar Action Blue: `#1D4ED8` (Light on `#F3EDE4`) / `#60A5FA` (Dark on `#10292F`)
 /// 5. Surface Neutrals:
 ///    - Warm Cream Light: `#FAF7F2` bg, `#FFFFFF` card, `#E5DED3` card border,
 ///      `#F3F4F6` input fill, `#D1D5DB` input/unselected border,
 ///      `#111827` headings/values, `#374151` labels, `#6B7280` units/hints
-///    - AMOLED Pure Dark: `#000000` bg, `#0E100F` surface, `#171B19` elevated, `#242926` border
+///    - Deep Teal Dark: `#0A1A1F` bg, `#0D2A31` card, `#2C4B52` border/divider,
+///      `#10292F` icon/input surface, `#F2F7F7` text, `#9FC0C4` muted text
 class AppPalette {
   const AppPalette._();
 
   // ---- Brand & Semantic Core (HEX) ----
   static const Color primaryLight = Color(0xFFFF6B35); // Sunset Coral-Orange (accent)
-  static const Color primaryDark = Color(0xFFFF7A45); // Vivid Sunset Orange on AMOLED
-  static const Color primarySoftDark = Color(0x24FF7A45);
+  static const Color primaryDark = Color(0xFF7CC84A); // Deep Teal Leaf Green accent
+  static const Color primarySoftDark = Color(0x2E7CC84A);
   static const Color primarySoftLight = Color(0x1AFF6B35);
 
   static const Color emeraldLight = Color(0xFF047857); // WCAG AA Emerald (5.48:1 with white)
   static const Color emeraldFocus = Color(0xFF059669); // Active input focus border
-  static const Color emeraldDark = Color(0xFF22C58B); // Luminous Emerald on AMOLED
-  static const Color emeraldSoftDark = Color(0x2122C58B);
+  static const Color emeraldDark = Color(0xFF7CC84A); // Connected / Active Leaf Green
+  static const Color emeraldSoftDark = Color(0x2E7CC84A);
   static const Color emeraldSoftLight = Color(0xFFECFDF5); // Soft emerald icon surface
 
-  static const Color amber = Color(0xFFF59E0B); // Warm Amber (carbs & streaks)
-  static const Color amberSoftDark = Color(0x21F59E0B);
-  static const Color amberSoftLight = Color(0x1AF59E0B);
+  static const Color gold = Color(0xFFF5B82E); // Settings header gear & highlights
+  static const Color amber = Color(0xFFF5B82E); // Warm Gold / Amber (carbs & streaks)
+  static const Color amberSoftDark = Color(0x24F5B82E);
+  static const Color amberSoftLight = Color(0x1AF5B82E);
 
   static const Color danger = Color(0xFFDC2626);
   static const Color dangerSoft = Color(0x1FDC2626);
@@ -40,21 +43,24 @@ class AppPalette {
   static const Color snackBarBgLight = Color(0xFFF3EDE4); // Warm light beige
   static const Color snackBarTextLight = Color(0xFF111827); // 15.24:1 on #F3EDE4
   static const Color snackBarActionLight = Color(0xFF1D4ED8); // 5.76:1 bold blue on #F3EDE4
-  static const Color snackBarBgDark = Color(0xFF1F2937); // Dark slate
-  static const Color snackBarTextDark = Color(0xFFF9FAFB); // 14.05:1 on #1F2937
-  static const Color snackBarActionDark = Color(0xFF60A5FA); // 5.77:1 light blue on #1F2937
+  static const Color snackBarBgDark = Color(0xFF10292F); // Deep Teal elevated bar
+  static const Color snackBarTextDark = Color(0xFFF2F7F7); // 14.07:1 on #10292F
+  static const Color snackBarActionDark = Color(0xFF60A5FA); // 5.98:1 light blue on #10292F
 
-  // ---- Pure AMOLED Dark Surfaces ----
-  static const Color darkBg = Color(0xFF000000); // True #000000 AMOLED Black
-  static const Color darkSurface = Color(0xFF0E100F);
-  static const Color darkSurfaceElevated = Color(0xFF171B19);
-  static const Color darkBorder = Color(0xFF242926);
-  static const Color darkInputFill = Color(0xFF171B19);
-  static const Color darkInputBorder = Color(0xFF2D3531);
-  static const Color darkTextPrimary = Color(0xFFF8F6F2);
-  static const Color darkTextSecondary = Color(0xFFD1D5DB);
-  static const Color darkTextMuted = Color(0xFF9CA3AF);
-  static const Color onPrimaryDark = Color(0xFF0A0A0A);
+  // ---- Deep Teal Dark Surfaces ----
+  static const Color darkBg = Color(0xFF0A1A1F); // Deep Ocean Teal background
+  static const Color darkSurface = Color(0xFF0D2A31); // Card surface
+  static const Color darkSurfaceElevated = Color(0xFF10292F); // Circular icon & input bg
+  static const Color darkBorder = Color(0xFF2C4B52); // Card border & inset divider
+  static const Color darkInputFill = Color(0xFF10292F);
+  static const Color darkInputBorder = Color(0xFF2C4B52);
+  static const Color darkTextPrimary = Color(0xFFF2F7F7); // 13.95:1 on #0D2A31
+  static const Color darkTextSecondary = Color(0xFF9FC0C4); // 7.76:1 on #0D2A31
+  static const Color darkTextMuted = Color(0xFF9FC0C4);
+  static const Color onPrimaryDark = Color(0xFF0A1A1F); // 8.66:1 on #7CC84A
+  static const Color darkToggleOffTrack = Color(0xFF0D2A31);
+  static const Color darkToggleOffBorder = Color(0xFF4D6A70);
+  static const Color darkToggleKnobOff = Color(0xFFD9E6E6);
 
   // ---- Warm Beige Light Surfaces (WCAG AA) ----
   static const Color lightBg = Color(0xFFFAF7F2); // Warm Light Beige
@@ -454,7 +460,10 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(cardRadius),
-          side: BorderSide(color: t.border),
+          side: BorderSide(
+            color: t.border,
+            width: t.isDark ? 1.5 : 1.0,
+          ),
         ),
         margin: const EdgeInsets.only(bottom: 12),
       ),
@@ -475,7 +484,7 @@ class AppTheme {
       ),
       dividerTheme: DividerThemeData(
         color: t.border,
-        thickness: 1,
+        thickness: t.isDark ? 1.5 : 1.0,
         space: 1,
       ),
       textSelectionTheme: TextSelectionThemeData(
@@ -495,10 +504,8 @@ class AppTheme {
         ),
         actionTextColor: t.snackBarAction,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: t.isDark ? const Color(0xFF374151) : t.border,
-          ),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: t.border),
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
@@ -532,17 +539,19 @@ class AppTheme {
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? t.onEmerald
-              : t.textSecondary,
-        ),
-        trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? t.emerald
-              : t.surfaceElevated,
-        ),
-        trackOutlineColor: WidgetStatePropertyAll(t.border),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.white;
+          return t.isDark ? AppPalette.darkToggleKnobOff : t.textSecondary;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return t.emerald;
+          return t.isDark ? AppPalette.darkToggleOffTrack : t.inputFill;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return t.emerald;
+          return t.isDark ? AppPalette.darkToggleOffBorder : t.inputBorder;
+        }),
+        trackOutlineWidth: const WidgetStatePropertyAll(2.0),
       ),
       textTheme: TextTheme(
         headlineMedium: TextStyle(

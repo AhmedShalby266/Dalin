@@ -16,6 +16,7 @@ import '../state/app_state.dart';
 import '../streak/lock_gate.dart';
 import '../streak/theme_prefs.dart';
 import '../theme/app_theme.dart';
+import '../widgets/dalin_ui.dart';
 import 'data_backup_screen.dart';
 import 'health_connect_screen.dart';
 import 'language_screen.dart';
@@ -36,7 +37,7 @@ Future<bool?> _showConfirmBottomSheet(
     context: context,
     backgroundColor: DalinColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (sheetContext) => SafeArea(
       top: false,
@@ -79,9 +80,9 @@ Future<bool?> _showConfirmBottomSheet(
               onPressed: () => Navigator.pop(sheetContext, true),
               style: FilledButton.styleFrom(
                 backgroundColor:
-                    destructive ? DalinColors.danger : DalinColors.lime,
+                    destructive ? DalinColors.danger : DalinColors.emerald,
                 foregroundColor:
-                    destructive ? Colors.white : DalinColors.onLime,
+                    destructive ? Colors.white : DalinColors.onEmerald,
                 minimumSize: const Size.fromHeight(48),
               ),
               child: Text(confirmLabel),
@@ -107,36 +108,62 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final t = AppTheme.tokens(context);
     final ar = state.language == 'ar';
     final journey = state.currentJourney;
     final modules = state.healthModules;
     final chevron =
         ar ? LucideIcons.chevronLeft : LucideIcons.chevronRight;
 
+    Widget sectionLabel(String text) => Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 20, 8, 10),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: t.textPrimary,
+            ),
+          ),
+        );
+
+    Widget insetDivider() => Divider(
+          height: t.isDark ? 1.5 : 1.0,
+          thickness: t.isDark ? 1.5 : 1.0,
+          indent: 20,
+          endIndent: 20,
+          color: t.border,
+        );
+
+    Widget settingsCard({required List<Widget> children}) => Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: t.border,
+              width: t.isDark ? 1.5 : 1.0,
+            ),
+          ),
+          child: Column(children: children),
+        );
+
     Widget menuRow({
       required IconData icon,
       required String title,
       required String subtitle,
       String? badge,
+      String? statusLabel,
+      IconData? trailingIcon,
       required VoidCallback onTap,
     }) {
       return InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: DalinColors.limeSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Icon(icon, color: DalinColors.lime, size: 20),
-              ),
+              DalinCircleIcon(icon: icon, size: 48, iconSize: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -145,21 +172,26 @@ class SettingsScreen extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: DalinColors.textPrimary,
+                        color: t.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: DalinColors.textSecondary,
+                        fontSize: 13,
+                        height: 1.35,
+                        color: t.textSecondary,
                       ),
                     ),
+                    if (statusLabel != null) ...[
+                      const SizedBox(height: 6),
+                      DalinStatusDot(label: statusLabel),
+                    ],
                   ],
                 ),
               ),
@@ -168,14 +200,18 @@ class SettingsScreen extends StatelessWidget {
                 Text(
                   badge,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: DalinColors.textSecondary,
+                    color: t.textSecondary,
                   ),
                 ),
               ],
               const SizedBox(width: 6),
-              Icon(chevron, size: 18, color: DalinColors.textMuted),
+              Icon(
+                trailingIcon ?? chevron,
+                size: 20,
+                color: t.isDark ? t.textPrimary : t.textMuted,
+              ),
             ],
           ),
         ),
@@ -189,317 +225,319 @@ class SettingsScreen extends StatelessWidget {
       required bool value,
       required ValueChanged<bool> onChanged,
     }) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-        child: Row(
-          children: [
-            Icon(icon, color: DalinColors.lime, size: 20),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: DalinColors.textPrimary,
+      return InkWell(
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
+          child: Row(
+            children: [
+              DalinCircleIcon(icon: icon, size: 48, iconSize: 22),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: DalinColors.textSecondary,
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        color: t.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Switch(value: value, onChanged: onChanged),
-          ],
+              const SizedBox(width: 10),
+              DalinPillSwitch(value: value, onChanged: onChanged),
+            ],
+          ),
         ),
       );
     }
 
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 32),
       children: [
-        Text(
-          ar ? 'الإعدادات' : 'Settings',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 26,
-            color: DalinColors.textPrimary,
+        // ---- Header with Gold Gear Circle Badge ----
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 4, 8),
+          child: Row(
+            children: [
+              DalinCircleIcon(
+                icon: LucideIcons.settings,
+                size: 58,
+                iconSize: 28,
+                backgroundColor: t.isDark
+                    ? AppPalette.darkSurfaceElevated
+                    : const Color(0xFFFEF3C7),
+                iconColor:
+                    t.isDark ? AppPalette.gold : const Color(0xFFB45309),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ar ? 'الإعدادات' : 'Settings',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 26,
+                        height: 1.15,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      ar
+                          ? 'خصص التطبيق والرحلة والنسخ الاحتياطي براحتك'
+                          : 'Customize your app, journey, and local backups',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: t.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          ar
-              ? 'خصص التطبيق والرحلة والنسخ الاحتياطي براحتك'
-              : 'Customize your app, journey, and local backups',
-          style: TextStyle(
-            fontSize: 13,
-            color: DalinColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 16),
 
         // ---- 1. Primary Sub-screens Hub ----
+        sectionLabel(ar ? 'المظهر والتخصيص' : 'Appearance & preferences'),
         Builder(
           builder: (context) {
             final themePrefs = context.watch<ThemePrefs>();
-            final t = AppTheme.tokens(context);
             final isDark = themePrefs.themeMode != ThemeMode.light;
-            return Container(
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: t.border),
-              ),
-              child: Column(
+            return settingsCard(
+              children: [
+                moduleSwitch(
+                  icon: isDark ? DalinIcons.darkMode : DalinIcons.lightMode,
+                  title: ar ? 'الوضع الداكن (Deep Teal)' : 'Deep Teal Dark mode',
+                  subtitle: ar
+                      ? (isDark
+                          ? 'أزرق بترولي داكن (#0A1A1F) وأخضر مريح للعين'
+                          : 'وضع فاتح بيج دافئ (#FAF7F2)')
+                      : (isDark
+                          ? 'Deep ocean teal (#0A1A1F) & soft green'
+                          : 'Warm beige light theme (#FAF7F2)'),
+                  value: isDark,
+                  onChanged: (v) => themePrefs.setThemeMode(
+                    v ? ThemeMode.dark : ThemeMode.light,
+                  ),
+                ),
+                insetDivider(),
+                menuRow(
+                  icon: DalinIcons.bell,
+                  title: ar ? 'الإشعارات والتذكيرات' : 'Notifications',
+                  subtitle: ar
+                      ? 'تذكير الماء، الوجبات، وقت النوم والإنجازات'
+                      : 'Water, meals, bedtime & achievements',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
+                  ),
+                ),
+                insetDivider(),
+                menuRow(
+                  icon: Icons.language_rounded,
+                  title: 'اللغة · Language',
+                  subtitle: ar
+                      ? 'العربية (RTL) / English'
+                      : 'Arabic (RTL) / English',
+                  badge: ar ? 'العربية' : 'English',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const LanguageScreen(),
+                    ),
+                  ),
+                ),
+                insetDivider(),
+                menuRow(
+                  icon: DalinIcons.shopping,
+                  title: ar ? 'بياناتك' : 'Your data',
+                  subtitle: ar
+                      ? 'نسخ احتياطي محلي، تصدير JSON/CSV واستعادة'
+                      : 'Local backup, JSON/CSV export & restore',
+                  badge: ar ? 'محلي' : 'Local',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const DataBackupScreen(),
+                    ),
+                  ),
+                ),
+                insetDivider(),
+                menuRow(
+                  icon: DalinIcons.sync,
+                  title: ar ? 'مزامنة الصحة' : 'Health sync',
+                  subtitle: ar
+                      ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
+                      : 'Steps, sleep & weight · Samsung Health & Google Fit',
+                  statusLabel: state.healthConnectAutoSync
+                      ? (ar ? 'متصل' : 'Connected')
+                      : null,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const HealthConnectScreen(),
+                    ),
+                  ),
+                ),
+                insetDivider(),
+                menuRow(
+                  icon: Icons.edit_outlined,
+                  title: ar ? 'رحلتك والأهداف' : 'Journeys & goals',
+                  subtitle: ar
+                      ? '${journey.name} · الهدف ${formatWeight(journey.targetWeight)} كجم (${state.journeys.length} رحلة)'
+                      : '${journey.name} · Goal ${formatWeight(journey.targetWeight)} kg (${state.journeys.length})',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const JourneysManagerScreen(),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+
+        // ---- 2. Optional Health Tracking Modules ----
+        sectionLabel(
+          ar ? 'المتابعة الصحية الإضافية (اختيارية)' : 'Optional health trackers',
+        ),
+        settingsCard(
+          children: [
+            moduleSwitch(
+              icon: LucideIcons.moon,
+              title: ar ? 'متابعة النوم' : 'Sleep tracking',
+              subtitle: ar
+                  ? 'تظهر في الرئيسية لمتابعة آخر 7 ليالي'
+                  : 'Shows on Home for last 7 nights',
+              value: modules.sleepEnabled,
+              onChanged: (v) => state.setHealthModule(sleepEnabled: v),
+            ),
+            insetDivider(),
+            moduleSwitch(
+              icon: LucideIcons.heartPulse,
+              title: ar ? 'ضغط الدم' : 'Blood pressure',
+              subtitle: ar
+                  ? 'متابعة بس، مش تشخيص — تظهر في التقدم'
+                  : 'Tracking only, not diagnosis — in Progress',
+              value: modules.bloodPressureEnabled,
+              onChanged: (v) =>
+                  state.setHealthModule(bloodPressureEnabled: v),
+            ),
+            insetDivider(),
+            moduleSwitch(
+              icon: LucideIcons.clock,
+              title: ar ? 'الصيام المتقطع' : 'Intermittent fasting',
+              subtitle: ar
+                  ? 'مؤقّت 16:8 / 14:10 / 18:6 يظهر في الرئيسية'
+                  : '16:8 / 14:10 / 18:6 timer on Home',
+              value: modules.fastingEnabled,
+              onChanged: (v) => state.setHealthModule(fastingEnabled: v),
+            ),
+            insetDivider(),
+            moduleSwitch(
+              icon: LucideIcons.droplet,
+              title: ar ? 'سكر الدم' : 'Blood sugar',
+              subtitle: ar
+                  ? 'صايم وبعد الأكل — تظهر في التقدم'
+                  : 'Fasting & post-meal — in Progress',
+              value: modules.bloodSugarEnabled,
+              onChanged: (v) => state.setHealthModule(bloodSugarEnabled: v),
+            ),
+          ],
+        ),
+
+        // ---- 2b. Biometric Privacy Lock ----
+        sectionLabel(ar ? 'الخصوصية والحساب' : 'Privacy & account'),
+        const LockSection(),
+        const SizedBox(height: 14),
+
+        // ---- 3. Optional Google Account Card ----
+        const _GoogleAccountCard(),
+
+        // ---- 4. About Dalin ----
+        sectionLabel(ar ? 'عن دالين' : 'About Dalin'),
+        settingsCard(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              child: Row(
                 children: [
-                  moduleSwitch(
-                    icon: isDark ? DalinIcons.darkMode : DalinIcons.lightMode,
-                    title: ar ? 'الوضع الداكن AMOLED' : 'AMOLED Dark mode',
-                    subtitle: ar
-                        ? (isDark
-                            ? 'أسود نقي (#000000) موفّر للبطارية'
-                            : 'وضع فاتح دافئ (#FAF6F0)')
-                        : (isDark
-                            ? 'Pure black (#000000) for AMOLED screens'
-                            : 'Warm cream light theme (#FAF6F0)'),
-                    value: isDark,
-                    onChanged: (v) => themePrefs.setThemeMode(
-                      v ? ThemeMode.dark : ThemeMode.light,
-                    ),
-                  ),
-                  Divider(height: 1, color: t.border),
-                  menuRow(
-                    icon: DalinIcons.bell,
-                    title: ar ? 'الإشعارات' : 'Notifications',
-                    subtitle: ar
-                        ? 'تذكير الماء، الوجبات، وقت النوم والإنجازات'
-                        : 'Water, meals, bedtime & achievements',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const NotificationsScreen(),
+                  ClipOval(
+                    child: Image.asset(
+                      'assets/images/dalin_logo.jpg',
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const DalinCircleIcon(
+                        icon: LucideIcons.dumbbell,
+                        size: 48,
                       ),
                     ),
                   ),
-                  Divider(height: 1, color: t.border),
-                  menuRow(
-                    icon: DalinIcons.user,
-                    title: 'اللغة · Language',
-                    subtitle: ar
-                        ? 'العربية (RTL) / English'
-                        : 'Arabic (RTL) / English',
-                    badge: ar ? 'العربية' : 'English',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const LanguageScreen(),
-                      ),
-                    ),
-                  ),
-                  Divider(height: 1, color: t.border),
-                  menuRow(
-                    icon: DalinIcons.shopping,
-                    title: ar ? 'بياناتك' : 'Your data',
-                    subtitle: ar
-                        ? 'نسخ احتياطي محلي، تصدير JSON/CSV واستعادة'
-                        : 'Local backup, JSON/CSV export & restore',
-                    badge: ar ? 'محلي' : 'Local',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const DataBackupScreen(),
-                      ),
-                    ),
-                  ),
-                  Divider(height: 1, color: t.border),
-                  menuRow(
-                    icon: DalinIcons.sync,
-                    title: ar ? 'مزامنة الصحة' : 'Health sync',
-                    subtitle: ar
-                        ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
-                        : 'Steps, sleep & weight · Samsung Health & Google Fit',
-                    badge: state.healthConnectAutoSync
-                        ? (ar ? 'متصل' : 'Synced')
-                        : null,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const HealthConnectScreen(),
-                      ),
-                    ),
-                  ),
-                  Divider(height: 1, color: t.border),
-                  menuRow(
-                    icon: DalinIcons.target,
-                    title: ar ? 'رحلتك والأهداف' : 'Journeys & goals',
-                    subtitle: ar
-                        ? '${journey.name} · الهدف ${formatWeight(journey.targetWeight)} كجم (${state.journeys.length} رحلة)'
-                        : '${journey.name} · Goal ${formatWeight(journey.targetWeight)} kg (${state.journeys.length})',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const JourneysManagerScreen(),
-                      ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ar ? 'دالين — Dalin' : 'Dalin',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: t.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          ar
+                              ? 'رفيق رحلة الوزن والتغذية الاقتصادية. بياناتك كلها محفوظة على جهازك ببساطة وخصوصية.'
+                              : 'Your calm weight & budget nutrition companion. Your data stays private on your device.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: t.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-
-        // ---- 2. Optional Health Tracking Modules ----
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-          child: Text(
-            ar ? 'المتابعة الصحية الإضافية (اختيارية)' : 'Optional health trackers',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: DalinColors.textPrimary,
             ),
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            children: [
-              moduleSwitch(
-                icon: LucideIcons.moon,
-                title: ar ? 'متابعة النوم' : 'Sleep tracking',
-                subtitle: ar
-                    ? 'تظهر في الرئيسية لمتابعة آخر 7 ليالي'
-                    : 'Shows on Home for last 7 nights',
-                value: modules.sleepEnabled,
-                onChanged: (v) => state.setHealthModule(sleepEnabled: v),
-              ),
-              Divider(height: 1, color: DalinColors.border),
-              moduleSwitch(
-                icon: LucideIcons.heartPulse,
-                title: ar ? 'ضغط الدم' : 'Blood pressure',
-                subtitle: ar
-                    ? 'متابعة بس، مش تشخيص — تظهر في التقدم'
-                    : 'Tracking only, not diagnosis — in Progress',
-                value: modules.bloodPressureEnabled,
-                onChanged: (v) =>
-                    state.setHealthModule(bloodPressureEnabled: v),
-              ),
-              Divider(height: 1, color: DalinColors.border),
-              moduleSwitch(
-                icon: LucideIcons.clock,
-                title: ar ? 'الصيام المتقطع' : 'Intermittent fasting',
-                subtitle: ar
-                    ? 'مؤقّت 16:8 / 14:10 / 18:6 يظهر في الرئيسية'
-                    : '16:8 / 14:10 / 18:6 timer on Home',
-                value: modules.fastingEnabled,
-                onChanged: (v) => state.setHealthModule(fastingEnabled: v),
-              ),
-              Divider(height: 1, color: DalinColors.border),
-              moduleSwitch(
-                icon: LucideIcons.droplet,
-                title: ar ? 'سكر الدم' : 'Blood sugar',
-                subtitle: ar
-                    ? 'صايم وبعد الأكل — تظهر في التقدم'
-                    : 'Fasting & post-meal — in Progress',
-                value: modules.bloodSugarEnabled,
-                onChanged: (v) => state.setHealthModule(bloodSugarEnabled: v),
-              ),
-            ],
-          ),
-        ),
-
-        // ---- 2b. Biometric Privacy Lock ----
-        const LockSection(),
-        const SizedBox(height: 16),
-
-        // ---- 3. Optional Google Account Card ----
-        const _GoogleAccountCard(),
-        const SizedBox(height: 16),
-
-        // ---- 4. About Dalin ----
-        Container(
-          decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
-          ),
-          child: Column(
-            children: [
-              ListTile(
-                contentPadding:
-                    const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 6),
-                leading: ClipOval(
-                  child: Image.asset(
-                    'assets/images/dalin_logo.jpg',
-                    width: 42,
-                    height: 42,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      LucideIcons.dumbbell,
-                      color: DalinColors.lime,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  ar ? 'عن دالين' : 'About Dalin',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: DalinColors.textPrimary,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(
-                    ar
-                        ? 'دالين — رفيق رحلة الوزن والتغذية الاقتصادية. بياناتك كلها محفوظة على جهازك ببساطة وخصوصية.'
-                        : 'Dalin — your calm weight & budget nutrition companion. Your data stays private on your device.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: DalinColors.textSecondary,
-                    ),
+            insetDivider(),
+            menuRow(
+              icon: LucideIcons.footprints,
+              title: ar ? 'عرض شاشة البداية مرة تانية' : 'View welcome screen',
+              subtitle: ar
+                  ? 'افتح جولة الترحيب السريعة في أي وقت'
+                  : 'Reopen the quick welcome tour anytime',
+              trailingIcon: Icons.open_in_new_rounded,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (ctx) => WelcomeScreen(
+                    onFinished: () => Navigator.of(ctx).pop(),
                   ),
                 ),
               ),
-              Divider(height: 1, color: DalinColors.border),
-              ListTile(
-                contentPadding:
-                    const EdgeInsetsDirectional.fromSTEB(16, 2, 16, 2),
-                leading: Icon(
-                  LucideIcons.footprints,
-                  color: DalinColors.lime,
-                  size: 18,
-                ),
-                title: Text(
-                  ar ? 'عرض شاشة البداية مرة تانية' : 'View welcome screen',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: DalinColors.textPrimary,
-                  ),
-                ),
-                trailing: Icon(chevron, size: 18, color: DalinColors.textMuted),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (ctx) => WelcomeScreen(
-                      onFinished: () => Navigator.of(ctx).pop(),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
@@ -1080,12 +1118,16 @@ class _GoogleAccountCard extends StatelessWidget {
         final user = auth.user;
         final busy = auth.isBusy;
 
+        final t = AppTheme.tokens(context);
         return Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: DalinColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DalinColors.border),
+            color: t.surface,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: t.border,
+              width: t.isDark ? 1.5 : 1.0,
+            ),
           ),
           child: user == null
               ? Column(
@@ -1094,12 +1136,13 @@ class _GoogleAccountCard extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          width: 44,
-                          height: 44,
+                          width: 48,
+                          height: 48,
                           decoration: BoxDecoration(
-                            color: DalinColors.surfaceElevated,
+                            color: t.isDark
+                                ? AppPalette.darkSurfaceElevated
+                                : AppPalette.emeraldSoftLight,
                             shape: BoxShape.circle,
-                            border: Border.all(color: DalinColors.border),
                           ),
                           alignment: Alignment.center,
                           child: Text(
@@ -1107,11 +1150,11 @@ class _GoogleAccountCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: DalinColors.lime,
+                              color: t.emerald,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1121,9 +1164,9 @@ class _GoogleAccountCard extends StatelessWidget {
                                   Text(
                                     ar ? 'حساب جوجل' : 'Google account',
                                     style: TextStyle(
-                                      fontSize: 15,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: DalinColors.textPrimary,
+                                      color: t.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -1133,28 +1176,29 @@ class _GoogleAccountCard extends StatelessWidget {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: DalinColors.surfaceElevated,
+                                      color: t.surfaceElevated,
                                       borderRadius: BorderRadius.circular(99),
                                     ),
                                     child: Text(
                                       ar ? 'اختياري' : 'Optional',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: DalinColors.textSecondary,
+                                        fontWeight: FontWeight.w600,
+                                        color: t.textSecondary,
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 3),
                               Text(
                                 ar
                                     ? 'بياناتك شغالة محلياً من غير حساب — وتقدر تربط جوجل لصورتك واسمك بس'
                                     : 'Your data stays local — link Google only if you want your photo & name',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 13,
                                   height: 1.4,
-                                  color: DalinColors.textSecondary,
+                                  color: t.textSecondary,
                                 ),
                               ),
                             ],
@@ -1162,7 +1206,7 @@ class _GoogleAccountCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     OutlinedButton(
                       onPressed: busy
                           ? null
@@ -1191,7 +1235,7 @@ class _GoogleAccountCard extends StatelessWidget {
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: DalinColors.lime,
+                                color: t.emerald,
                               ),
                             )
                           : Row(
@@ -1200,7 +1244,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                 Icon(
                                   LucideIcons.logIn,
                                   size: 17,
-                                  color: DalinColors.lime,
+                                  color: t.emerald,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
@@ -1222,9 +1266,9 @@ class _GoogleAccountCard extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: DalinColors.surfaceElevated,
+                            color: t.surfaceElevated,
                             shape: BoxShape.circle,
-                            border: Border.all(color: DalinColors.border),
+                            border: Border.all(color: t.border),
                           ),
                           clipBehavior: Clip.antiAlias,
                           alignment: Alignment.center,
@@ -1244,7 +1288,7 @@ class _GoogleAccountCard extends StatelessWidget {
                                             .first
                                         : 'G',
                                     style: TextStyle(
-                                      color: DalinColors.lime,
+                                      color: t.emerald,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -1258,54 +1302,28 @@ class _GoogleAccountCard extends StatelessWidget {
                                           .first
                                       : 'G',
                                   style: TextStyle(
-                                    color: DalinColors.lime,
+                                    color: t.emerald,
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      user.displayName?.trim().isNotEmpty ==
-                                              true
-                                          ? user.displayName!.trim()
-                                          : (ar ? 'حساب جوجل' : 'Google user'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: DalinColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: DalinColors.limeSoft,
-                                      borderRadius: BorderRadius.circular(99),
-                                    ),
-                                    child: Text(
-                                      ar ? 'متصل' : 'Connected',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: DalinColors.lime,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                user.displayName?.trim().isNotEmpty == true
+                                    ? user.displayName!.trim()
+                                    : (ar ? 'حساب جوجل' : 'Google user'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.textPrimary,
+                                ),
                               ),
                               if (user.email != null &&
                                   user.email!.isNotEmpty) ...[
@@ -1316,10 +1334,14 @@ class _GoogleAccountCard extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: DalinColors.textSecondary,
+                                    color: t.textSecondary,
                                   ),
                                 ),
                               ],
+                              const SizedBox(height: 6),
+                              DalinStatusDot(
+                                label: ar ? 'متصل' : 'Connected',
+                              ),
                             ],
                           ),
                         ),
