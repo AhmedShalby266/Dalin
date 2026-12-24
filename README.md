@@ -1,109 +1,107 @@
-# Dalin — متابِع التغذية الاقتصادي
+# Dalin — دالين | متابِع التغذية والوزن الاقتصادي
 
-# Dalin — Economic Nutrition Tracker
+تطبيق Flutter مفتوح الهيكلة لتتبع التغذية اليومية، حساب السعرات والماكروز بالجرام (بقاعدة أطعمة مصرية مدمجة بدون إنترنت)، الصيام المتقطع، ومزامنة الخطوات والنوم والوزن عبر Android Health Connect.
 
-> **ملاحظة مهمة / Important note:** تم إنشاء هذا المشروع كمصدر كامل جاهز للبناء، لكن **لم يتم بناء APK هنا** لأن Flutter غير مثبّت في هذه البيئة، ولم يتم تشغيل `flutter analyze` أو `flutter build apk` هنا.
-> This project was created as complete, build-ready source code, but **no APK was built here** because Flutter is not installed in this environment, and `flutter analyze` / `flutter build apk` were not run here. Install Flutter (3.19+) and follow the steps below.
+Dalin is a bilingual (Arabic RTL / English LTR) dark-mode Flutter nutrition, fasting, and weight-loss tracker with an offline Egyptian food database by the gram, body-fat & calorie calculator, and native Android Health Connect sync.
 
 ---
 
-## ما هذا التطبيق؟ / What is this app?
+## الميزات الأساسية / Core Features
 
-تطبيق دالين لتتبع التغذية الاقتصادية وخسارة الوزن — نفس بيانات وميزات تطبيق الويب الحالي، أُعيد بناؤه بـ Flutter ليشتغل كتطبيق موبايل حقيقي ويطلع منه APK.
+- **قاعدة أطعمة مصرية بالجرام (`lib/features/food_db/`):** 59 صنف مصري شائع بقيم دقيقة لكل 100 جم + حصص منزلية مصرية جاهزة (رغيف بلدي 90 جم، قرص طعمية 30 جم، طبق كشري 300 جم، جبن قريش 100 جم، صدور فراخ، كبدة، ملوخية، محشي...) مع بحث عربي مرن (توحيد أ/إ/آ والـ ة/ه والتشكيل) + بحث اختياري أونلاين في **Open Food Facts** لمنتجات السوبرماركت، وتوزيع الوجبات على (فطار / غداء / عشاء / سناك) مع حساب السعرات والبروتين والكارب والدهون لحظياً.
+- **حاسبة السعرات والدهون ومدة النزول (`lib/logic/calculator_logic.dart`):** معادلة Mifflin-St Jeor للسعرات، معادلة US Navy لنسبة الدهون، حساب المدة المتوقعة للوصول للوزن المستهدف، ومقاييس المشي والخطوات.
+- **مزامنة Health Connect (Samsung Health / Google Fit):** قراءة الخطوات، المسافة الدقيقة بالكيلومتر، السعرات النشطة، النوم، والوزن مع معايرة تلقائية لطول الخطوة (`calibratedStrideMeters`) لتطابق النسبة 1:1.
+- **الصيام المتقطع (`lib/screens/fasting_screen.dart`):** مؤقت حي (14:10 / 16:8 / 18:6 / 20:4) وسجل جلسات الصيام المكتملة.
+- **وجبات اقتصادية + وصفات سريعة + قائمة تسوق (`lib/screens/meals_screen.dart`):** خطة وجبات يومية ببدائل اقتصادية، تسجيل الوصفات بضغطة واحدة، وعدّاد الحصص.
+- **متابعة أسبوعية وإنجازات (`lib/screens/progress_screen.dart`):** رسم بياني للوزن وخط الهدف، رسم بياني لخطوات آخر 7 أيام، وإنجازات محسوبة تلقائياً من الالتزام والسلسلة.
+- **خصوصية كاملة ومحلي 100%:** حفظ فوري على الجهاز + نسخ احتياطي واسترجاع كامل بملف JSON، بالإضافة لويدجت شاشة رئيسية لأندرويد وقفل بصمة اختياري.
 
-Dalin is a budget nutrition and weight-loss tracker — the same data and features as the current web app, rebuilt in Flutter so it runs as a real mobile app and can be built into an APK.
+---
 
-**البيانات الأصلية / Original data:**
-- رحلة أحمد: 104 كجم (2026-07-15) ← 94.5 (2026-09-01) ← 83 (2026-11-01) ← 83 (2026-11-29)، الهدف 76 كجم، خسارة 21 كجم، محيط الخصر 112 / 103 / 93 / 93 سم.
-- Ahmed's journey: 104 kg (2026-07-15) → 94.5 (2026-09-01) → 83 (2026-11-01) → 83 (2026-11-29), target 76 kg, lost 21 kg, waist 112 / 103 / 93 / 93 cm.
-- الاحتياج اليومي: بروتين 91–116 جم، دهون طبيعية 37–54 جم، كارب طبيعي 150–200 جم (حسب الوزن والنشاط).
-- Daily needs: protein 91–116 g, natural fat 37–54 g, natural carbs 150–200 g (by weight and activity).
+## هيكل المجلدات / Project Structure (Feature-First + Clean Layers)
 
-## الميزات / Features
-
-- **رحلات متعددة (Multi-journey):** كل شخص له رحلة مستقلة (الاسم، وزن وتاريخ البداية، الهدف، النشاط) بقياسات وسجلات يومية منفصلة. بدء رحلة جديدة **لا يمسح** أي رحلة أخرى. يمكن إنهاء رحلة وإعادة فتحها وحذفها، والتنقل بين الرحلات من الشريط العلوي.
-  **Multi-journey:** each person has an independent journey (name, start weight/date, target, activity) with separate weigh-ins and daily logs. Starting a new journey **never deletes** another one. Journeys can be finished, reopened and deleted, and switched from the top bar.
-- **اليومي (Today):** حلقة تقدم الرحلة، الاحتياج اليومي، عدّاد الحصص (بروتين/كارب/دهون)، الوجبات الأربع مع 13 بديلاً وزر "بديل" وعلامة "تم"، أكواب الماء (8)، العادات الثلاث، ونسبة الالتزام بنفس معادلة الملف الأصلي (وجبات 50% + عادات 35% + ماء 15%).
-  **Today:** journey progress ring, daily needs, portion counters, the 4 daily meals with 13 alternatives plus "Alternative" and done-check, 8 water cups, the 3 habits, and the compliance % using the original formula (meals 50% + habits 35% + water 15%).
-- **المتابعة (Progress):** تسجيل وزن/خصر/طاقة/ملاحظات، رسم بياني للوزن مع خط الهدف، وسجل القياسات.
-  **Progress:** log weight/waist/energy/notes, a weight chart with the target line, and the measurement history.
-- **البدائل (Guide):** دليل البدائل الاقتصادية التسعة مع فلاتر (بروتين / كارب / دهون).
-  **Guide:** the 9 economic alternatives with protein / carb / fat filters.
-- **الإعدادات (Settings):** تعديل الهدف والنشاط، إدارة كل الرحلات، بدء رحلة جديدة، تصدير JSON وCSV، استيراد نسخة JSON احتياطية، إعادة ضبط الرحلة.
-  **Settings:** edit target and activity, manage all journeys, start a new journey, export JSON and CSV, import a JSON backup, reset a journey.
-- **لغتان (Bilingual):** عربي / English مع زر تبديل في الشريط العلوي، والاختيار محفوظ. الاتجاه RTL/LTR يتبدل تلقائياً.
-  **Bilingual:** Arabic / English with a toggle in the top bar; the choice is saved. RTL/LTR direction switches automatically.
-- **الحفظ محلياً:** كل البيانات محفوظة على الجهاز بـ `shared_preferences` (JSON) — لا حاجة لإنترنت أو حساب.
-  **Local storage:** all data is saved on the device with `shared_preferences` (JSON) — no internet or account needed.
-- **شعار دالين:** صورة الشعار في `assets/images/dalin_logo.jpg` وتُستخدم كأيقونة تشغيل مولّدة في `android/app/src/main/res/mipmap-*`.
-  **Dalin logo:** the logo image is in `assets/images/dalin_logo.jpg` and was also used to generate the Android launcher icons in `android/app/src/main/res/mipmap-*`.
-
-## بنية المشروع / Project structure
-
-```
-dalin/
+```text
+Dalin/
 ├── lib/
-│   ├── main.dart                 # نقطة الدخول / App entry point
-│   ├── logic.dart                # حسابات نقية: ماكروز، التزام، تقدم (بدون Flutter)
-│   ├── models.dart               # Journey / WeightEntry / DailyLog (JSON)
-│   ├── l10n/app_strings.dart     # كل النصوص عربي + إنجليزي
-│   ├── data/seed_data.dart       # الوجبات الـ13 بديلاً + دليل البدائل + رحلة أحمد
-│   ├── state/app_state.dart      # الحالة + الحفظ (ChangeNotifier + SharedPreferences)
-│   ├── widgets/widgets.dart      # حلقة التقدم، عدّاد الحصص، أكواب الماء، بطاقات الوجبات
-│   └── screens/                  # home / daily / progress / guide / settings
-├── test/app_logic_test.dart      # اختبارات وحدة للحسابات
-├── assets/images/dalin_logo.jpg  # شعار دالين
-├── android/                      # إعدادات أندرويد (applicationId: com.dalin.nutrition)
-└── ios/Runner/                   # ملفات iOS أساسية (AppDelegate + Info.plist)
+│   ├── main.dart                                # نقطة الدخول وتجهيز الثيم الداكن (Dark/Lime)
+│   ├── models.dart                              # موديلات البيانات (Journey, DailyLog, CustomMealEntry, Fasting...)
+│   ├── logic.dart                               # حسابات نقية: الماكروز، الالتزام، السلسلة، الصيام، ملخص 7 أيام
+│   ├── logic/
+│   │   └── calculator_logic.dart                # حاسبة السعرات (Mifflin-St Jeor)، الدهون (US Navy)، والخطوات
+│   ├── features/
+│   │   └── food_db/                             # وحدة قاعدة الأطعمة المصرية بالجرام (Feature-first)
+│   │       ├── domain/food_item.dart            # نماذج الطعام وحاسبة الجرام والبحث العربي المرن
+│   │       ├── data/egyptian_foods_data.dart    # قاعدة بيانات 59 صنف مصري بالجرام (Offline)
+│   │       ├── data/open_food_facts_client.dart # بحث اختياري أونلاين في Open Food Facts v2
+│   │       └── presentation/food_search_screen.dart # شاشة البحث وحاسبة الجرام والوجبات
+│   ├── data/seed_data.dart                      # بدائل الوجبات الاقتصادية والوصفات السريعة
+│   ├── state/app_state.dart                     # إدارة الحالة المركزية (ChangeNotifier + SharedPreferences JSON)
+│   ├── services/                                # Health Connect bridge, Reminders, Backup, Auth, Lock
+│   ├── widgets/                                 # مكونات واجهة دالين القابلة لإعادة الاستخدام
+│   └── screens/                                 # الشاشات: اليوم، الوجبات، المتابعة، الصيام، النوم، الإعدادات...
+├── test/
+│   ├── app_logic_test.dart                      # اختبارات حسابات الماكروز والالتزام والرحلة
+│   ├── calculator_logic_test.dart               # اختبارات حاسبة السعرات والدهون ومدة النزول
+│   └── food_db_test.dart                        # اختبارات قاعدة الأطعمة المصرية وحاسبة الجرام والواجهة
+└── android/                                     # كود Kotlin أصلي لـ Health Connect وويدجت الشاشة الرئيسية
 ```
 
-## التشغيل / Run
+---
 
+## التشغيل وبناء APK خطوة بخطوة / Run & Build APK
+
+### المتطلبات
+- Flutter SDK `3.19+` وDart `3.3+`
+- Android SDK (لتشغيل التطبيق أو بناء APK — `minSdkVersion 26` لدعم Health Connect)
+
+### 1. تثبيت الحزم وتشغيل التطبيق
 ```bash
-# 1) ثبّت Flutter 3.19+ من https://flutter.dev
-#    Install Flutter 3.19+ from https://flutter.dev
-flutter doctor
-
-# 2) من داخل مجلد المشروع / from inside the project folder
-cd dalin
+git clone https://github.com/AhmedShalby266/Dalin.git
+cd Dalin
 flutter pub get
-
-# 3) شغّل على جهاز أو محاكي / run on a device or emulator
 flutter run
+```
 
-# 4) اختبارات الوحدة / unit tests
+### 2. تشغيل اختبارات الوحدة والواجهات (Unit & Widget Tests)
+```bash
 flutter test
 ```
 
-## بناء APK / Build the APK
-
+### 3. بناء ملف APK للأندرويد
 ```bash
-cd dalin
+# APK واحد لكل الأجهزة
 flutter build apk --release
-# الملف الناتج / output file:
+# المسار الناتج:
 # build/app/outputs/flutter-apk/app-release.apk
-```
 
-لتقسيم الحجم حسب المعمارية (أصغر لكل جهاز):
-For smaller per-device APKs:
-
-```bash
+# أو ملفات APK أصغر مقسّمة حسب المعمارية
 flutter build apk --release --split-per-abi
 ```
 
-**ملاحظة عن التوقيع / Signing note:** إصدار الـ release الحالي موقّع بمفتاح الـ debug افتراضياً (مكتوب في `android/app/build.gradle`)، وهو كافٍ للتثبيت المباشر على جهازك. للنشر على Google Play، أنشئ مفتاح توقيع خاص بك واستبدل `signingConfig = signingConfigs.debug` بإعداد التوقيع الخاص بك.
-The current release build is signed with the debug key by default (see `android/app/build.gradle`), which is enough to install directly on your device. For Google Play, create your own signing key and replace the debug signing config.
+---
 
-## iOS
+## التصميم ونظام الألوان / Design System (`lib/theme/app_theme.dart`)
 
-مجلد `ios/` فيه الملفات الأساسية فقط (AppDelegate + Info.plist). لبناء نسخة iOS كاملة على جهاز Mac، شغّل `flutter create .` داخل مجلد المشروع لإعادة توليد ملفات منصة iOS كاملة، ثم `flutter build ipa`.
-The `ios/` folder contains only the essential files (AppDelegate + Info.plist). To build a full iOS version on a Mac, run `flutter create .` inside the project folder to regenerate the complete iOS platform files, then `flutter build ipa`.
+| الدور / Role | الوضع الداكن AMOLED Dark | الوضع الفاتح الدافئ Warm Light | الاستخدام |
+| :--- | :---: | :---: | :--- |
+| **الأساسي (Sunset Coral-Orange)** | `#FF7A45` | `#FF6B35` | حلقة السعرات، الأزرار الأساسية، الطاقة |
+| **الأخضر الزمردي (Vibrant Emerald)** | `#22C58B` | `#10B981` | البروتين، تحقيق الأهداف، الماء والصحة |
+| **العنبري الدافئ (Warm Amber)** | `#F59E0B` | `#F59E0B` | الكربوهيدرات الطبيعية والسلاسل |
+| **الخلفية (Background)** | `#000000` (أسود نقي AMOLED) | `#FAF6F0` (بيج/كريمي دافئ) | راحة العين وتوفير بطارية شاشات OLED |
+| **البطاقات (Surface)** | `#0E100F` / حدود `#242926` | `#FFFFFF` / حدود `#E6DDD0` | مساحات واسعة وبطاقات بزوايا ناعمة `20-24px` |
 
-## التقنيات / Tech
+- **أيقونات موحّدة:** مكتبة واحدة فقط (`lucide_icons_flutter`) عبر السجل الموحّد `DalinIcons` في `lib/theme/app_theme.dart`.
+- **حركات سلسة:** حركة دائرية ناعمة لحلقة السعرات وأشرطة الماكروز (`AnimatedCalorieRingCard`) وانتقالات شاشة هادئة (`Fade + Slide`).
 
-- **Flutter + Dart** — كود واحد لأندرويد وiOS / one codebase for Android and iOS
-- **ChangeNotifier** (بدون مكتبات إدارة حالة خارجية) — إدارة حالة بسيطة ومدمجة
-  **ChangeNotifier** (no external state-management packages) — simple built-in state management
-- **shared_preferences** — الحفظ المحلي / local persistence
-- **fl_chart** — الرسم البياني للوزن / weight chart
-- **share_plus + file_picker** — التصدير والاستيراد / export and import
+---
+
+## الإلهام مفتوح المصدر والتراخيص / Open-Source Inspirations
+
+تم كتابة كامل كود دالين من الصفر بدون نسخ حرفي لأي مشروع آخر، مع الاستلهام المعماري والتصميمي من المشاريع مفتوحة المصدر التالية:
+
+- **[InFit (`Premkumar2910A/infit`)](https://github.com/Premkumar2910A/infit)** — إلهام تصميمي للوضع الداكن النقي AMOLED والألوان الدافئة المتوازنة (بدون نسخ كود).
+- **[Calories App (`NotVNT/Calories-App`)](https://github.com/NotVNT/Calories-App)** (MIT License) — إلهام معماري لتكامل Health Connect وتنظيم المزايا النظيف.
+- **[FitBook (`brandonp2412/FitBook`)](https://github.com/brandonp2412/FitBook)** (MIT License) — فكرة الخصوصية الكاملة بدون حساب والتسجيل السريع للوجبات بالجرام محلياً.
+- **[Open Food Facts (`openfoodfacts/smooth-app`)](https://github.com/openfoodfacts/smooth-app)** (Apache-2.0 License) — التكامل الاختياري مع واجهة Open Food Facts v2 لمنتجات السوبرماركت.
+- **[CalorieGoal-App (`Cisco0xf/CalorieGoal-App`)](https://github.com/Cisco0xf/CalorieGoal-App)** (MIT License) — وضوح تتبع الهدف اليومي لحظياً.
+- **[OpenNutriTracker (`simonoppowa/OpenNutriTracker`)](https://github.com/simonoppowa/OpenNutriTracker)** و**[FoodTracker (`FoodTrackerPoliBa/FoodTracker`)](https://github.com/FoodTrackerPoliBa/FoodTracker)** (GPL-3.0 License — إلهام معماري وواجهات فقط بدون نسخ أي كود).

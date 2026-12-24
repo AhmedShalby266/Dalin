@@ -1,0 +1,167 @@
+name: Build Dalin iOS IPA
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - "lib/**"
+      - "pubspec.yaml"
+      - ".github/workflows/build_ios.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - ".github/workflows/build_ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: dalin-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-ios:
+    name: Build iOS Release IPA (Unsigned)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Scaffold Xcode project while preserving Dalin iOS config
+        id: scaffold
+        run: |
+          set -euo pipefail
+          # Backup our curated iOS files & icons
+          mkdir -p /tmp/dalin_ios_custom
+          cp ios/Podfile /tmp/dalin_ios_custom/Podfile
+          cp ios/Runner/Info.plist /tmp/dalin_ios_custom/Info.plist
+          cp ios/Runner/AppDelegate.swift /tmp/dalin_ios_custom/AppDelegate.swift
+          cp -R ios/Runner/Assets.xcassets /tmp/dalin_ios_custom/Assets.xcassets
+
+          # Generate a clean Apple/Xcode project in an isolated temp folder
+          rm -rf /tmp/dalin_ios_scaffold
+          flutter create --platforms=ios --org com.dalin --project-name dalin /tmp/dalin_ios_scaffold
+
+          # Replace ios/ with clean Xcode project + restore curated Dalin config & icons
+          rm -rf ios
+          cp -R /tmp/dalin_ios_scaffold/ios ./ios
+          cp /tmp/dalin_ios_custom/Podfile ios/Podfile
+          cp /tmp/dalin_ios_custom/Info.plist ios/Runner/Info.plist
+          cp /tmp/dalin_ios_custom/AppDelegate.swift ios/Runner/AppDelegate.swift
+          rm -rf ios/Runner/Assets.xcassets
+          cp -R /tmp/dalin_ios_custom/Assets.xcassets ios/Runner/Assets.xcassets
+
+          # Align Bundle ID with Android (com.dalin.nutrition) and enforce iOS 15.0 deployment target
+          python3 - <<'PY'
+          pbx_path = "ios/Runner.xcodeproj/project.pbxproj"
+          with open(pbx_path, "r", encoding="utf-8") as f:
+              pbx = f.read()
+          pbx = pbx.replace("com.dalin.dalin.RunnerTests", "com.dalin.nutrition.RunnerTests")
+          pbx = pbx.replace("com.dalin.dalin", "com.dalin.nutrition")
+          import re
+          pbx = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;", "IPHONEOS_DEPLOYMENT_TARGET = 15.0;", pbx)
+          with open(pbx_path, "w", encoding="utf-8") as f:
+              f.write(pbx)
+
+          sb_path = "ios/Runner/Base.lproj/LaunchScreen.storyboard"
+          with open(sb_path, "r", encoding="utf-8") as f:
+              sb = f.read()
+          # Replace pure white launch background with Dalin pale mint (#F0FDF4)
+          sb = sb.replace(
+              'red="1" green="1" blue="1" alpha="1"',
+              'red="0.9411764706" green="0.9921568627" blue="0.9568627451" alpha="1"',
+          )
+          with open(sb_path, "w", encoding="utf-8") as f:
+              f.write(sb)
+          print("Updated Xcode project.pbxproj and LaunchScreen.storyboard successfully.")
+          PY
+
+      - name: Install Flutter dependencies
+        run: |
+          set -o pipefail
+          flutter pub get 2>&1 | tee pubget_ios.log
+
+      - name: Install CocoaPods dependencies
+        run: |
+          set -o pipefail
+          cd ios
+          pod install --repo-update 2>&1 | tee ../pod_install.log
+
+      - name: Build iOS Release (unsigned)
+        id: build_ios
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign 2>&1 | tee ios_build.log
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf build/ios/ipa build/dalin-ios-unsigned.ipa
+          mkdir -p build/ios/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          (cd build/ios/ipa && zip -qry ../../dalin-ios-unsigned.ipa Payload)
+          ls -lh build/dalin-ios-unsigned.ipa
+
+      - name: Upload Dalin iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dalin-iOS-IPA
+          path: build/dalin-ios-unsigned.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish unsigned IPA to GitHub Releases
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          cp build/dalin-ios-unsigned.ipa dalin-ios-unsigned.ipa
+          TAG="latest-ios"
+          TITLE="Dalin iOS IPA (Unsigned — Latest)"
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          NOTES=$(printf 'أحدث نسخة iOS بصيغة `.ipa` غير موقّعة من تطبيق دالين (للتثبيت على الآيفون عبر AltStore / SideStore / Sideloadly أو إعادة التوقيع عبر Xcode).\n\n- **Bundle ID:** `com.dalin.nutrition`\n- **Minimum iOS:** `15.0`\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **Build:** %s/%s/actions/runs/%s\n' \
+            "$BRANCH" "${COMMIT_SHA:0:7}" "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}")
+
+          {
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dalin-ios-unsigned.ipa --clobber
+              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+            else
+              gh release create "$TAG" dalin-ios-unsigned.ipa \
+                --title "$TITLE" \
+                --notes "$NOTES" \
+                --target "$COMMIT_SHA" \
+                --prerelease
+            fi
+          } 2>&1 | tee ios_release.log
+
+      - name: Report iOS CI failure log on PR
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LOG_FILE="pubget_ios.log"
+          if [ -f pod_install.log ]; then LOG_FILE="pod_install.log"; fi
+          if [ -f ios_build.log ]; then LOG_FILE="ios_build.log"; fi
+          if [ -f ios_release.log ]; then LOG_FILE="ios_release.log"; fi
+          TAIL=$(tail -n 80 "$LOG_FILE" 2>/dev/null || echo "No iOS log file captured")
+          gh pr comment "${{ github.event.pull_request.number }}" --body "### iOS CI Failure Log (\`$LOG_FILE\`)
+          \`\`\`
+          $TAIL
+          \`\`\`"

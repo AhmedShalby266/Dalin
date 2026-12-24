@@ -5,9 +5,16 @@ import '../models.dart';
 
 /// One alternative for a meal.
 class MealOption {
-  const MealOption({required this.name, required this.macros});
+  const MealOption({
+    required this.name,
+    required this.macros,
+    required this.proteinGrams,
+    required this.calories,
+  });
   final Map<String, String> name;
   final Map<String, String> macros;
+  final int proteinGrams;
+  final int calories;
 
   String text(String lang) => name[lang] ?? name['ar']!;
   String macroText(String lang) => macros[lang] ?? macros['ar']!;
@@ -35,8 +42,8 @@ const List<MealTemplate> mealTemplates = [
   MealTemplate(
     id: 'preworkout',
     title: {
-      'ar': '1️⃣ بداية اليوم / قبل التمرين',
-      'en': '1️⃣ Start of the day / pre-workout',
+      'ar': 'بداية اليوم / قبل التمرين',
+      'en': 'Start of the day / pre-workout',
     },
     time: {
       'ar': 'صباحاً أو قبل النشاط بـ 45 دقيقة',
@@ -52,6 +59,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'كارب سريع طبيعي (~25 جم) لطاقة التمرين',
           'en': 'Fast natural carbs (~25 g) for workout energy',
         },
+        proteinGrams: 2,
+        calories: 110,
       ),
       MealOption(
         name: {
@@ -62,6 +71,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'كارب طبيعي + فيتامين C ومنعش اقتصادي',
           'en': 'Natural carbs + vitamin C, refreshing and cheap',
         },
+        proteinGrams: 2,
+        calories: 95,
       ),
       MealOption(
         name: {
@@ -72,14 +83,16 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'طاقة سريعة وممتازة قبل المجهود البدني',
           'en': 'Quick energy, excellent before physical effort',
         },
+        proteinGrams: 2,
+        calories: 120,
       ),
     ],
   ),
   MealTemplate(
     id: 'breakfast',
     title: {
-      'ar': '2️⃣ وجبة الفطور (مشبعة واقتصادية)',
-      'en': '2️⃣ Breakfast (filling and budget-friendly)',
+      'ar': 'وجبة الفطور (مشبعة واقتصادية)',
+      'en': 'Breakfast (filling and budget-friendly)',
     },
     time: {
       'ar': 'بعد التمرين أو صباحاً',
@@ -97,6 +110,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~28 جم | دهون طبيعية | كارب مشبع',
           'en': 'Protein ~28 g | natural fats | filling carbs',
         },
+        proteinGrams: 28,
+        calories: 470,
       ),
       MealOption(
         name: {
@@ -109,6 +124,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~32 جم | كالسيوم عالي | تكلفة منخفضة',
           'en': 'Protein ~32 g | high calcium | low cost',
         },
+        proteinGrams: 32,
+        calories: 430,
       ),
       MealOption(
         name: {
@@ -121,14 +138,16 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~26 جم | وجبة متكاملة وسريعة',
           'en': 'Protein ~26 g | a complete, quick meal',
         },
+        proteinGrams: 26,
+        calories: 450,
       ),
     ],
   ),
   MealTemplate(
     id: 'lunch',
     title: {
-      'ar': '3️⃣ وجبة الغداء (الوجبة الرئيسية)',
-      'en': '3️⃣ Lunch (the main meal)',
+      'ar': 'وجبة الغداء (الوجبة الرئيسية)',
+      'en': 'Lunch (the main meal)',
     },
     time: {
       'ar': 'منتصف اليوم',
@@ -146,6 +165,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~45-55 جم | كارب ~50 جم',
           'en': 'Protein ~45–55 g | carbs ~50 g',
         },
+        proteinGrams: 48,
+        calories: 620,
       ),
       MealOption(
         name: {
@@ -158,6 +179,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~42 جم | غنية بالحديد وفيتامين B12 واقتصادية',
           'en': 'Protein ~42 g | rich in iron and vitamin B12, budget-friendly',
         },
+        proteinGrams: 42,
+        calories: 560,
       ),
       MealOption(
         name: {
@@ -170,6 +193,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~45 جم | أوميجا 3 ودهون صحية',
           'en': 'Protein ~45 g | omega-3 and healthy fats',
         },
+        proteinGrams: 45,
+        calories: 590,
       ),
       MealOption(
         name: {
@@ -181,14 +206,16 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين ~30 جم | ألياف عالية وتكلفة بسيطة جداً',
           'en': 'Protein ~30 g | high fibre and very low cost',
         },
+        proteinGrams: 30,
+        calories: 540,
       ),
     ],
   ),
   MealTemplate(
     id: 'dinner',
     title: {
-      'ar': '4️⃣ وجبة العشاء (خفيفة ومغذية)',
-      'en': '4️⃣ Dinner (light and nutritious)',
+      'ar': 'وجبة العشاء (خفيفة ومغذية)',
+      'en': 'Dinner (light and nutritious)',
     },
     time: {
       'ar': 'مساءً قبل النوم بـ 2-3 ساعات',
@@ -205,6 +232,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'كارب طبيعي مريح للمعدة + دهون طبيعية للشبع',
           'en': 'Natural carbs, gentle on the stomach + natural fats for fullness',
         },
+        proteinGrams: 5,
+        calories: 260,
       ),
       MealOption(
         name: {
@@ -215,6 +244,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'بروتين بطيء الامتصاص (~22 جم) مناسب لليل',
           'en': 'Slow-digesting protein (~22 g), good for the night',
         },
+        proteinGrams: 22,
+        calories: 250,
       ),
       MealOption(
         name: {
@@ -226,6 +257,8 @@ const List<MealTemplate> mealTemplates = [
           'ar': 'خفيف، اقتصادي، ويمنع جوع آخر الليل',
           'en': 'Light, cheap, and prevents late-night hunger',
         },
+        proteinGrams: 14,
+        calories: 230,
       ),
     ],
   ),
@@ -396,3 +429,252 @@ Journey defaultAhmedJourney() => Journey(
         ),
       ],
     );
+
+/// High-protein, quick, budget-friendly recipe for the Quick Recipes screen.
+class QuickRecipe {
+  const QuickRecipe({
+    required this.id,
+    required this.iconKey,
+    required this.title,
+    required this.minutes,
+    required this.calories,
+    required this.proteinGrams,
+    required this.ingredients,
+    required this.steps,
+  });
+
+  final String id;
+
+  /// 'chef' | 'salad' | 'egg' | 'apple' | 'utensils'
+  final String iconKey;
+  final Map<String, String> title;
+  final int minutes;
+  final int calories;
+  final int proteinGrams;
+  final Map<String, List<String>> ingredients;
+  final Map<String, List<String>> steps;
+
+  String titleText(String lang) => title[lang] ?? title['ar']!;
+  List<String> ingredientsList(String lang) =>
+      ingredients[lang] ?? ingredients['ar']!;
+  List<String> stepsList(String lang) => steps[lang] ?? steps['ar']!;
+}
+
+const List<QuickRecipe> quickRecipes = [
+  QuickRecipe(
+    id: 'grilled_chicken',
+    iconKey: 'chef',
+    title: {
+      'ar': 'فراخ مشوية وخضار',
+      'en': 'Grilled chicken & veggies',
+    },
+    minutes: 25,
+    calories: 480,
+    proteinGrams: 42,
+    ingredients: {
+      'ar': [
+        '200 جم صدور فراخ',
+        '1 ملعقة صغيرة زيت زيتون أو سمن بلدي',
+        'خضار سوتيه (كوسة، جزر، فلفل ألوان)',
+        'ملح، فلفل أسود، بابريكا، ليمون',
+      ],
+      'en': [
+        '200 g chicken breast',
+        '1 tsp olive oil or baladi ghee',
+        'Mixed veggies (zucchini, carrot, bell pepper)',
+        'Salt, black pepper, paprika, lemon',
+      ],
+    },
+    steps: {
+      'ar': [
+        'تبّل صدور الفراخ بالملح والفلفل والبابريكا والليمون لمدة 10 دقايق.',
+        'اشويها على جريل أو طاسة سخنة 5 دقايق على كل وش.',
+        'شوّح الخضار في نفس الطاسة دقيقتين وقدّمها سخنة.',
+      ],
+      'en': [
+        'Season chicken breast with salt, pepper, paprika, and lemon for 10 min.',
+        'Grill or pan-sear 5 minutes per side until cooked through.',
+        'Sauté veggies in the same pan for 2–3 minutes and serve warm.',
+      ],
+    },
+  ),
+  QuickRecipe(
+    id: 'tuna_salad',
+    iconKey: 'salad',
+    title: {
+      'ar': 'سلطة تونة',
+      'en': 'Tuna salad',
+    },
+    minutes: 10,
+    calories: 350,
+    proteinGrams: 34,
+    ingredients: {
+      'ar': [
+        'علبة تونة قطع مصفّاة كويس',
+        'خيار وطماطم وخس متقطعين',
+        'عصير نص ليمونة + ملعقة زيت زيتون',
+        'رشة كمون وفلفل أسود',
+      ],
+      'en': [
+        '1 can chunk tuna, well drained',
+        'Chopped cucumber, tomato, and lettuce',
+        'Half a lemon + 1 tsp olive oil',
+        'Pinch of cumin and black pepper',
+      ],
+    },
+    steps: {
+      'ar': [
+        'صفّي التونة كويس جداً من الزيت أو المحلول.',
+        'قطّع الخضار في طبق واسع وأضف التونة فوقه.',
+        'قلّب مع الليمون والكمون وقدّمها فوراً.',
+      ],
+      'en': [
+        'Drain tuna thoroughly.',
+        'Chop veggies into a bowl and top with tuna.',
+        'Toss with lemon, olive oil, and cumin, then serve.',
+      ],
+    },
+  ),
+  QuickRecipe(
+    id: 'veggie_omelette',
+    iconKey: 'egg',
+    title: {
+      'ar': 'أومليت خضار',
+      'en': 'Veggie omelette',
+    },
+    minutes: 8,
+    calories: 290,
+    proteinGrams: 21,
+    ingredients: {
+      'ar': [
+        '3 بيضات كاملين',
+        'فلفل ألوان وطماطم وبقدونس',
+        'نص ملعقة صغيرة سمن بلدي أو زبدة',
+        'ملح وفلفل أسود',
+      ],
+      'en': [
+        '3 whole eggs',
+        'Diced bell pepper, tomato, and parsley',
+        '1/2 tsp baladi ghee or butter',
+        'Salt and black pepper',
+      ],
+    },
+    steps: {
+      'ar': [
+        'اخفق البيض مع الملح والفلفل والخضار المتقطع.',
+        'سخّن الطاسة بنقطة سمن بلدي وصب الخليط على نار هادية.',
+        'غطّي الطاسة 3 دقايق لحد ما يستوي واطويه نصين.',
+      ],
+      'en': [
+        'Whisk eggs with salt, pepper, and chopped veggies.',
+        'Heat a pan with ghee and pour the mixture on low heat.',
+        'Cover for 3 minutes until set, then fold and serve.',
+      ],
+    },
+  ),
+  QuickRecipe(
+    id: 'yogurt_apple',
+    iconKey: 'apple',
+    title: {
+      'ar': 'زبادي وتفاح',
+      'en': 'Yogurt & apple bowl',
+    },
+    minutes: 5,
+    calories: 210,
+    proteinGrams: 15,
+    ingredients: {
+      'ar': [
+        'علبة زبادي يوناني (170 جم)',
+        'تفاحة متقطعة مكعبات',
+        'رشة قرفة',
+        'ملعقة شوفان (اختياري)',
+      ],
+      'en': [
+        '1 cup Greek yogurt (170 g)',
+        '1 diced apple',
+        'Pinch of cinnamon',
+        '1 tbsp oats (optional)',
+      ],
+    },
+    steps: {
+      'ar': [
+        'حط الزبادي في طبق ووزّع فوقه مكعبات التفاح.',
+        'رش قرفة وشوفان وبالهنا — سناك خفيف ومشبع.',
+      ],
+      'en': [
+        'Spoon yogurt into a bowl and top with diced apple.',
+        'Sprinkle cinnamon and oats for a quick filling snack.',
+      ],
+    },
+  ),
+  QuickRecipe(
+    id: 'cottage_eggs',
+    iconKey: 'utensils',
+    title: {
+      'ar': 'جبن قريش وبيض مسلوق',
+      'en': 'Cottage cheese & eggs',
+    },
+    minutes: 10,
+    calories: 320,
+    proteinGrams: 31,
+    ingredients: {
+      'ar': [
+        '150 جم جبن قريش',
+        '2 بيضة مسلوقة',
+        'طماطم وخيار ورشة كمون',
+        'ملعقة صغيرة زيت زيتون',
+      ],
+      'en': [
+        '150 g cottage cheese',
+        '2 boiled eggs',
+        'Tomato, cucumber, and cumin',
+        '1 tsp olive oil',
+      ],
+    },
+    steps: {
+      'ar': [
+        'اهرس الجبن القريش مع الطماطم والكمون وزيت الزيتون.',
+        'قدّمه مع البيض المسلوق والخيار كفطار أو عشا اقتصادي.',
+      ],
+      'en': [
+        'Mix cottage cheese with diced tomato, cumin, and olive oil.',
+        'Serve alongside boiled eggs and cucumber.',
+      ],
+    },
+  ),
+];
+
+/// Starter weekly shopping list items matching Dalin's nutrition plan.
+List<ShoppingItem> defaultShoppingItems({required bool ar}) => [
+      ShoppingItem(
+        id: 'shop-1',
+        name: ar ? 'صدور فراخ' : 'Chicken breast',
+        quantity: ar ? '1 كجم' : '1 kg',
+        checked: false,
+      ),
+      ShoppingItem(
+        id: 'shop-2',
+        name: ar ? 'بيض' : 'Eggs',
+        quantity: ar ? 'طبق 30' : '30-pack tray',
+        checked: false,
+      ),
+      ShoppingItem(
+        id: 'shop-3',
+        name: ar ? 'زبادي يوناني' : 'Greek yogurt',
+        quantity: ar ? '4 علب' : '4 cups',
+        checked: false,
+      ),
+      ShoppingItem(
+        id: 'shop-4',
+        name: ar ? 'خيار وطماطم' : 'Cucumber & tomatoes',
+        quantity: ar ? 'للأسبوع' : 'For the week',
+        checked: false,
+      ),
+      ShoppingItem(
+        id: 'shop-5',
+        name: ar ? 'شوفان' : 'Oats',
+        quantity: ar ? '500 جم' : '500 g',
+        checked: false,
+      ),
+    ];
+

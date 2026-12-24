@@ -3,7 +3,12 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>ar</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Dalin</string>
 	<key>CFBundleExecutable</key>
@@ -45,5 +50,21 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>يستخدم دالين Face ID لقفل بياناتك الصحية والغذائية وحماية خصوصيتك. Dalin uses Face ID to protect your nutrition and health data.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>يقرأ دالين الخطوات والمسافة والسعرات النشطة والنوم والوزن من تطبيق صحة آبل لمزامنة تقدمك اليومي محلياً على جهازك فقط. Dalin reads steps, distance, active energy, sleep, and weight from Apple Health to sync your daily progress locally.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>قد يطلب دالين صلاحية صحة آبل لحفظ بياناتك الصحية عند تفعيل المزامنة. Dalin uses Apple Health permission when health sync is enabled.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>x-apple-health</string>
+	</array>
 </dict>
 </plist>

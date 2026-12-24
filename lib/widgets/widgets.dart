@@ -25,6 +25,7 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Container(
       margin: margin ?? const EdgeInsets.only(bottom: 12),
       padding: padding,
@@ -47,14 +48,21 @@ class ActivityGrid extends StatelessWidget {
 
   Color _color(int? s) {
     if (s == null || s == 0) return DalinColors.surfaceElevated;
-    if (s < 35) return const Color(0xFF233012);
-    if (s < 65) return const Color(0xFF476914);
-    if (s < 90) return const Color(0xFF7FB31D);
-    return DalinColors.lime;
+    if (DalinColors.isDark) {
+      if (s < 35) return const Color(0xFF163B32);
+      if (s < 65) return const Color(0xFF2E6B3E);
+      if (s < 90) return const Color(0xFF559E45);
+      return DalinColors.emerald;
+    }
+    if (s < 35) return const Color(0xFFD1FAE5);
+    if (s < 65) return const Color(0xFF6EE7B7);
+    if (s < 90) return const Color(0xFF10B981);
+    return DalinColors.emerald;
   }
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     if (scores.isEmpty) return const SizedBox.shrink();
     final weeks = (scores.length / 7).ceil();
     return Directionality(
@@ -101,6 +109,7 @@ class StreakBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
@@ -111,11 +120,11 @@ class StreakBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(LucideIcons.flame, color: DalinColors.lime, size: 18),
+          Icon(LucideIcons.flame, color: DalinColors.lime, size: 18),
           const SizedBox(width: 6),
           Text(
             '$days',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: DalinColors.textPrimary,
@@ -125,7 +134,7 @@ class StreakBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: DalinColors.textSecondary,
@@ -154,6 +163,7 @@ class MiniRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return SizedBox(
       width: size,
       height: size,
@@ -218,6 +228,7 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return GlassWeightRing(
       percent: percent,
       size: size,
@@ -227,7 +238,7 @@ class ProgressRing extends StatelessWidget {
         children: [
           Text(
             centerLabel,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 40,
               height: 1.05,
               fontWeight: FontWeight.w800,
@@ -238,7 +249,7 @@ class ProgressRing extends StatelessWidget {
           Text(
             subLabel,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.45,
               color: DalinColors.textSecondary,
@@ -271,6 +282,7 @@ class PortionCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
@@ -304,7 +316,7 @@ class PortionCounter extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: DalinColors.textPrimary,
@@ -313,7 +325,7 @@ class PortionCounter extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   hint,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 1.4,
                     color: DalinColors.textSecondary,
@@ -330,7 +342,7 @@ class PortionCounter extends StatelessWidget {
               minimumSize: const Size(44, 48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: DalinColors.border),
+                side: BorderSide(color: DalinColors.border),
               ),
             ),
             icon: Icon(
@@ -346,7 +358,7 @@ class PortionCounter extends StatelessWidget {
             child: Text(
               '$value',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.textPrimary,
@@ -361,10 +373,10 @@ class PortionCounter extends StatelessWidget {
               minimumSize: const Size(48, 48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: DalinColors.border),
+                side: BorderSide(color: DalinColors.border),
               ),
             ),
-            icon: const Icon(
+            icon: Icon(
               LucideIcons.plus,
               size: 20,
               color: DalinColors.lime,
@@ -391,6 +403,7 @@ class WaterCups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return GlassCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -402,7 +415,7 @@ class WaterCups extends StatelessWidget {
                 fraction: cups / 8,
                 color: DalinColors.lime,
                 size: 48,
-                child: const Icon(
+                child: Icon(
                   LucideIcons.glassWater,
                   color: DalinColors.lime,
                   size: 20,
@@ -415,7 +428,7 @@ class WaterCups extends StatelessWidget {
                   children: [
                     Text(
                       goalLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.textPrimary,
@@ -424,7 +437,7 @@ class WaterCups extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '$cups / 8',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: DalinColors.lime,
@@ -492,6 +505,7 @@ class MealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final lang = strings.lang;
     final safeIndex = selectedIndex % template.options.length;
     final option = template.options[safeIndex];
@@ -501,12 +515,12 @@ class MealCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: isDone
-            ? DalinColors.surface.withOpacity(0.62)
+            ? DalinColors.surface.withValues(alpha: 0.62)
             : DalinColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDone
-              ? DalinColors.border.withOpacity(0.6)
+              ? DalinColors.border.withValues(alpha: 0.6)
               : DalinColors.border,
         ),
       ),
@@ -552,7 +566,7 @@ class MealCard extends StatelessWidget {
                             ),
                           ),
                           child: isDone
-                              ? const Icon(
+                              ? Icon(
                                   LucideIcons.check,
                                   size: 16,
                                   color: DalinColors.onLime,
@@ -577,12 +591,7 @@ class MealCard extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16,
                                 height: 1.35,
-                                decoration: isDone
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                                color: isDone
-                                    ? DalinColors.textSecondary
-                                    : DalinColors.textPrimary,
+                                color: DalinColors.textPrimary,
                               ),
                             ),
                           ),
@@ -608,7 +617,7 @@ class MealCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         '${template.timeText(lang)} • ${option.macroText(lang)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: DalinColors.textMuted,
                           fontFeatures: _tabularFigures,
@@ -630,7 +639,7 @@ class MealCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     '${strings.t('alternative')} (${safeIndex + 1}/${template.options.length})',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       color: DalinColors.lime,
@@ -644,7 +653,7 @@ class MealCard extends StatelessWidget {
                           const Spacer(),
                           Text(
                             lang == 'ar' ? 'التفاصيل' : 'Details',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: DalinColors.textMuted,
@@ -729,7 +738,7 @@ class MealCard extends StatelessWidget {
                           children: [
                             Text(
                               template.titleText(lang),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 18,
                                 height: 1.3,
@@ -739,7 +748,7 @@ class MealCard extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               template.timeText(lang),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 color: DalinColors.textSecondary,
                               ),
@@ -762,7 +771,7 @@ class MealCard extends StatelessWidget {
                       children: [
                         Text(
                           ar ? 'الوجبة المختارة' : 'Selected meal',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                             color: DalinColors.lime,
@@ -771,7 +780,7 @@ class MealCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           option.text(lang),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             height: 1.6,
                             color: DalinColors.textPrimary,
@@ -780,7 +789,7 @@ class MealCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           option.macroText(lang),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                             fontFeatures: _tabularFigures,
@@ -792,7 +801,7 @@ class MealCard extends StatelessWidget {
                   const SizedBox(height: 18),
                   Text(
                     '${ar ? 'كل البدائل' : 'All alternatives'} (${template.options.length})',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       color: DalinColors.textPrimary,
@@ -860,7 +869,7 @@ class MealCard extends StatelessWidget {
                                       const SizedBox(height: 2),
                                       Text(
                                         alt.text(lang),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           height: 1.55,
                                           color: DalinColors.textPrimary,
@@ -869,7 +878,7 @@ class MealCard extends StatelessWidget {
                                       const SizedBox(height: 2),
                                       Text(
                                         alt.macroText(lang),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           color: DalinColors.textMuted,
                                           fontFeatures: _tabularFigures,
@@ -901,7 +910,7 @@ class MealCard extends StatelessWidget {
                           : DalinColors.onLime,
                       minimumSize: const Size.fromHeight(48),
                       side: done
-                          ? const BorderSide(color: DalinColors.border)
+                          ? BorderSide(color: DalinColors.border)
                           : null,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -958,17 +967,18 @@ class HabitTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: value
-            ? DalinColors.surface.withOpacity(0.62)
+            ? DalinColors.surface.withValues(alpha: 0.62)
             : DalinColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: value
-              ? DalinColors.border.withOpacity(0.6)
+              ? DalinColors.border.withValues(alpha: 0.6)
               : DalinColors.border,
         ),
       ),
@@ -999,7 +1009,7 @@ class HabitTile extends StatelessWidget {
                         ),
                       ),
                       child: value
-                          ? const Icon(
+                          ? Icon(
                               LucideIcons.check,
                               size: 16,
                               color: DalinColors.onLime,
@@ -1018,12 +1028,7 @@ class HabitTile extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          decoration: value
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                          color: value
-                              ? DalinColors.textSecondary
-                              : DalinColors.textPrimary,
+                          color: DalinColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1076,6 +1081,7 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
       child: Column(
@@ -1096,7 +1102,7 @@ class StatCard extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: DalinColors.textSecondary,
             ),
@@ -1104,7 +1110,7 @@ class StatCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: DalinColors.textPrimary,
@@ -1115,7 +1121,7 @@ class StatCard extends StatelessWidget {
           Text(
             sub,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: DalinColors.textMuted,
             ),

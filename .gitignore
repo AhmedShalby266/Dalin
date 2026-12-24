@@ -32,3 +32,6 @@ ios/Runner/GeneratedPluginRegistrant.*
 # Misc
 .DS_Store
 *.log
+*.bak*
+buildlog.txt
+*.zip

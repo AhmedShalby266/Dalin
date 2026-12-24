@@ -1,16 +1,11 @@
-// DALIN-HOME-V7: ergonomic bottom bar with interior SafeArea, centered 52dp CTA & clean body bounds (2026-12-19).
-// DALIN-HOME-V6: calm bottom bar, single lime + (2026-12-19).
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../data/seed_data.dart';
-import '../logic.dart';
 import '../main.dart';
 import '../state/app_state.dart';
-import '../streak/streak_core.dart';
+import '../theme/app_theme.dart';
 import 'daily_screen.dart';
+import 'meals_screen.dart';
 import 'progress_screen.dart';
-import 'reminders_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,63 +17,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
-  // ignore: unused_field
-  final _phase1Badge = const StreakFlameBadge(days: 0);
-
-  Future<void> _logNextMeal(BuildContext context) async {
-    final state = AppStateScope.of(context);
-    final journey = state.currentJourney;
-    final today = dateKey(DateTime.now());
-    final log = state.dailyLog(journey.id, today);
-    MealTemplate? next;
-    for (final m in mealTemplates) {
-      if (!(log.completedMeals[m.id] ?? false)) {
-        next = m;
-        break;
-      }
-    }
-    final ar = state.language == 'ar';
-    if (next == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ar ? 'كل وجبات اليوم مكتملة' : 'All meals done today',
-          ),
-        ),
-      );
-      return;
-    }
-    final meal = next;
-    await state.updateDailyLog(
-      journey.id,
-      today,
-      (l) => l.completedMeals[meal.id] = true,
-    );
-    if (context.mounted) {
-      setState(() => _tab = 0);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ar
-                ? 'سجّلت ${meal.titleText('ar')} كمكتملة'
-                : 'Logged ${meal.titleText('en')} as done',
-          ),
-          action: SnackBarAction(
-            label: ar ? 'تراجع' : 'Undo',
-            onPressed: () => state.updateDailyLog(
-              journey.id,
-              today,
-              (l) => l.completedMeals[meal.id] = false,
-            ),
-          ),
-        ),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
+    final t = AppTheme.tokens(context);
     final s = state.strings;
     final journey = state.currentJourney;
     final ar = state.language == 'ar';
@@ -87,15 +31,15 @@ class _HomeScreenState extends State<HomeScreen> {
       DailyScreen(
         onOpenSettings: () => setState(() => _tab = 3),
         onOpenProgress: () => setState(() => _tab = 1),
-        onOpenReminders: () => setState(() => _tab = 2),
+        onOpenMeals: () => setState(() => _tab = 2),
       ),
       const ProgressScreen(),
-      RemindersScreen(onOpenSettings: () => setState(() => _tab = 3)),
+      const MealsScreen(),
       const SettingsScreen(),
     ];
 
     return Scaffold(
-      backgroundColor: DalinColors.bg,
+      backgroundColor: t.bg,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -104,10 +48,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-                decoration: const BoxDecoration(
-                  color: DalinColors.bg,
+                decoration: BoxDecoration(
+                  color: t.bg,
                   border: Border(
-                    bottom: BorderSide(color: DalinColors.border),
+                    bottom: BorderSide(color: t.border),
                   ),
                 ),
                 child: SingleChildScrollView(
@@ -116,10 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         '${s.t('journey')}:',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: DalinColors.textSecondary,
+                          color: t.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -129,25 +73,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
                             label: Text(
-                              '${j.name}${j.isCompleted ? ' ✓' : ''}',
+                              j.name,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: selected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: selected
-                                    ? DalinColors.lime
-                                    : DalinColors.textSecondary,
+                                color: selected ? t.primary : t.textSecondary,
                               ),
                             ),
                             selected: selected,
                             showCheckmark: false,
-                            backgroundColor: DalinColors.surface,
-                            selectedColor: DalinColors.limeSoft,
+                            backgroundColor: t.surface,
+                            selectedColor: t.primarySoft,
                             side: BorderSide(
-                              color: selected
-                                  ? DalinColors.lime
-                                  : DalinColors.border,
+                              color: selected ? t.primary : t.border,
                             ),
                             onSelected: (_) => state.selectJourney(j.id),
                           ),
@@ -166,42 +106,32 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: _CalmBottomNav(
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),
-        onCenterTap: () => _logNextMeal(context),
-        centerTooltip: ar
-            ? 'تسجيل الوجبة التالية كمكتملة'
-            : 'Log next meal as done',
         items: [
-          (LucideIcons.home, ar ? 'الرئيسية' : 'Home'),
-          (LucideIcons.barChart3, s.t('progress')),
-          (LucideIcons.bell, ar ? 'التذكيرات' : 'Reminders'),
-          (LucideIcons.user, ar ? 'حسابي' : 'Account'),
+          (DalinIcons.home, ar ? 'الرئيسية' : 'Home'),
+          (DalinIcons.progress, ar ? 'التقدم' : 'Progress'),
+          (DalinIcons.meals, ar ? 'الوجبات' : 'Meals'),
+          (DalinIcons.settings, ar ? 'الإعدادات' : 'Settings'),
         ],
       ),
     );
   }
 }
 
-/// Calm flat bottom navigation bar: SafeArea sits INSIDE the surface so the
-/// gesture area never shows a floating gap, and the 52dp lime CTA stays
-/// comfortably inside the thumb zone without clipped transforms.
+/// Calm flat 4-tab bottom navigation bar with interior SafeArea.
 class _CalmBottomNav extends StatelessWidget {
   const _CalmBottomNav({
     required this.currentIndex,
     required this.onTap,
-    required this.onCenterTap,
-    required this.centerTooltip,
     required this.items,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final VoidCallback onCenterTap;
-  final String centerTooltip;
   final List<(IconData, String)> items;
 
-  Widget _item(int i) {
+  Widget _item(DalinThemeTokens t, int i) {
     final selected = i == currentIndex;
-    final color = selected ? DalinColors.lime : DalinColors.textMuted;
+    final color = selected ? t.primary : t.textMuted;
     return Expanded(
       child: Semantics(
         button: true,
@@ -217,16 +147,25 @@ class _CalmBottomNav extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(items[i].$1, color: color, size: 22),
-                  const SizedBox(height: 4),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: selected ? 48 : 34,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: selected ? t.primarySoft : Colors.transparent,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(items[i].$1, color: color, size: 21),
+                  ),
+                  const SizedBox(height: 3),
                   Text(
                     items[i].$2,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 11,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       color: color,
                     ),
                   ),
@@ -241,10 +180,11 @@ class _CalmBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return Container(
-      decoration: const BoxDecoration(
-        color: DalinColors.surface,
-        border: Border(top: BorderSide(color: DalinColors.border)),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(top: BorderSide(color: t.border)),
       ),
       child: SafeArea(
         top: false,
@@ -252,37 +192,7 @@ class _CalmBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
             children: [
-              _item(0),
-              _item(1),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Semantics(
-                  button: true,
-                  label: centerTooltip,
-                  child: Tooltip(
-                    message: centerTooltip,
-                    child: Material(
-                      color: DalinColors.lime,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        onTap: onCenterTap,
-                        customBorder: const CircleBorder(),
-                        child: const SizedBox(
-                          width: 52,
-                          height: 52,
-                          child: Icon(
-                            LucideIcons.plus,
-                            color: DalinColors.onLime,
-                            size: 26,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _item(2),
-              _item(3),
+              for (var i = 0; i < items.length; i++) _item(t, i),
             ],
           ),
         ),

@@ -3,6 +3,9 @@
 /// Phase 5: local reminders (meals/water/weight).
 /// Default scheduling is INEXACT (no exact-alarm permission needed).
 /// Exact alarms are a Play-restricted permission and are NOT requested.
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -29,12 +32,29 @@ class Reminders {
     await _plugin.initialize(
       const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
       ),
     );
     _ready = true;
   }
 
   static Future<bool> requestPermission() async {
+    if (!kIsWeb && Platform.isIOS) {
+      await init();
+      final granted = await _plugin
+          .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>()
+          ?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+      return granted ?? false;
+    }
     final status = await Permission.notification.request();
     return status.isGranted;
   }
@@ -72,6 +92,11 @@ class Reminders {
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
@@ -108,6 +133,7 @@ class _RemindersSectionState extends State<RemindersSection> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
       margin: const EdgeInsets.only(top: 16),
@@ -123,7 +149,7 @@ class _RemindersSectionState extends State<RemindersSection> {
             contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
             title: Text(
               ar ? 'تذكيرات يومية' : 'Daily reminders',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.textPrimary,
@@ -133,7 +159,7 @@ class _RemindersSectionState extends State<RemindersSection> {
               ar
                   ? 'الوجبات (بمواعيدك المخصصة) • الماء • تسجيل الوزن'
                   : 'Meals (your custom times) • Water • Weight log',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
                 color: DalinColors.textSecondary,
@@ -216,7 +242,7 @@ class _RemindersSectionState extends State<RemindersSection> {
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
               child: Text(
                 _status!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: DalinColors.danger,
                 ),

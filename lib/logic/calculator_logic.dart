@@ -387,3 +387,120 @@ JourneyResult journeyDuration({
         'يتعذر الوصول للهدف خلال $maxWeeks أسبوع بالسعرات الحالية؛ يستقر الوزن قرب ${weight.toStringAsFixed(1)} كجم.',
   );
 }
+
+/// نتيجة حساب عدد الخطوات اليومية (المسافة، السعرات المحروقة، والوقت التقديري).
+class StepsMetrics {
+  const StepsMetrics({
+    required this.steps,
+    required this.dailyGoal,
+    required this.distanceKm,
+    required this.caloriesBurned,
+    required this.activeMinutes,
+    required this.goalPercent,
+    required this.strideMeters,
+    this.isExactSyncedDistance = false,
+  });
+
+  final int steps;
+  final int dailyGoal;
+  final double distanceKm;
+  final int caloriesBurned;
+  final int activeMinutes;
+  final int goalPercent;
+
+  /// Effective stride length in meters (calibrated from Health Connect or derived from height).
+  final double strideMeters;
+
+  /// True when [distanceKm] came directly from Health Connect (Samsung Health / Google Fit).
+  final bool isExactSyncedDistance;
+}
+
+/// يحسب المسافة بالكيلومتر والسعرات المحروقة ومدة المشي التقريبية بناءً على
+/// عدد الخطوات والطول والوزن والجنس، مع أولوية للأرقام المتزامنة من Health Connect
+/// (Samsung Health / Google Fit) للحفاظ على نفس النسبة بين الخطوات والكيلومترات.
+StepsMetrics calculateStepsMetrics({
+  required int steps,
+  required double weightKg,
+  required double heightCm,
+  required Sex sex,
+  int dailyGoal = 8000,
+  double? syncedDistanceKm,
+  int? syncedActiveCalories,
+  double? strideMetersOverride,
+}) {
+  final safeSteps = steps < 0 ? 0 : steps;
+  final safeWeight = weightKg.isFinite && weightKg > 0 ? weightKg : 75.0;
+  final safeHeight = heightCm.isFinite && heightCm > 0 ? heightCm : 170.0;
+  final safeGoal = dailyGoal > 0 ? dailyGoal : 8000;
+
+  final defaultStride = (safeHeight * (sex == Sex.male ? 0.415 : 0.413)) / 100.0;
+  final hasSyncedDistance = syncedDistanceKm != null &&
+      syncedDistanceKm.isFinite &&
+      syncedDistanceKm > 0;
+  final hasStrideOverride = strideMetersOverride != null &&
+      strideMetersOverride.isFinite &&
+      strideMetersOverride >= 0.40 &&
+      strideMetersOverride <= 1.20;
+
+  final double distanceKm;
+  final double effectiveStride;
+  if (hasSyncedDistance) {
+    distanceKm = syncedDistanceKm;
+    effectiveStride = safeSteps > 0
+        ? ((syncedDistanceKm * 1000.0) / safeSteps).clamp(0.40, 1.20)
+        : (hasStrideOverride ? strideMetersOverride : defaultStride);
+  } else {
+    effectiveStride = hasStrideOverride ? strideMetersOverride : defaultStride;
+    distanceKm = (safeSteps * effectiveStride) / 1000.0;
+  }
+
+  final hasSyncedCalories =
+      syncedActiveCalories != null && syncedActiveCalories > 0;
+  // حرق المشي التقريبي ≈ 0.52 سعرة لكل كجم لكل كم لو Health Connect مبعتش السعرات النشطة.
+  final caloriesBurned = hasSyncedCalories
+      ? syncedActiveCalories
+      : (distanceKm * safeWeight * 0.52).round();
+
+  // سرعة مشي معتدلة ≈ 100 خطوة في الدقيقة.
+  final activeMinutes = (safeSteps / 100).round();
+  final goalPercent = ((safeSteps / safeGoal) * 100).round().clamp(0, 100);
+
+  return StepsMetrics(
+    steps: safeSteps,
+    dailyGoal: safeGoal,
+    distanceKm: distanceKm,
+    caloriesBurned: caloriesBurned,
+    activeMinutes: activeMinutes,
+    goalPercent: goalPercent,
+    strideMeters: effectiveStride,
+    isExactSyncedDistance: hasSyncedDistance,
+  );
+}
+
+/// يحسب عدد الخطوات المطلوبة لحرق عدد معين من السعرات الحرارية.
+int stepsForCalories({
+  required int targetCalories,
+  required double weightKg,
+  required double heightCm,
+  required Sex sex,
+  double? strideMetersOverride,
+}) {
+  if (targetCalories <= 0) return 0;
+  final ref = calculateStepsMetrics(
+    steps: 1000,
+    weightKg: weightKg,
+    heightCm: heightCm,
+    sex: sex,
+    strideMetersOverride: strideMetersOverride,
+  );
+  if (ref.caloriesBurned <= 0) return 0;
+  return ((targetCalories / ref.caloriesBurned) * 1000).round();
+}
+
+/// Converts brisk walking duration in minutes into estimated step count (~100 steps/min).
+int stepsFromWalkingMinutes(int minutes) {
+  if (minutes <= 0) return 0;
+  return minutes * 100;
+}
+
+

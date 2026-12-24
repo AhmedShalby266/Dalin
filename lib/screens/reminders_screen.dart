@@ -281,7 +281,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
         : 'Next: ${candidates.first.$2} $when';
   }
 
-  Widget _iconBox(IconData icon, {Color color = DalinColors.lime}) => Container(
+  Widget _iconBox(IconData icon, {Color? color}) => Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
@@ -289,7 +289,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: DalinColors.border),
         ),
-        child: Icon(icon, color: color, size: 20),
+        child: Icon(icon, color: color ?? DalinColors.lime, size: 20),
       );
 
   Widget _switch(bool value, ValueChanged<bool> onChanged, String label) =>
@@ -330,7 +330,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: DalinColors.textPrimary,
@@ -339,7 +339,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: DalinColors.textSecondary,
                   ),
@@ -361,7 +361,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: highlighted
-                ? DalinColors.lime.withOpacity(0.45)
+                ? DalinColors.lime.withValues(alpha: 0.45)
                 : DalinColors.border,
           ),
         ),
@@ -453,7 +453,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                                 ),
                                 child: Text(
                                   ar ? 'مكتملة' : 'Done',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: DalinColors.lime,
@@ -466,7 +466,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         const SizedBox(height: 2),
                         Text(
                           ar ? 'اضغط لتغيير الميعاد' : 'Tap to change time',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: DalinColors.textMuted,
                           ),
@@ -487,6 +487,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final state = AppStateScope.of(context);
     final ar = state.language == 'ar';
     final journey = state.currentJourney;
@@ -516,7 +517,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   children: [
                     Text(
                       ar ? 'التذكيرات' : 'Reminders',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: DalinColors.textPrimary,
@@ -527,7 +528,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ar
                           ? 'اضبط مواعيدك اليومية على جدولك'
                           : 'Set daily reminders to fit your schedule',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: DalinColors.textSecondary,
                       ),
@@ -544,10 +545,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     minimumSize: const Size(48, 48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: DalinColors.border),
+                      side: BorderSide(color: DalinColors.border),
                     ),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     LucideIcons.settings,
                     color: DalinColors.textPrimary,
                     size: 20,
@@ -567,7 +568,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     children: [
                       Text(
                         ar ? 'التذكيرات المفعّلة' : 'Enabled reminders',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: DalinColors.textSecondary,
@@ -578,7 +579,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         ar
                             ? '$_enabledCount من $_totalCount'
                             : '$_enabledCount of $_totalCount',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
                           color: DalinColors.textPrimary,
@@ -588,7 +589,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       const SizedBox(height: 2),
                       Text(
                         ar ? 'تذكيرات نشطة اليوم' : 'Active today',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: DalinColors.textMuted,
                         ),
@@ -608,12 +609,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
                           strokeWidth: 7,
                           backgroundColor: DalinColors.surfaceElevated,
                           valueColor:
-                              const AlwaysStoppedAnimation(DalinColors.lime),
+                              AlwaysStoppedAnimation(DalinColors.lime),
                         ),
                       ),
                       Text(
                         '$percent%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: DalinColors.textPrimary,
@@ -638,7 +639,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   LucideIcons.bellRing,
                   color: DalinColors.lime,
                   size: 18,
@@ -669,14 +670,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 _status!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: DalinColors.danger,
                 ),
               ),
             ),
           if (!_loaded)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: LinearProgressIndicator(color: DalinColors.lime),
             ),
@@ -719,7 +720,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     ar ? '${log.water} / 8 أكواب اليوم' : '${log.water} / 8 cups today',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: DalinColors.textSecondary,
                       fontFeatures: _tabular,
@@ -736,7 +737,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         ar,
                         preset: ar ? 'كوب ماء' : 'A cup of water',
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         LucideIcons.plus,
                         color: DalinColors.lime,
                         size: 16,
@@ -764,7 +765,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   onChanged: (v) => _toggle('meals', v, ar),
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: DalinColors.border),
+                Divider(height: 1, color: DalinColors.border),
                 const SizedBox(height: 4),
                 _mealTimeRow(
                   mealId: 'breakfast',
@@ -774,7 +775,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   isDone: log.completedMeals['breakfast'] ?? false,
                   ar: ar,
                 ),
-                const Divider(height: 1, color: DalinColors.border),
+                Divider(height: 1, color: DalinColors.border),
                 _mealTimeRow(
                   mealId: 'lunch',
                   label: ar ? 'الغداء' : 'Lunch',
@@ -783,7 +784,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   isDone: log.completedMeals['lunch'] ?? false,
                   ar: ar,
                 ),
-                const Divider(height: 1, color: DalinColors.border),
+                Divider(height: 1, color: DalinColors.border),
                 _mealTimeRow(
                   mealId: 'dinner',
                   label: ar ? 'العشاء' : 'Dinner',
@@ -826,7 +827,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       children: [
                         Text(
                           ar ? 'آخر قياس مسجل' : 'Last recorded',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: DalinColors.textMuted,
                           ),
@@ -836,7 +837,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                           lastEntry == null
                               ? (ar ? 'لا قياس بعد' : 'No entry yet')
                               : '${formatWeight(lastEntry.weight)} ${ar ? 'كجم' : 'kg'} • ${lastEntry.date}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: DalinColors.textPrimary,
@@ -859,7 +860,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 children: [
                   Text(
                     ar ? 'تذكيراتي الخاصة' : 'My reminders',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -870,14 +871,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     if (entry.split('|').length >= 3)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(
+                        leading: Icon(
                           LucideIcons.bell,
                           color: DalinColors.lime,
                           size: 20,
                         ),
                         title: Text(
                           entry.split('|').sublist(2).join('|'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: DalinColors.textPrimary,
@@ -893,7 +894,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                                 0,
                             ar,
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: DalinColors.textSecondary,
                             fontFeatures: _tabular,
@@ -904,7 +905,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                           style: IconButton.styleFrom(
                             minimumSize: const Size(48, 48),
                           ),
-                          icon: const Icon(
+                          icon: Icon(
                             LucideIcons.trash2,
                             color: DalinColors.textMuted,
                             size: 19,
@@ -967,6 +968,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = widget.ar;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -996,7 +998,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
             const SizedBox(height: 18),
             Text(
               ar ? 'إضافة تذكير جديد' : 'Add a reminder',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: DalinColors.textPrimary,
@@ -1006,7 +1008,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
             TextField(
               controller: _controller,
               autofocus: widget.preset == null,
-              style: const TextStyle(color: DalinColors.textPrimary),
+              style: TextStyle(color: DalinColors.textPrimary),
               decoration: InputDecoration(
                 labelText: ar ? 'نص التذكير' : 'Reminder text',
               ),
@@ -1022,7 +1024,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
                 );
                 if (t != null && mounted) setState(() => _picked = t);
               },
-              icon: const Icon(
+              icon: Icon(
                 LucideIcons.clock,
                 color: DalinColors.lime,
                 size: 18,
@@ -1241,6 +1243,7 @@ class _DigitalTimePickerSheetState extends State<_DigitalTimePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    DalinColors.sync(context);
     final ar = widget.ar;
     final preview = _formatTime12(_hour24, _minute, ar);
 
@@ -1268,7 +1271,7 @@ class _DigitalTimePickerSheetState extends State<_DigitalTimePickerSheet> {
                 Expanded(
                   child: Text(
                     widget.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: DalinColors.textPrimary,
@@ -1286,7 +1289,7 @@ class _DigitalTimePickerSheetState extends State<_DigitalTimePickerSheet> {
                   ),
                   child: Text(
                     preview,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: DalinColors.lime,
@@ -1338,7 +1341,7 @@ class _DigitalTimePickerSheetState extends State<_DigitalTimePickerSheet> {
                               onChanged: (idx) =>
                                   setState(() => _hour12 = idx + 1),
                             ),
-                            const SizedBox(
+                            SizedBox(
                               width: 22,
                               child: Center(
                                 child: Text(

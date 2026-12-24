@@ -5,6 +5,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 class GlassWeightRing extends StatelessWidget {
   const GlassWeightRing({
     super.key,
@@ -21,6 +23,7 @@ class GlassWeightRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return SizedBox(
       width: size,
       height: size,
@@ -28,6 +31,9 @@ class GlassWeightRing extends StatelessWidget {
         painter: _GlassWeightRingPainter(
           percent: percent,
           strokeWidth: strokeWidth,
+          trackColor: t.surfaceElevated,
+          startColor: t.primary,
+          endColor: t.emerald,
         ),
         child: child == null ? null : Center(child: child),
       ),
@@ -39,16 +45,16 @@ class _GlassWeightRingPainter extends CustomPainter {
   const _GlassWeightRingPainter({
     required this.percent,
     required this.strokeWidth,
+    required this.trackColor,
+    required this.startColor,
+    required this.endColor,
   });
-
-  static const Color _trackColor = Color(0xFF26292E);
-  static const Color _cyan = Color(0xFFA3E635);
-  static const Color _coral = Color(0xFFC1FF3D);
-  static const Color _coralGlow = Color(0x99C1FF3D);
-  static const Color _cyanGlow = Color(0x44A3E635);
 
   final double percent;
   final double strokeWidth;
+  final Color trackColor;
+  final Color startColor;
+  final Color endColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -57,7 +63,7 @@ class _GlassWeightRingPainter extends CustomPainter {
     if (radius <= 0) return;
 
     final trackPaint = Paint()
-      ..color = _trackColor
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, trackPaint);
@@ -79,8 +85,9 @@ class _GlassWeightRingPainter extends CustomPainter {
     final sweepShader = SweepGradient(
       startAngle: 0,
       endAngle: gradientEnd,
-      colors:
-          useCapOffset ? const [_cyan, _cyan, _coral] : const [_cyan, _coral],
+      colors: useCapOffset
+          ? [startColor, startColor, endColor]
+          : [startColor, endColor],
       stops: useCapOffset
           ? [0.0, (capAngle / gradientEnd).clamp(0.0, 0.99), 1.0]
           : const [0.0, 1.0],
@@ -90,7 +97,7 @@ class _GlassWeightRingPainter extends CustomPainter {
 
     final glowArcPaint = Paint()
       ..shader = sweepShader
-      ..color = _cyanGlow
+      ..color = startColor.withValues(alpha: 0.25)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth + 2
       ..strokeCap = StrokeCap.round
@@ -111,11 +118,11 @@ class _GlassWeightRingPainter extends CustomPainter {
     );
 
     final dotGlowPaint = Paint()
-      ..color = _coralGlow
+      ..color = endColor.withValues(alpha: 0.5)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
     canvas.drawCircle(dotCenter, strokeWidth * 0.72, dotGlowPaint);
 
-    final dotOuterPaint = Paint()..color = _coral;
+    final dotOuterPaint = Paint()..color = endColor;
     canvas.drawCircle(dotCenter, strokeWidth * 0.46, dotOuterPaint);
 
     final dotCorePaint = Paint()..color = const Color(0xFFFFFFFF);
@@ -125,7 +132,10 @@ class _GlassWeightRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_GlassWeightRingPainter oldDelegate) {
     return oldDelegate.percent != percent ||
-        oldDelegate.strokeWidth != strokeWidth;
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.startColor != startColor ||
+        oldDelegate.endColor != endColor;
   }
 }
 
@@ -141,30 +151,44 @@ class GlassWeightChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTheme.tokens(context);
     return SizedBox(
       width: double.infinity,
       height: height,
       child: CustomPaint(
-        painter: _GlassWeightChartPainter(weights: weights),
+        painter: _GlassWeightChartPainter(
+          weights: weights,
+          lineColor: t.emerald,
+          gridColor: t.border,
+          dotBacking: t.surface,
+        ),
       ),
     );
   }
 }
 
 class _GlassWeightChartPainter extends CustomPainter {
-  const _GlassWeightChartPainter({required this.weights});
-
-  static const Color _cyan = Color(0xFFA3E635);
-  static const Color _cyanLineGlow = Color(0x88A3E635);
-  static const Color _cyanPointHalo = Color(0x44A3E635);
-  static const Color _cyanPointGlow = Color(0x99A3E635);
-  static const Color _gridColor = Color(0x339AA39B);
-  static const Color _dotBacking = Color(0xFF26292E);
-  static const Color _areaTop = Color(0x52A3E635);
-  static const Color _areaMid = Color(0x18A3E635);
-  static const Color _areaBottom = Color(0x00A3E635);
+  const _GlassWeightChartPainter({
+    required this.weights,
+    required this.lineColor,
+    required this.gridColor,
+    required this.dotBacking,
+  });
 
   final List<double> weights;
+  final Color lineColor;
+  final Color gridColor;
+  final Color dotBacking;
+
+  Color get _cyan => lineColor;
+  Color get _cyanLineGlow => lineColor.withValues(alpha: 0.35);
+  Color get _cyanPointHalo => lineColor.withValues(alpha: 0.24);
+  Color get _cyanPointGlow => lineColor.withValues(alpha: 0.45);
+  Color get _gridColor => gridColor;
+  Color get _dotBacking => dotBacking;
+  Color get _areaTop => lineColor.withValues(alpha: 0.28);
+  Color get _areaMid => lineColor.withValues(alpha: 0.08);
+  Color get _areaBottom => lineColor.withValues(alpha: 0.0);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -193,11 +217,11 @@ class _GlassWeightChartPainter extends CustomPainter {
 
       final areaRect = Rect.fromLTWH(padLeft, padTop, chartWidth, chartHeight);
       final areaPaint = Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [_areaTop, _areaMid, _areaBottom],
-          stops: [0.0, 0.55, 1.0],
+          stops: const [0.0, 0.55, 1.0],
         ).createShader(areaRect)
         ..style = PaintingStyle.fill;
       canvas.drawPath(areaPath, areaPaint);

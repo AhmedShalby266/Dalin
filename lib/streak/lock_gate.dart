@@ -6,9 +6,13 @@
 /// no READ_STEPS permission are declared — see PHASE8 docs.
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../main.dart';
+import '../theme/app_theme.dart';
+import '../widgets/dalin_ui.dart';
+import 'theme_prefs.dart';
 
 class LockGate extends StatefulWidget {
   const LockGate({super.key, required this.child});
@@ -59,13 +63,26 @@ class _LockGateState extends State<LockGate> {
   Widget build(BuildContext context) {
     if (!_checked) return const SizedBox.shrink();
     if (!_locked) return widget.child;
+
+    final themePrefs = context.watch<ThemePrefs>();
+    final platformDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final isDark = switch (themePrefs.themeMode) {
+      ThemeMode.dark => true,
+      ThemeMode.light => false,
+      ThemeMode.system => platformDark,
+    };
+    DalinColors.apply(isDark: isDark);
+    final tokens =
+        isDark ? DalinThemeTokens.amoledDark : DalinThemeTokens.warmLight;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: DalinColors.bg,
-      ),
+      theme: AppTheme.warmLight(isArabic: true),
+      darkTheme: AppTheme.amoledDark(isArabic: true),
+      themeMode: themePrefs.themeMode,
       home: Scaffold(
-        backgroundColor: DalinColors.bg,
+        backgroundColor: tokens.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -73,27 +90,30 @@ class _LockGateState extends State<LockGate> {
               children: [
                 const Spacer(),
                 Container(
-                  width: 72,
-                  height: 72,
+                  width: 78,
+                  height: 78,
                   decoration: BoxDecoration(
-                    color: DalinColors.surface,
+                    color: tokens.surfaceElevated,
                     shape: BoxShape.circle,
-                    border: Border.all(color: DalinColors.border),
+                    border: Border.all(
+                      color: tokens.border,
+                      width: isDark ? 1.5 : 1.0,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.lock_outline,
-                    size: 32,
-                    color: DalinColors.lime,
+                  child: Icon(
+                    Icons.fingerprint_rounded,
+                    size: 38,
+                    color: tokens.emerald,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'DALIN',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.2,
-                    color: DalinColors.textPrimary,
+                    color: tokens.textPrimary,
                   ),
                 ),
                 const Spacer(),
@@ -102,11 +122,11 @@ class _LockGateState extends State<LockGate> {
                   child: FilledButton(
                     onPressed: _unlock,
                     style: FilledButton.styleFrom(
-                      backgroundColor: DalinColors.lime,
-                      foregroundColor: DalinColors.onLime,
-                      minimumSize: const Size.fromHeight(48),
+                      backgroundColor: tokens.emerald,
+                      foregroundColor: tokens.onEmerald,
+                      minimumSize: const Size.fromHeight(50),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: const Text(
@@ -124,7 +144,7 @@ class _LockGateState extends State<LockGate> {
                   child: TextButton(
                     onPressed: () => setState(() => _locked = false),
                     style: TextButton.styleFrom(
-                      foregroundColor: DalinColors.textSecondary,
+                      foregroundColor: tokens.textSecondary,
                       minimumSize: const Size.fromHeight(48),
                     ),
                     child: const Text(
@@ -160,36 +180,73 @@ class _LockSectionState extends State<LockSection> {
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final t = AppTheme.tokens(context);
     return Container(
-      margin: const EdgeInsets.only(top: 16),
+      margin: const EdgeInsets.only(top: 12),
       decoration: BoxDecoration(
-        color: DalinColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: DalinColors.border),
+        color: t.surface,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: t.border,
+          width: t.isDark ? 1.5 : 1.0,
+        ),
       ),
-      child: SwitchListTile(
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
-        title: Text(
-          ar ? 'قفل البصمة' : 'Biometric lock',
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: DalinColors.textPrimary,
-          ),
-        ),
-        subtitle: Text(
-          ar ? 'طلب البصمة اختيارياً عند فتح التطبيق' : 'Optional lock on app open',
-          style: const TextStyle(
-            fontSize: 13,
-            color: DalinColors.textSecondary,
-          ),
-        ),
-        value: _enabled,
-        onChanged: (v) async {
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () async {
+          final next = !_enabled;
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool('streak_lock', v);
-          if (mounted) setState(() => _enabled = v);
+          await prefs.setBool('streak_lock', next);
+          if (mounted) setState(() => _enabled = next);
         },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Row(
+            children: [
+              const DalinCircleIcon(
+                icon: Icons.fingerprint_rounded,
+                size: 48,
+                iconSize: 24,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ar ? 'قفل التطبيق بالبصمة' : 'App lock',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      ar
+                          ? 'طلب البصمة أو الوجه عند فتح التطبيق لحماية بياناتك'
+                          : 'Require fingerprint or face unlock when opening Dalin',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: t.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              DalinPillSwitch(
+                value: _enabled,
+                onChanged: (v) async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setBool('streak_lock', v);
+                  if (mounted) setState(() => _enabled = v);
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
