@@ -188,25 +188,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             Row(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 42,
+                  height: 42,
                   decoration: BoxDecoration(
-                    color: t.primary,
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFFF0FDF4),
+                    borderRadius: BorderRadius.circular(13),
                     border: Border.all(
-                      color: t.primary.withValues(alpha: 0.35),
+                      color: t.border,
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   alignment: Alignment.center,
                   child: Image.asset(
                     'assets/images/dalin_logo.jpg',
-                    width: 38,
-                    height: 38,
+                    width: 42,
+                    height: 42,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Icon(
                       DalinIcons.calories,
-                      color: t.onPrimary,
+                      color: t.primary,
                       size: 18,
                     ),
                   ),

@@ -479,16 +479,24 @@ class SettingsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               child: Row(
                 children: [
-                  ClipOval(
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF0FDF4),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: t.border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                     child: Image.asset(
                       'assets/images/dalin_logo.jpg',
-                      width: 48,
-                      height: 48,
+                      width: 50,
+                      height: 50,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           const DalinCircleIcon(
                         icon: LucideIcons.dumbbell,
-                        size: 48,
+                        size: 50,
                       ),
                     ),
                   ),
