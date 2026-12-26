@@ -26,7 +26,7 @@ class WidgetSync {
 
       await HomeWidget.saveWidgetData<String>(
         'dalin_title',
-        ar ? 'دالين' : 'Dalin',
+        'Dalin',
       );
       await HomeWidget.saveWidgetData<String>(
         'dalin_weight',
