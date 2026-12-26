@@ -20,6 +20,13 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0.0'
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withReader('UTF-8') { reader -> keystoreProperties.load(reader) }
+}
+
 android {
     namespace = "com.dalin.nutrition"
     compileSdk = 36
@@ -27,7 +34,7 @@ android {
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
- coreLibraryDesugaringEnabled true
+        coreLibraryDesugaringEnabled true
         targetCompatibility = JavaVersion.VERSION_1_8
     }
 
@@ -43,17 +50,28 @@ android {
         applicationId = "com.dalin.nutrition"
         // Health Connect SDK requires minSdk 26 (Android 8.0+).
         minSdkVersion = 26
-        targetSdk = 34
+        targetSdk = 35
         versionCode = flutterVersionCode.toInteger()
         versionName = flutterVersionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(keystoreProperties.getProperty('storeFile'))
+                storePassword keystoreProperties.getProperty('storePassword')
+                keyAlias keystoreProperties.getProperty('keyAlias')
+                keyPassword keystoreProperties.getProperty('keyPassword')
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // The release APK is signed with the debug key by default.
-            // For a Play Store release, replace this with your own
-            // signing config (see README.md).
-            signingConfig = signingConfigs.debug
+            // Uses the production Release Keystore when android/key.properties is present
+            // (populated automatically from GitHub Secrets on CI); falls back to debug
+            // only for local developer builds without a local keystore.
+            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
 }

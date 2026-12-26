@@ -17,6 +17,7 @@ import '../streak/theme_prefs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_calorie_ring.dart';
 import '../widgets/dalin_ui.dart';
+import '../widgets/latest_version_card.dart';
 import '../widgets/widgets.dart';
 import 'calculator_screen.dart';
 import 'fasting_screen.dart';
@@ -507,6 +508,7 @@ class _DailyScreenState extends State<DailyScreen> {
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
       children: [
+        const HomeUpdateBanner(),
         // ---- 1. Header: avatar + greeting/date | lang + calculator ----
         Row(
           children: [

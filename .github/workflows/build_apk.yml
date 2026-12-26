@@ -57,6 +57,27 @@ jobs:
           set -o pipefail
           flutter test --reporter expanded 2>&1 | tee test_output.log
 
+      - name: Configure production Android Release Keystore
+        env:
+          DALIN_KEYSTORE_BASE64: ${{ secrets.DALIN_KEYSTORE_BASE64 }}
+          DALIN_KEYSTORE_PASSWORD: ${{ secrets.DALIN_KEYSTORE_PASSWORD }}
+          DALIN_KEY_ALIAS: ${{ secrets.DALIN_KEY_ALIAS }}
+          DALIN_KEY_PASSWORD: ${{ secrets.DALIN_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DALIN_KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$DALIN_KEYSTORE_BASE64" | base64 --decode > android/app/dalin-release.jks
+            cat > android/key.properties <<EOF
+          storePassword=${DALIN_KEYSTORE_PASSWORD}
+          keyPassword=${DALIN_KEY_PASSWORD}
+          keyAlias=${DALIN_KEY_ALIAS}
+          storeFile=dalin-release.jks
+          EOF
+            echo "Production Release Keystore configured successfully."
+          else
+            echo "No DALIN_KEYSTORE_BASE64 secret found; falling back to debug signing."
+          fi
+
       - name: Build Android Release APK
         id: build
         run: |
@@ -71,19 +92,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Publish direct APK to GitHub Releases
+      - name: Publish signed Release APK to GitHub Releases
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
           cp build/app/outputs/flutter-apk/app-release.apk dalin-app-release.apk
-          TAG="latest"
-          TITLE="Dalin — Latest Release (Android APK + iOS IPA)"
+          VERSION_FULL=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
+          VERSION_NAME="${VERSION_FULL%%+*}"
+          BUILD_NUM="${VERSION_FULL#*+}"
+          TAG="v${VERSION_NAME}"
+          TITLE="Dalin v${VERSION_NAME} — الإصدار النهائي (Android + iOS)"
           BRANCH="${{ github.head_ref || github.ref_name }}"
           COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          NOTES=$(printf 'أحدث نسختين جاهزتين من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (تثبيت مباشر بدون فك ضغط)\n- **iOS:** `dalin-ios-unsigned.ipa` (غير موقّع — للتثبيت عبر Sideloadly / AltStore / SideStore أو إعادة التوقيع عبر Xcode)\n\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **Android Build:** %s/%s/actions/runs/%s\n' \
-            "$BRANCH" "${COMMIT_SHA:0:7}" "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}")
+          NOTES=$(printf 'الإصدار النهائي المستقر **v%s** (Build %s) من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (نسخة نهائية موقّعة تدعم التحديث المباشر بدون مسح البيانات)\n- **iOS:** `dalin-ios-unsigned.ipa` (للآيفون عبر Sideloadly / AltStore / SideStore أو Xcode)\n\n- **المميزات:** كارت آخر إصدار وفحص التحديثات التلقائي، قاعدة الأطعمة المصرية، الصيام المتقطع، حاسبة السعرات والدهون، مزامنة الصحة، والوضع الفاتح والداكن Deep Teal.\n- **Branch:** `%s` · **Commit:** `%s`\n' \
+            "$VERSION_NAME" "$BUILD_NUM" "$BRANCH" "${COMMIT_SHA:0:7}")
 
           {
             for attempt in 1 2 3; do

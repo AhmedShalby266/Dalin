@@ -26,6 +26,39 @@ import UserNotifications
       channel.setMethodCallHandler { [weak self] call, result in
         self?.handleHealthCall(call: call, result: result)
       }
+
+      let utilsChannel = FlutterMethodChannel(
+        name: "com.dalin.nutrition/app_utils",
+        binaryMessenger: controller.binaryMessenger
+      )
+      utilsChannel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "openUrl":
+          if let args = call.arguments as? [String: Any],
+             let raw = args["url"] as? String,
+             (raw.hasPrefix("https://") || raw.hasPrefix("http://")),
+             let url = URL(string: raw) {
+            DispatchQueue.main.async {
+              UIApplication.shared.open(url, options: [:]) { ok in
+                result(ok)
+              }
+            }
+          } else {
+            result(false)
+          }
+        case "getAppVersion":
+          let info = Bundle.main.infoDictionary
+          let versionName = (info?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+          let buildStr = (info?["CFBundleVersion"] as? String) ?? "1"
+          let buildNum = Int(buildStr) ?? 1
+          result([
+            "versionName": versionName,
+            "buildNumber": buildNum,
+          ])
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
     }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)

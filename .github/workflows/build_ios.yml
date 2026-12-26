@@ -124,19 +124,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Publish unsigned IPA to GitHub Releases
+      - name: Publish iOS IPA to GitHub Releases
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
           cp build/dalin-ios-unsigned.ipa dalin-ios-unsigned.ipa
-          TAG="latest"
-          TITLE="Dalin — Latest Release (Android APK + iOS IPA)"
+          VERSION_FULL=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
+          VERSION_NAME="${VERSION_FULL%%+*}"
+          BUILD_NUM="${VERSION_FULL#*+}"
+          TAG="v${VERSION_NAME}"
+          TITLE="Dalin v${VERSION_NAME} — الإصدار النهائي (Android + iOS)"
           BRANCH="${{ github.head_ref || github.ref_name }}"
           COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          NOTES=$(printf 'أحدث نسختين جاهزتين من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (تثبيت مباشر بدون فك ضغط)\n- **iOS:** `dalin-ios-unsigned.ipa` (غير موقّع — للتثبيت عبر Sideloadly / AltStore / SideStore أو إعادة التوقيع عبر Xcode)\n\n- **Bundle ID:** `com.dalin.nutrition` · **Minimum iOS:** `15.0`\n- **Branch:** `%s`\n- **Commit:** `%s`\n- **iOS Build:** %s/%s/actions/runs/%s\n' \
-            "$BRANCH" "${COMMIT_SHA:0:7}" "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}")
+          NOTES=$(printf 'الإصدار النهائي المستقر **v%s** (Build %s) من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (نسخة نهائية موقّعة تدعم التحديث المباشر بدون مسح البيانات)\n- **iOS:** `dalin-ios-unsigned.ipa` (للآيفون عبر Sideloadly / AltStore / SideStore أو Xcode)\n\n- **Bundle ID:** `com.dalin.nutrition` · **Minimum iOS:** `15.0`\n- **Branch:** `%s` · **Commit:** `%s`\n' \
+            "$VERSION_NAME" "$BUILD_NUM" "$BRANCH" "${COMMIT_SHA:0:7}")
 
           {
             for attempt in 1 2 3; do
