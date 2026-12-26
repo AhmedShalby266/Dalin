@@ -12,6 +12,7 @@ import '../logic.dart';
 import '../main.dart';
 import '../models.dart';
 import '../services/auth_service.dart';
+import '../services/health_connect_service.dart';
 import '../state/app_state.dart';
 import '../streak/lock_gate.dart';
 import '../streak/theme_prefs.dart';
@@ -385,9 +386,13 @@ class SettingsScreen extends StatelessWidget {
                 menuRow(
                   icon: DalinIcons.sync,
                   title: ar ? 'مزامنة الصحة' : 'Health sync',
-                  subtitle: ar
-                      ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
-                      : 'Steps, sleep & weight · Samsung Health & Google Fit',
+                  subtitle: HealthConnectService.instance.isIOS
+                      ? (ar
+                          ? 'الخطوات، النوم والوزن · صحة آبل (Apple Health)'
+                          : 'Steps, sleep & weight · Apple Health')
+                      : (ar
+                          ? 'الخطوات، النوم والوزن · Samsung Health وGoogle Fit'
+                          : 'Steps, sleep & weight · Samsung Health & Google Fit'),
                   statusLabel: state.healthConnectAutoSync
                       ? (ar ? 'متصل' : 'Connected')
                       : null,
@@ -477,7 +482,7 @@ class SettingsScreen extends StatelessWidget {
         const LatestVersionCard(),
 
         // ---- 4. About Dalin ----
-        sectionLabel(ar ? 'عن دالين' : 'About Dalin'),
+        sectionLabel(ar ? 'عن Dalin' : 'About Dalin'),
         settingsCard(
           children: [
             Padding(
@@ -511,7 +516,7 @@ class SettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          ar ? 'دالين — Dalin' : 'Dalin',
+                          'Dalin',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,

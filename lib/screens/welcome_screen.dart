@@ -213,7 +213,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  ar ? 'دالين · Dalin' : 'Dalin',
+                  'Dalin',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,

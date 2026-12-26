@@ -7,7 +7,7 @@ class Strings {
 
   static const Map<String, Map<String, String>> _t = {
     'appTitle': {'ar': 'متابِع التغذية الاقتصادي', 'en': 'Economic Nutrition Tracker'},
-    'appName': {'ar': 'دالين', 'en': 'Dalin'},
+    'appName': {'ar': 'Dalin', 'en': 'Dalin'},
     'decemberPlan': {'ar': 'خطة ديسمبر 2026', 'en': 'December 2026 plan'},
     'launchPhase': {'ar': 'مرحلة الانطلاق', 'en': 'Launch phase'},
     'today': {'ar': 'اليومي', 'en': 'Today'},
@@ -128,8 +128,8 @@ class Strings {
     'saveChanges': {'ar': 'حفظ التعديلات', 'en': 'Save changes'},
     'exportDone': {'ar': 'تم إنشاء ملف التصدير', 'en': 'Export file created'},
     'newJourneyHint': {'ar': 'كل رحلة مستقلة: قياساتها وسجلاتها اليومية منفصلة، وبدء رحلة جديدة لا يمسح أي رحلة أخرى.', 'en': 'Every journey is independent: its measurements and daily logs are separate, and starting a new journey never deletes another one.'},
-    'aboutTitle': {'ar': 'عن دالين', 'en': 'About Dalin'},
-    'aboutBody': {'ar': 'دالين — متابِع التغذية الاقتصادي. خطة ديسمبر 2026 ببروتين كافٍ ودهون طبيعية وكارب طبيعي، بأرخص المصادر المتاحة.', 'en': 'Dalin — the economic nutrition tracker. December 2026 plan: enough protein, natural fats and natural carbs, from the cheapest available sources.'},
+    'aboutTitle': {'ar': 'عن Dalin', 'en': 'About Dalin'},
+    'aboutBody': {'ar': 'Dalin — رفيق رحلة الوزن والتغذية الاقتصادية. بياناتك كلها محفوظة على جهازك ببساطة وخصوصية.', 'en': 'Dalin — your calm weight & budget nutrition companion. Your data stays private on your device.'},
   };
 
   String t(String key) => _t[key]?[lang] ?? _t[key]?['ar'] ?? key;

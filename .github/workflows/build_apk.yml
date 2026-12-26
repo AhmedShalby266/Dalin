@@ -98,24 +98,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
-          cp build/app/outputs/flutter-apk/app-release.apk dalin-app-release.apk
+          cp build/app/outputs/flutter-apk/app-release.apk Dalin.apk
           VERSION_FULL=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
           VERSION_NAME="${VERSION_FULL%%+*}"
           BUILD_NUM="${VERSION_FULL#*+}"
           TAG="v${VERSION_NAME}"
-          TITLE="Dalin v${VERSION_NAME} — الإصدار النهائي (Android + iOS)"
+          TITLE="Dalin v${VERSION_NAME}"
           BRANCH="${{ github.head_ref || github.ref_name }}"
           COMMIT_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          NOTES=$(printf 'الإصدار النهائي المستقر **v%s** (Build %s) من تطبيق دالين (Dalin) لأندرويد وآيفون:\n\n- **Android:** `dalin-app-release.apk` (نسخة نهائية موقّعة تدعم التحديث المباشر بدون مسح البيانات)\n- **iOS:** `dalin-ios-unsigned.ipa` (للآيفون عبر Sideloadly / AltStore / SideStore أو Xcode)\n\n- **المميزات:** كارت آخر إصدار وفحص التحديثات التلقائي، قاعدة الأطعمة المصرية، الصيام المتقطع، حاسبة السعرات والدهون، مزامنة الصحة، والوضع الفاتح والداكن Deep Teal.\n- **Branch:** `%s` · **Commit:** `%s`\n' \
+          NOTES=$(printf 'الإصدار النهائي المستقر **v%s** (Build %s) من تطبيق **Dalin**:\n\n- **Android:** `Dalin.apk` (نسخة نهائية موقّعة تدعم التحديث المباشر بدون مسح البيانات)\n- **iOS:** `Dalin.ipa` (للآيفون عبر Sideloadly / AltStore / SideStore أو Xcode)\n\n- **Branch:** `%s` · **Commit:** `%s`\n' \
             "$VERSION_NAME" "$BUILD_NUM" "$BRANCH" "${COMMIT_SHA:0:7}")
 
           {
             for attempt in 1 2 3; do
               if gh release view "$TAG" >/dev/null 2>&1; then
-                gh release upload "$TAG" dalin-app-release.apk --clobber && \
+                gh release upload "$TAG" Dalin.apk --clobber && \
                 gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest && break
               else
-                gh release create "$TAG" dalin-app-release.apk \
+                gh release create "$TAG" Dalin.apk \
                   --title "$TITLE" \
                   --notes "$NOTES" \
                   --target "$COMMIT_SHA" \

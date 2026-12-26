@@ -303,21 +303,29 @@ class LatestVersionCard extends StatelessWidget {
                             label: Text(
                               hasUpdate
                                   ? (ar
-                                      ? (isAndroid
-                                          ? 'تحميل وتحديث الآن'
-                                          : 'فتح التحديث الجديد')
-                                      : (isAndroid
-                                          ? 'Download update'
-                                          : 'Get update'))
+                                      ? (isAndroid ? 'تحديث الآن' : 'فتح التحديث')
+                                      : (isAndroid ? 'Update now' : 'Get update'))
                                   : (ar ? 'فحص التحديثات' : 'Check updates'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
                           onPressed: () => svc.openReleasesPage(),
                           icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                          label: Text(ar ? 'الإصدارات' : 'Releases'),
+                          label: Text(
+                            ar ? 'الإصدارات' : 'Releases',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
@@ -378,6 +386,8 @@ class HomeUpdateBanner extends StatelessWidget {
                         ar
                             ? 'إصدار جديد متاح v$ver'
                             : 'New version v$ver available',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
@@ -386,8 +396,10 @@ class HomeUpdateBanner extends StatelessWidget {
                       ),
                       Text(
                         ar
-                            ? 'حدّث دالين للحصول على آخر التحسينات'
+                            ? 'حدّث Dalin للحصول على آخر التحسينات'
                             : 'Update Dalin for the latest improvements',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11.5,
                           color: t.textSecondary,
