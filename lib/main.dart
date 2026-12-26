@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/auth_service.dart';
+import 'services/update_service.dart';
 import 'state/app_state.dart';
 import 'streak/hive_mirror.dart';
 import 'streak/lock_gate.dart';
@@ -25,6 +26,7 @@ void main() async {
   DalinColors.apply(isDark: themePrefs.themeMode == ThemeMode.dark);
   await HiveMirror.initAndMirror();
   await Reminders.init();
+  await UpdateService.instance.init();
   runApp(
     AppStateScope(
       state: state,

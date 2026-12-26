@@ -133,6 +133,58 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.dalin.nutrition/app_utils")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "openUrl" -> {
+                        val rawUrl = call.argument<String>("url")?.trim().orEmpty()
+                        if (rawUrl.startsWith("https://") || rawUrl.startsWith("http://")) {
+                            try {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(rawUrl)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
+                                result.success(true)
+                            } catch (_: Exception) {
+                                result.success(false)
+                            }
+                        } else {
+                            result.success(false)
+                        }
+                    }
+                    "getAppVersion" -> {
+                        try {
+                            val pkg = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                packageManager.getPackageInfo(
+                                    packageName,
+                                    PackageManager.PackageInfoFlags.of(0),
+                                )
+                            } else {
+                                @Suppress("DEPRECATION")
+                                packageManager.getPackageInfo(packageName, 0)
+                            }
+                            val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                pkg.longVersionCode
+                            } else {
+                                @Suppress("DEPRECATION")
+                                pkg.versionCode.toLong()
+                            }
+                            result.success(
+                                mapOf(
+                                    "versionName" to (pkg.versionName ?: "1.0.0"),
+                                    "buildNumber" to code.toInt(),
+                                ),
+                            )
+                        } catch (_: Exception) {
+                            result.success(
+                                mapOf("versionName" to "1.0.0", "buildNumber" to 1),
+                            )
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     override fun onDestroy() {

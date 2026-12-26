@@ -1,5 +1,6 @@
 import 'package:dalin/logic.dart';
 import 'package:dalin/models.dart';
+import 'package:dalin/services/update_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -168,6 +169,41 @@ void main() {
       expect(j.targetWeight, 70);
       expect(j.weightEntries.length, 1);
       expect(j.weightEntries.first.weight, 85);
+    });
+  });
+
+  group('UpdateService', () {
+    test('compares semantic versions accurately', () {
+      expect(UpdateService.compareVersions('1.0.0', '1.0.0'), 0);
+      expect(UpdateService.compareVersions('v1.0.1', '1.0.0'), greaterThan(0));
+      expect(UpdateService.compareVersions('1.2.0', '1.1.9'), greaterThan(0));
+      expect(UpdateService.compareVersions('2.0.0', '1.9.9'), greaterThan(0));
+      expect(UpdateService.compareVersions('1.0.0', '1.0.1'), lessThan(0));
+      expect(UpdateService.normalizeVersion('v1.2+5'), '1.2.0');
+    });
+
+    test('parses GitHub release JSON and extracts APK & IPA download URLs', () {
+      final info = UpdateService.parseGitHubReleaseJson(<String, dynamic>{
+        'tag_name': 'v1.1.0',
+        'name': 'Dalin v1.1.0 — الإصدار النهائي',
+        'body': 'تحسينات الأداء',
+        'html_url': 'https://github.com/AhmedShalby266/Dalin/releases/tag/v1.1.0',
+        'published_at': '2026-12-26T00:00:00Z',
+        'assets': [
+          {
+            'name': 'dalin-app-release.apk',
+            'browser_download_url': 'https://example.com/dalin.apk',
+          },
+          {
+            'name': 'dalin-ios-unsigned.ipa',
+            'browser_download_url': 'https://example.com/dalin.ipa',
+          },
+        ],
+      });
+      expect(info.version, '1.1.0');
+      expect(info.tagName, 'v1.1.0');
+      expect(info.androidApkUrl, 'https://example.com/dalin.apk');
+      expect(info.iosIpaUrl, 'https://example.com/dalin.ipa');
     });
   });
 }

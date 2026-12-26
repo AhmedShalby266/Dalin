@@ -17,6 +17,7 @@ import '../streak/lock_gate.dart';
 import '../streak/theme_prefs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dalin_ui.dart';
+import '../widgets/latest_version_card.dart';
 import 'data_backup_screen.dart';
 import 'health_connect_screen.dart';
 import 'language_screen.dart';
@@ -470,6 +471,10 @@ class SettingsScreen extends StatelessWidget {
 
         // ---- 3. Optional Google Account Card ----
         const _GoogleAccountCard(),
+
+        // ---- 3b. Latest Version & Updates Card ----
+        sectionLabel(ar ? 'الإصدار والتحديثات' : 'Version & updates'),
+        const LatestVersionCard(),
 
         // ---- 4. About Dalin ----
         sectionLabel(ar ? 'عن دالين' : 'About Dalin'),
